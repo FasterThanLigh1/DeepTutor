@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import tempfile
 from unittest.mock import MagicMock
 
 import pytest
@@ -13,6 +14,18 @@ import pytest
 from deeptutor.core.capability_protocol import CapabilityManifest, TurnCapability
 from deeptutor.core.context import Attachment, UnifiedContext
 from deeptutor.runtime.stream_bus import StreamBus
+from deeptutor.services.config.runtime_settings import get_runtime_settings_service
+
+# ---------------------------------------------------------------------------
+# Login is off unless a test turns it on
+# ---------------------------------------------------------------------------
+
+# Read at import time by the API, so this cannot wait for a fixture. Without it
+# a developer's own ``auth.json`` decides whether hundreds of tests pass.
+_settings = get_runtime_settings_service()
+_real_path_for = _settings.path_for
+_test_auth_file = Path(tempfile.mkdtemp()) / "auth.json"
+_settings.path_for = lambda name: _test_auth_file if name == "auth" else _real_path_for(name)
 
 # ---------------------------------------------------------------------------
 # Multi-user legacy migration guard

@@ -74,12 +74,10 @@ def _strip_resource_prefix(value: str) -> tuple[str | None, str]:
     return None, raw
 
 
-def _assigned_admin_names() -> set[str]:
-    user = get_current_user()
-    if user.is_admin:
-        return set()
+def granted_kb_names(user_id: str) -> set[str]:
+    """Admin knowledge bases shared with ``user_id`` through a grant."""
     out: set[str] = set()
-    for item in load_grant(user.id).get("knowledge_bases", []) or []:
+    for item in load_grant(user_id).get("knowledge_bases", []) or []:
         name = str(item.get("name") or item.get("kb_name") or "").strip()
         resource_id = str(item.get("resource_id") or item.get("id") or "")
         if resource_id.startswith(ADMIN_PREFIX):
@@ -87,6 +85,15 @@ def _assigned_admin_names() -> set[str]:
         if name:
             out.add(name)
     return out
+
+
+def _assigned_admin_names() -> set[str]:
+    from deeptutor.classroom import class_kb_names
+
+    user = get_current_user()
+    if user.is_admin:
+        return set()
+    return granted_kb_names(user.id) | class_kb_names(user.id)
 
 
 def resolve_kb(kb_ref: str, *, require_write: bool = False) -> KnowledgeResource:
@@ -336,6 +343,24 @@ def _list_visible_knowledge_bases() -> list[dict[str, Any]]:
                 "provenance_label": "Assigned by admin",
                 "needs_admin_reindex": bool(item.get("needs_admin_reindex", False)),
                 "embedding_signature": item.get("embedding_signature", ""),
+            }
+        )
+
+    from deeptutor.classroom import class_kb_names
+
+    listed = {item["id"] for item in items}
+    for name in sorted(class_kb_names(user.id)):
+        if f"admin:kb:{name}" in listed:
+            continue
+        items.append(
+            {
+                "id": f"admin:kb:{name}",
+                "name": name,
+                "source": "admin",
+                "assigned": True,
+                "read_only": True,
+                "available": name in admin_names,
+                "provenance_label": "Shared by your class",
             }
         )
     return items

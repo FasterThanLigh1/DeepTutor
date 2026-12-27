@@ -69,6 +69,8 @@ _CONDITIONAL_MOUNT_FLAGS: dict[str, str] = {
     "mastery_sessions": "has_mastery_nav",
     "mastery_open_session": "has_mastery_nav",
     "mastery_new_session": "has_mastery_nav",
+    "my_quizzes": "has_classes",
+    "my_grades": "has_classes",
 }
 
 # Built-ins that are the non-exclusive surface's always-on auto-mounts: they
@@ -200,6 +202,8 @@ class ToolMountFlags:
     #: another topic's own screen is safer mid-course than re-pointing the
     #: conversation under them.
     has_mastery_topics: bool = False
+    #: The user is a student in at least one class.
+    has_classes: bool = False
 
 
 def compose_enabled_tools(
@@ -462,6 +466,20 @@ def user_has_question_bank() -> bool:
         return False
 
 
+def user_has_classes() -> bool:
+    """Whether the signed-in user is a student in a class.
+
+    Auto-mount gate for ``my_quizzes`` / ``my_grades``; fails closed.
+    """
+    try:
+        from deeptutor.classroom import is_class_member
+        from deeptutor.multi_user.context import get_current_user
+
+        return is_class_member(get_current_user().id)
+    except Exception:
+        return False
+
+
 def partner_can_record_questions() -> bool:
     """Whether this turn runs inside a partner conversation.
 
@@ -488,6 +506,7 @@ __all__ = [
     "default_optional_tools",
     "partner_can_record_questions",
     "tools_gated_by",
+    "user_has_classes",
     "user_has_mastery_topics",
     "user_has_memory",
     "user_has_notebooks",

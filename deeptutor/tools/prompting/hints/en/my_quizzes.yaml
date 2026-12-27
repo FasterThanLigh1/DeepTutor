@@ -1,0 +1,6 @@
+short_description: "List the user's pending class quizzes with links."
+when_to_use: "When the user asks which quizzes or class work they still have to do."
+input_format: "{}"
+guideline: "Give the quiz page links as returned. Do not solve the quiz for the user from memory of this list; it holds titles only."
+note: "Read-only, and only mounted for students in a class."
+phase: "exploration"

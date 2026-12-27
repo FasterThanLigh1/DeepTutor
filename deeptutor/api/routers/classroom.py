@@ -1,0 +1,206 @@
+"""Classes, quizzes and class question banks.
+
+Identity comes only from the session; the rules live in ``ClassroomService``.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+
+from deeptutor.classroom import get_classroom_service, shareable_kb_names
+from deeptutor.core.errors import ValidationError
+from deeptutor.multi_user.context import get_current_user
+from deeptutor.multi_user.identity import list_user_info
+from deeptutor.services import auth
+from deeptutor.services.pocketbase_client import is_pocketbase_enabled
+
+
+def require_classroom() -> None:
+    if not auth.AUTH_ENABLED or is_pocketbase_enabled():
+        raise HTTPException(404, "Classes need multi-user login")
+
+
+router = APIRouter(dependencies=[Depends(require_classroom)])
+
+
+class NameBody(BaseModel):
+    name: str
+
+
+class StudentBody(BaseModel):
+    student_id: str
+
+
+class KnowledgeBasesBody(BaseModel):
+    names: list[str]
+
+
+class QuizBody(BaseModel):
+    title: str
+    questions: list[dict[str, Any]]
+
+
+class SubmissionBody(BaseModel):
+    # Any, not int | str: coercion would turn a bad answer into a valid one.
+    answers: list[Any]
+
+
+class GradesBody(BaseModel):
+    grades: dict[str, Any]
+
+
+def _call(method: str, *args: Any) -> Any:
+    """Run a service method as the signed-in user."""
+    try:
+        return getattr(get_classroom_service(), method)(get_current_user().id, *args)
+    except ValidationError as exc:
+        raise HTTPException(422, exc.message) from exc
+
+
+def _usernames() -> dict[str, str]:
+    return {str(user["id"]): str(user["username"]) for user in list_user_info()}
+
+
+def _require_teacher() -> None:
+    if get_current_user().role not in ("admin", "teacher"):
+        raise HTTPException(403, "Only teachers and admins can do this")
+
+
+@router.get("/classes")
+def list_classes() -> dict[str, Any]:
+    role = get_current_user().role
+    return {"classes": _call("list_classes"), "can_create": role in ("admin", "teacher")}
+
+
+@router.post("/classes")
+def create_class(body: NameBody) -> dict[str, Any]:
+    return _call("create_class", body.name)
+
+
+@router.get("/classes/{class_id}")
+def get_class(class_id: str) -> dict[str, Any]:
+    record = _call("get_class", class_id)
+    if "students" in record:
+        names = _usernames()
+        record["students"] = [
+            {"id": uid, "username": names.get(uid, uid)} for uid in record["students"]
+        ]
+    return record
+
+
+@router.patch("/classes/{class_id}")
+def rename_class(class_id: str, body: NameBody) -> dict[str, Any]:
+    return _call("rename_class", class_id, body.name)
+
+
+@router.delete("/classes/{class_id}")
+def delete_class(class_id: str) -> dict[str, bool]:
+    _call("delete_class", class_id)
+    return {"ok": True}
+
+
+@router.get("/students")
+def list_students() -> dict[str, Any]:
+    _require_teacher()
+    return {
+        "students": [
+            {"id": str(user["id"]), "username": str(user["username"])}
+            for user in list_user_info()
+            if user.get("role") == "student" and not user.get("disabled")
+        ]
+    }
+
+
+@router.get("/knowledge-bases")
+def list_shareable_knowledge_bases() -> dict[str, list[str]]:
+    _require_teacher()
+    return {"names": sorted(shareable_kb_names(get_current_user().id))}
+
+
+@router.post("/classes/{class_id}/students")
+def add_student(class_id: str, body: StudentBody) -> dict[str, bool]:
+    _call("add_student", class_id, body.student_id)
+    return {"ok": True}
+
+
+@router.delete("/classes/{class_id}/students/{student_id}")
+def remove_student(class_id: str, student_id: str) -> dict[str, bool]:
+    _call("remove_student", class_id, student_id)
+    return {"ok": True}
+
+
+@router.put("/classes/{class_id}/knowledge-bases")
+def set_knowledge_bases(class_id: str, body: KnowledgeBasesBody) -> dict[str, bool]:
+    _call("set_knowledge_bases", class_id, body.names)
+    return {"ok": True}
+
+
+@router.post("/classes/{class_id}/quizzes")
+def create_quiz(class_id: str, body: QuizBody) -> dict[str, Any]:
+    return _call("create_quiz", class_id, body.title, body.questions)
+
+
+@router.get("/quizzes/{quiz_id}")
+def get_quiz(quiz_id: str) -> dict[str, Any]:
+    return _call("get_quiz", quiz_id)
+
+
+@router.put("/quizzes/{quiz_id}")
+def update_quiz(quiz_id: str, body: QuizBody) -> dict[str, Any]:
+    return _call("update_quiz", quiz_id, body.title, body.questions)
+
+
+@router.delete("/quizzes/{quiz_id}")
+def delete_quiz(quiz_id: str) -> dict[str, bool]:
+    _call("delete_quiz", quiz_id)
+    return {"ok": True}
+
+
+@router.post("/quizzes/{quiz_id}/submission")
+def submit_quiz(quiz_id: str, body: SubmissionBody) -> dict[str, Any]:
+    return _call("submit_quiz", quiz_id, body.answers)
+
+
+@router.put("/submissions/{submission_id}/grades")
+def grade_submission(submission_id: str, body: GradesBody) -> dict[str, Any]:
+    return _call("grade_submission", submission_id, body.grades)
+
+
+@router.get("/my/quizzes")
+def list_my_quizzes() -> dict[str, Any]:
+    return {"quizzes": _call("list_my_quizzes")}
+
+
+@router.get("/my/progress")
+def my_progress() -> dict[str, Any]:
+    return {"classes": _call("my_progress")}
+
+
+@router.get("/classes/{class_id}/grades")
+def class_grades(class_id: str) -> dict[str, Any]:
+    names = _usernames()
+    rows = _call("class_grades", class_id)
+    return {
+        "students": [
+            row | {"username": names.get(row["student"], row["student"])} for row in rows
+        ]
+    }
+
+
+@router.get("/classes/{class_id}/bank")
+def list_bank_questions(class_id: str) -> dict[str, Any]:
+    return {"questions": _call("list_bank_questions", class_id)}
+
+
+@router.post("/classes/{class_id}/bank")
+def add_bank_question(class_id: str, question: dict[str, Any]) -> dict[str, Any]:
+    return _call("add_bank_question", class_id, question)
+
+
+@router.delete("/bank/{question_id}")
+def delete_bank_question(question_id: str) -> dict[str, bool]:
+    _call("delete_bank_question", question_id)
+    return {"ok": True}

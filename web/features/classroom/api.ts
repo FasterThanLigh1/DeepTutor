@@ -1,0 +1,109 @@
+import { apiFetch, apiUrl } from "@/lib/api";
+
+export type Question = {
+  id?: string;
+  type: "choice" | "written";
+  prompt: string;
+  options?: string[];
+  /** Correct option index; only ever sent to whoever manages the class. */
+  answer?: number;
+  points: number;
+};
+
+export type Result = {
+  id: string;
+  status: "graded" | "pending";
+  score: number;
+  max_score: number;
+};
+
+export type Grade = Result & {
+  quiz_id: string;
+  title: string;
+  written?: {
+    index: number;
+    prompt: string;
+    answer: string;
+    max_points: number;
+    points: number | null;
+  }[];
+};
+
+export type ClassDetail = {
+  id: string;
+  name: string;
+  can_manage: boolean;
+  knowledge_bases: string[];
+  quizzes: { id: string; title: string; submitted: boolean; submissions?: number }[];
+  students?: { id: string; username: string }[];
+};
+
+export type Quiz = {
+  id: string;
+  class_id: string;
+  title: string;
+  can_manage: boolean;
+  submissions?: number;
+  questions: Question[];
+  submission: (Result & { answers: (number | string)[] }) | null;
+};
+
+export type Progress = {
+  class_id: string;
+  class_name: string;
+  completion: number;
+  grades: Grade[];
+};
+
+async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const res = await apiFetch(apiUrl(`/api/classroom${path}`), {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+  }
+  return data as T;
+}
+
+const id = encodeURIComponent;
+
+export const classroom = {
+  classes: () =>
+    request<{ classes: { id: string; name: string }[]; can_create: boolean }>("/classes"),
+  createClass: (name: string) => request("/classes", "POST", { name }),
+  getClass: (classId: string) => request<ClassDetail>(`/classes/${id(classId)}`),
+  renameClass: (classId: string, name: string) =>
+    request(`/classes/${id(classId)}`, "PATCH", { name }),
+  deleteClass: (classId: string) => request(`/classes/${id(classId)}`, "DELETE"),
+  students: () => request<{ students: { id: string; username: string }[] }>("/students"),
+  addStudent: (classId: string, studentId: string) =>
+    request(`/classes/${id(classId)}/students`, "POST", { student_id: studentId }),
+  removeStudent: (classId: string, studentId: string) =>
+    request(`/classes/${id(classId)}/students/${id(studentId)}`, "DELETE"),
+  shareableKbs: () => request<{ names: string[] }>("/knowledge-bases"),
+  setKbs: (classId: string, names: string[]) =>
+    request(`/classes/${id(classId)}/knowledge-bases`, "PUT", { names }),
+  createQuiz: (classId: string, title: string, questions: Question[]) =>
+    request(`/classes/${id(classId)}/quizzes`, "POST", { title, questions }),
+  getQuiz: (quizId: string) => request<Quiz>(`/quizzes/${id(quizId)}`),
+  updateQuiz: (quizId: string, title: string, questions: Question[]) =>
+    request(`/quizzes/${id(quizId)}`, "PUT", { title, questions }),
+  deleteQuiz: (quizId: string) => request(`/quizzes/${id(quizId)}`, "DELETE"),
+  submit: (quizId: string, answers: (number | string)[]) =>
+    request<Result>(`/quizzes/${id(quizId)}/submission`, "POST", { answers }),
+  grade: (submissionId: string, grades: Record<number, number>) =>
+    request(`/submissions/${id(submissionId)}/grades`, "PUT", { grades }),
+  progress: () => request<{ classes: Progress[] }>("/my/progress"),
+  grades: (classId: string) =>
+    request<{
+      students: { student: string; username: string; completion: number; grades: Grade[] }[];
+    }>(`/classes/${id(classId)}/grades`),
+  bank: (classId: string) => request<{ questions: Question[] }>(`/classes/${id(classId)}/bank`),
+  addBankQuestion: (classId: string, question: Question) =>
+    request(`/classes/${id(classId)}/bank`, "POST", question),
+  deleteBankQuestion: (questionId: string) => request(`/bank/${id(questionId)}`, "DELETE"),
+};

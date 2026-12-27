@@ -160,6 +160,14 @@
       "class_path": "deeptutor.tools.media_gen_tool:VideogenTool",
       "order": 39
     },
+    "my_quizzes": {
+      "class_path": "deeptutor.tools.classroom:MyQuizzesTool",
+      "order": 40
+    },
+    "my_grades": {
+      "class_path": "deeptutor.tools.classroom:MyGradesTool",
+      "order": 41
+    },
     "consult_subagent": {
       "class_path": "deeptutor.capabilities.subagent.tools:ConsultSubagentTool",
       "order": 79
@@ -185,7 +193,19 @@
       "order": 102
     }
   },
-  "routes": [],
+  "routes": [
+    {
+      "reference": "deeptutor.api.routers.classroom:router",
+      "options": {
+        "prefix": "/api/classroom",
+        "tags": [
+          "classroom"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 655
+    }
+  ],
   "commands": [],
   "navigation": [],
   "services": [],

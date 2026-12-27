@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5f8ffa73cb14c866ac544ef1df52ad689de2f006ec443b293ac6d78d6e1cb5f9",
+  "fingerprint": "a340ff25de1bd101ba7405cd9d9fe4de679cc926995e103315b98d2593e5cc9d",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2875,6 +2875,184 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.classroom:router": [
+      {
+        "path": "/classes",
+        "name": "list_classes",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes",
+        "name": "create_class",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}",
+        "name": "get_class",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}",
+        "name": "rename_class",
+        "kind": "http",
+        "methods": [
+          "PATCH"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}",
+        "name": "delete_class",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/students",
+        "name": "list_students",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-bases",
+        "name": "list_shareable_knowledge_bases",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/students",
+        "name": "add_student",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/students/{student_id}",
+        "name": "remove_student",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/knowledge-bases",
+        "name": "set_knowledge_bases",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/quizzes",
+        "name": "create_quiz",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/quizzes/{quiz_id}",
+        "name": "get_quiz",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/quizzes/{quiz_id}",
+        "name": "update_quiz",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/quizzes/{quiz_id}",
+        "name": "delete_quiz",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/quizzes/{quiz_id}/submission",
+        "name": "submit_quiz",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/submissions/{submission_id}/grades",
+        "name": "grade_submission",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/my/quizzes",
+        "name": "list_my_quizzes",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/my/progress",
+        "name": "my_progress",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/grades",
+        "name": "class_grades",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/bank",
+        "name": "list_bank_questions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/bank",
+        "name": "add_bank_question",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/bank/{question_id}",
+        "name": "delete_bank_question",
+        "kind": "http",
+        "methods": [
+          "DELETE"
         ]
       }
     ],

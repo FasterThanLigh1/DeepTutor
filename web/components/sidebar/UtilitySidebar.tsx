@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { LayoutSidebarShell } from "@/features/ui-layout/slots";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { AdminLink } from "@/components/auth/AdminLink";
+import { ClassesLink } from "@/features/classroom/components/ClassesLink";
 import { ProfileLink } from "@/components/auth/ProfileLink";
 import { useAppShell } from "@/context/AppShellContext";
 import {
@@ -157,6 +158,7 @@ export default function UtilitySidebar() {
       footerSlot={(collapsed) => (
         <>
           <ProfileLink collapsed={collapsed} />
+          <ClassesLink collapsed={collapsed} />
           <AdminLink collapsed={collapsed} />
           <LogoutButton collapsed={collapsed} />
         </>

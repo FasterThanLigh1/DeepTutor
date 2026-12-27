@@ -1,0 +1,6 @@
+short_description: "Show the user's class grades and completion."
+when_to_use: "When the user asks about their quiz scores, grades or completion."
+input_format: "{}"
+guideline: "Report grades and completion separately. A pending score is not final."
+note: "Read-only, and only mounted for students in a class."
+phase: "exploration"

@@ -1,0 +1,6 @@
+short_description: "查看用户的班级成绩和完成度。"
+when_to_use: "当用户询问测验分数、成绩或完成度时。"
+input_format: "{}"
+guideline: "成绩和完成度分开说明。待批改的分数不是最终成绩。"
+note: "只读，仅为已加入班级的学生挂载。"
+phase: "exploration"

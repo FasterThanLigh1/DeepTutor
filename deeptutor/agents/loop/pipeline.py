@@ -36,6 +36,7 @@ from deeptutor.agents._shared.tool_composition import (
     default_optional_tools,
     partner_can_record_questions,
     tools_gated_by,
+    user_has_classes,
     user_has_mastery_topics,
     user_has_notebooks,
     user_has_question_bank,
@@ -1139,6 +1140,7 @@ class AgenticLoopPipeline:
                 has_mastery_nav="mastery_sessions" in sticky
                 or bool(context.metadata.get("mastery_mode"))
                 or self._mastery_nav_available(context),
+                has_classes=user_has_classes(),
                 has_mastery_topics=(
                     ("mastery_topics" in sticky or self._mastery_nav_available(context))
                     and not context.metadata.get("mastery_mode")

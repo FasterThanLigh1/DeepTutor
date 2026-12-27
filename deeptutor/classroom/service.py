@@ -1,0 +1,487 @@
+"""Classes, quizzes and class question banks. Every access rule lives here."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import sqlite3
+from typing import Any
+from uuid import uuid4
+
+from deeptutor.core.errors import AccessError, ValidationError
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS classes (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, owner TEXT NOT NULL,
+    knowledge_bases TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS members (
+    class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    student TEXT NOT NULL, PRIMARY KEY (class_id, student));
+CREATE TABLE IF NOT EXISTS quizzes (
+    id TEXT PRIMARY KEY, class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    title TEXT NOT NULL, questions TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS submissions (
+    id TEXT PRIMARY KEY, quiz_id TEXT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+    student TEXT NOT NULL, answers TEXT NOT NULL, points TEXT NOT NULL,
+    UNIQUE (quiz_id, student));
+CREATE TABLE IF NOT EXISTS bank (
+    id TEXT PRIMARY KEY, class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    question TEXT NOT NULL);
+"""
+
+
+def _text(value: Any, label: str, limit: int = 10_000) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise ValidationError(f"{label} must be a non-empty text of at most {limit} characters")
+    return value.strip()
+
+
+def _is_int(value: Any, low: int, high: int) -> bool:
+    return type(value) is int and low <= value <= high
+
+
+def _question(raw: Any) -> dict[str, Any]:
+    """Validate one question and return only the fields the spec defines."""
+    if not isinstance(raw, dict) or raw.get("type") not in ("choice", "written"):
+        raise ValidationError("A question must be of type 'choice' or 'written'")
+    if not _is_int(raw.get("points"), 1, 1000):
+        raise ValidationError("Points must be a whole number from 1 to 1000")
+    question = {
+        "type": raw["type"],
+        "prompt": _text(raw.get("prompt"), "Question"),
+        "points": raw["points"],
+    }
+    if raw["type"] == "choice":
+        options = raw.get("options")
+        if not isinstance(options, list) or not 2 <= len(options) <= 20:
+            raise ValidationError("A multiple-choice question needs 2 to 20 options")
+        question["options"] = [_text(option, "Option", 1000) for option in options]
+        if not _is_int(raw.get("answer"), 0, len(options) - 1):
+            raise ValidationError("Mark which option is correct")
+        question["answer"] = raw["answer"]
+    return question
+
+
+def _questions(raw: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 200:
+        raise ValidationError("A quiz needs 1 to 200 questions")
+    return [_question(item) for item in raw]
+
+
+def _without_answer(question: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in question.items() if key != "answer"}
+
+
+def _result(submission_id: str, questions: list[dict], points: dict[str, int]) -> dict[str, Any]:
+    """``points`` maps question index to awarded points; ungraded written ones are absent."""
+    return {
+        "id": submission_id,
+        "status": "graded" if len(points) == len(questions) else "pending",
+        "score": sum(points.values()),
+        "max_score": sum(question["points"] for question in questions),
+    }
+
+
+def _completion(submitted: int, assigned: int) -> int:
+    return round(100 * submitted / assigned) if assigned else 0
+
+
+class ClassroomService:
+    def __init__(
+        self,
+        db_path: Path,
+        account_role: Callable[[str], str | None],
+        kb_allowed: Callable[[str, str], bool],
+    ) -> None:
+        self.db_path = Path(db_path)
+        self.account_role = account_role
+        self.kb_allowed = kb_allowed
+
+    @contextmanager
+    def _db(self) -> Iterator[sqlite3.Connection]:
+        """One write-locked transaction, so checks and writes cannot interleave."""
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.db_path, timeout=30, isolation_level=None)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.executescript(_SCHEMA)
+            conn.execute("BEGIN IMMEDIATE")
+            yield conn
+            conn.execute("COMMIT")
+        finally:
+            conn.close()  # An open transaction rolls back.
+
+    # -- access ---------------------------------------------------------
+
+    def _class(self, db: sqlite3.Connection, class_id: str) -> sqlite3.Row:
+        row = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
+        if row is None:
+            raise AccessError(404, "Class not found")
+        return row
+
+    def _manages(self, actor: str, klass: sqlite3.Row) -> bool:
+        role = self.account_role(actor)
+        return role == "admin" or (role == "teacher" and klass["owner"] == actor)
+
+    def _managed(self, db: sqlite3.Connection, actor: str, class_id: str) -> sqlite3.Row:
+        klass = self._class(db, class_id)
+        if not self._manages(actor, klass):
+            raise AccessError(403, "Only the class teacher or an admin can do this")
+        return klass
+
+    def _is_member(self, db: sqlite3.Connection, user: str, class_id: str) -> bool:
+        if self.account_role(user) != "student":
+            return False
+        query = "SELECT 1 FROM members WHERE class_id = ? AND student = ?"
+        return db.execute(query, (class_id, user)).fetchone() is not None
+
+    def _member_classes(self, db: sqlite3.Connection, user: str) -> list[sqlite3.Row]:
+        if self.account_role(user) != "student":
+            return []
+        return db.execute(
+            "SELECT classes.* FROM classes JOIN members ON members.class_id = classes.id "
+            "WHERE members.student = ? ORDER BY classes.name",
+            (user,),
+        ).fetchall()
+
+    def _viewed(self, db: sqlite3.Connection, actor: str, class_id: str) -> bool:
+        """Refuse outsiders; return whether ``actor`` manages the class."""
+        if self._manages(actor, self._class(db, class_id)):
+            return True
+        if not self._is_member(db, actor, class_id):
+            raise AccessError(403, "You are not in this class")
+        return False
+
+    def _quiz(self, db: sqlite3.Connection, quiz_id: str) -> sqlite3.Row:
+        row = db.execute("SELECT * FROM quizzes WHERE id = ?", (quiz_id,)).fetchone()
+        if row is None:
+            raise AccessError(404, "Quiz not found")
+        return row
+
+    # -- classes --------------------------------------------------------
+
+    def create_class(self, actor: str, name: str) -> dict[str, Any]:
+        if self.account_role(actor) not in ("admin", "teacher"):
+            raise AccessError(403, "Only teachers and admins can create classes")
+        class_id, name = uuid4().hex, _text(name, "Class name", 200)
+        with self._db() as db:
+            db.execute(
+                "INSERT INTO classes (id, name, owner) VALUES (?, ?, ?)", (class_id, name, actor)
+            )
+        return {"id": class_id, "name": name}
+
+    def list_classes(self, actor: str) -> list[dict[str, Any]]:
+        role = self.account_role(actor)
+        with self._db() as db:
+            if role == "admin":
+                rows = db.execute("SELECT * FROM classes ORDER BY name").fetchall()
+            elif role == "teacher":
+                query = "SELECT * FROM classes WHERE owner = ? ORDER BY name"
+                rows = db.execute(query, (actor,)).fetchall()
+            else:
+                rows = self._member_classes(db, actor)
+        return [{"id": row["id"], "name": row["name"]} for row in rows]
+
+    def get_class(self, actor: str, class_id: str) -> dict[str, Any]:
+        with self._db() as db:
+            can_manage = self._viewed(db, actor, class_id)
+            klass = self._class(db, class_id)
+            quizzes = db.execute(
+                "SELECT id, title, "
+                "EXISTS (SELECT 1 FROM submissions WHERE quiz_id = quizzes.id "
+                "AND student = ?) AS submitted, "
+                "(SELECT COUNT(*) FROM submissions WHERE quiz_id = quizzes.id) AS submissions "
+                "FROM quizzes WHERE class_id = ? ORDER BY rowid",
+                (actor, class_id),
+            ).fetchall()
+            query = "SELECT student FROM members WHERE class_id = ? ORDER BY rowid"
+            students = [row["student"] for row in db.execute(query, (class_id,))]
+        record = {
+            "id": class_id,
+            "name": klass["name"],
+            "can_manage": can_manage,
+            "knowledge_bases": self._effective_kbs(klass),
+            "quizzes": [
+                {"id": q["id"], "title": q["title"], "submitted": bool(q["submitted"])}
+                | ({"submissions": q["submissions"]} if can_manage else {})
+                for q in quizzes
+            ],
+        }
+        if can_manage:
+            record["students"] = students
+        return record
+
+    def rename_class(self, actor: str, class_id: str, name: str) -> dict[str, Any]:
+        name = _text(name, "Class name", 200)
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            db.execute("UPDATE classes SET name = ? WHERE id = ?", (name, class_id))
+        return {"id": class_id, "name": name}
+
+    def delete_class(self, actor: str, class_id: str) -> None:
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            db.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+
+    def add_student(self, actor: str, class_id: str, student: str) -> None:
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            if self.account_role(student) != "student":
+                raise AccessError(403, "Only student accounts can be added to a class")
+            db.execute("INSERT OR IGNORE INTO members VALUES (?, ?)", (class_id, student))
+
+    def remove_student(self, actor: str, class_id: str, student: str) -> None:
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            db.execute(
+                "DELETE FROM members WHERE class_id = ? AND student = ?", (class_id, student)
+            )
+
+    # -- knowledge bases ------------------------------------------------
+
+    def _effective_kbs(self, klass: sqlite3.Row) -> list[str]:
+        """Attachments whose attacher (teacher or admin) may still share them."""
+        attached = json.loads(klass["knowledge_bases"])
+        return sorted(name for name, by in attached.items() if self.kb_allowed(by, name))
+
+    def set_knowledge_bases(self, actor: str, class_id: str, names: list[str]) -> None:
+        with self._db() as db:
+            klass = self._managed(db, actor, class_id)
+            before = json.loads(klass["knowledge_bases"])
+            attached = {}
+            for name in names:
+                # Keep the original attacher, so a teacher can save a list
+                # that includes what an admin attached.
+                by = before.get(name)
+                if by is None or not self.kb_allowed(by, name):
+                    if not self.kb_allowed(actor, name):
+                        raise AccessError(403, f"Knowledge base '{name}' is not shared with you")
+                    by = actor
+                attached[name] = by
+            db.execute(
+                "UPDATE classes SET knowledge_bases = ? WHERE id = ?",
+                (json.dumps(attached), class_id),
+            )
+
+    def class_kb_names(self, user_id: str) -> set[str]:
+        with self._db() as db:
+            classes = self._member_classes(db, user_id)
+        return {name for klass in classes for name in self._effective_kbs(klass)}
+
+    # -- quizzes --------------------------------------------------------
+
+    def create_quiz(
+        self, actor: str, class_id: str, title: str, questions: list[dict]
+    ) -> dict[str, Any]:
+        quiz_id = uuid4().hex
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            title = _text(title, "Title", 200)
+            db.execute(
+                "INSERT INTO quizzes VALUES (?, ?, ?, ?)",
+                (quiz_id, class_id, title, json.dumps(_questions(questions))),
+            )
+        return {"id": quiz_id, "class_id": class_id, "title": title}
+
+    def update_quiz(
+        self, actor: str, quiz_id: str, title: str, questions: list[dict]
+    ) -> dict[str, Any]:
+        with self._db() as db:
+            class_id = self._quiz(db, quiz_id)["class_id"]
+            self._managed(db, actor, class_id)
+            if db.execute("SELECT 1 FROM submissions WHERE quiz_id = ?", (quiz_id,)).fetchone():
+                raise AccessError(409, "A quiz with submissions cannot be edited")
+            title = _text(title, "Title", 200)
+            db.execute(
+                "UPDATE quizzes SET title = ?, questions = ? WHERE id = ?",
+                (title, json.dumps(_questions(questions)), quiz_id),
+            )
+        return {"id": quiz_id, "class_id": class_id, "title": title}
+
+    def delete_quiz(self, actor: str, quiz_id: str) -> None:
+        with self._db() as db:
+            self._managed(db, actor, self._quiz(db, quiz_id)["class_id"])
+            db.execute("DELETE FROM quizzes WHERE id = ?", (quiz_id,))
+
+    def get_quiz(self, actor: str, quiz_id: str) -> dict[str, Any]:
+        with self._db() as db:
+            quiz = self._quiz(db, quiz_id)
+            can_manage = self._viewed(db, actor, quiz["class_id"])
+            count = db.execute(
+                "SELECT COUNT(*) FROM submissions WHERE quiz_id = ?", (quiz_id,)
+            ).fetchone()[0]
+            mine = db.execute(
+                "SELECT * FROM submissions WHERE quiz_id = ? AND student = ?", (quiz_id, actor)
+            ).fetchone()
+        questions = json.loads(quiz["questions"])
+        record = {
+            "id": quiz_id,
+            "class_id": quiz["class_id"],
+            "title": quiz["title"],
+            "can_manage": can_manage,
+            "questions": questions if can_manage else [_without_answer(q) for q in questions],
+            "submission": None,
+        }
+        if can_manage:
+            record["submissions"] = count
+        if mine is not None:
+            record["submission"] = _result(mine["id"], questions, json.loads(mine["points"])) | {
+                "answers": json.loads(mine["answers"])
+            }
+        return record
+
+    def submit_quiz(self, student: str, quiz_id: str, answers: list) -> dict[str, Any]:
+        submission_id = uuid4().hex
+        with self._db() as db:
+            quiz = self._quiz(db, quiz_id)
+            if not self._is_member(db, student, quiz["class_id"]):
+                raise AccessError(403, "You are not in this class")
+            questions = json.loads(quiz["questions"])
+            if not isinstance(answers, list) or len(answers) != len(questions):
+                raise ValidationError("Answer every question")
+            points: dict[str, int] = {}
+            for index, (question, answer) in enumerate(zip(questions, answers)):
+                if question["type"] == "choice":
+                    if not _is_int(answer, 0, len(question["options"]) - 1):
+                        raise ValidationError("Choose one option for each multiple-choice question")
+                    points[str(index)] = question["points"] if answer == question["answer"] else 0
+                elif not isinstance(answer, str) or len(answer) > 20_000:
+                    raise ValidationError("A written answer must be text")
+            try:
+                db.execute(
+                    "INSERT INTO submissions VALUES (?, ?, ?, ?, ?)",
+                    (submission_id, quiz_id, student, json.dumps(answers), json.dumps(points)),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise AccessError(409, "You have already submitted this quiz") from exc
+        return _result(submission_id, questions, points)
+
+    def grade_submission(
+        self, actor: str, submission_id: str, grades: dict[int, int]
+    ) -> dict[str, Any]:
+        with self._db() as db:
+            row = db.execute(
+                "SELECT submissions.points, quizzes.class_id, quizzes.questions "
+                "FROM submissions JOIN quizzes ON quizzes.id = submissions.quiz_id "
+                "WHERE submissions.id = ?",
+                (submission_id,),
+            ).fetchone()
+            if row is None:
+                raise AccessError(404, "Submission not found")
+            self._managed(db, actor, row["class_id"])
+            questions = json.loads(row["questions"])
+            points = json.loads(row["points"])
+            for key, value in grades.items():
+                index = int(key) if str(key).isdecimal() else -1
+                if not 0 <= index < len(questions) or questions[index]["type"] != "written":
+                    raise ValidationError("Only written questions can be graded")
+                if not _is_int(value, 0, questions[index]["points"]):
+                    raise ValidationError(f"Points must be 0 to {questions[index]['points']}")
+                points[str(index)] = value
+            db.execute(
+                "UPDATE submissions SET points = ? WHERE id = ?",
+                (json.dumps(points), submission_id),
+            )
+        return _result(submission_id, questions, points)
+
+    def list_my_quizzes(self, student: str) -> list[dict[str, Any]]:
+        with self._db() as db:
+            return [
+                {
+                    "id": row["id"],
+                    "class_id": klass["id"],
+                    "title": row["title"],
+                    "submitted": row["submission_id"] is not None,
+                }
+                for klass in self._member_classes(db, student)
+                for row in self._student_rows(db, klass["id"], student)
+            ]
+
+    def _student_rows(
+        self, db: sqlite3.Connection, class_id: str, student: str
+    ) -> list[sqlite3.Row]:
+        return db.execute(
+            "SELECT quizzes.id, quizzes.title, quizzes.questions, "
+            "submissions.id AS submission_id, submissions.answers, submissions.points "
+            "FROM quizzes LEFT JOIN submissions "
+            "ON submissions.quiz_id = quizzes.id AND submissions.student = ? "
+            "WHERE quizzes.class_id = ? ORDER BY quizzes.rowid",
+            (student, class_id),
+        ).fetchall()
+
+    def _progress(
+        self, db: sqlite3.Connection, class_id: str, student: str, *, detail: bool = False
+    ) -> dict[str, Any]:
+        rows = self._student_rows(db, class_id, student)
+        grades = []
+        for row in rows:
+            if row["submission_id"] is None:
+                continue
+            questions = json.loads(row["questions"])
+            points = json.loads(row["points"])
+            grade = _result(row["submission_id"], questions, points)
+            grade |= {"quiz_id": row["id"], "title": row["title"]}
+            if detail:  # For the teacher marking written answers.
+                answers = json.loads(row["answers"])
+                grade["written"] = [
+                    {
+                        "index": index,
+                        "prompt": question["prompt"],
+                        "answer": answers[index],
+                        "max_points": question["points"],
+                        "points": points.get(str(index)),
+                    }
+                    for index, question in enumerate(questions)
+                    if question["type"] == "written"
+                ]
+            grades.append(grade)
+        return {"completion": _completion(len(grades), len(rows)), "grades": grades}
+
+    def my_progress(self, student: str) -> list[dict[str, Any]]:
+        with self._db() as db:
+            return [
+                {"class_id": klass["id"], "class_name": klass["name"]}
+                | self._progress(db, klass["id"], student)
+                for klass in self._member_classes(db, student)
+            ]
+
+    def class_grades(self, actor: str, class_id: str) -> list[dict[str, Any]]:
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            query = "SELECT student FROM members WHERE class_id = ? ORDER BY rowid"
+            return [
+                {"student": row["student"]}
+                | self._progress(db, class_id, row["student"], detail=True)
+                for row in db.execute(query, (class_id,)).fetchall()
+            ]
+
+    # -- question bank --------------------------------------------------
+
+    def add_bank_question(self, actor: str, class_id: str, question: dict) -> dict[str, Any]:
+        question_id = uuid4().hex
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            question = _question(question)
+            db.execute(
+                "INSERT INTO bank VALUES (?, ?, ?)", (question_id, class_id, json.dumps(question))
+            )
+        return {"id": question_id} | question
+
+    def list_bank_questions(self, actor: str, class_id: str) -> list[dict[str, Any]]:
+        with self._db() as db:
+            can_manage = self._viewed(db, actor, class_id)
+            query = "SELECT * FROM bank WHERE class_id = ? ORDER BY rowid"
+            rows = db.execute(query, (class_id,)).fetchall()
+        questions = [{"id": row["id"]} | json.loads(row["question"]) for row in rows]
+        return questions if can_manage else [_without_answer(q) for q in questions]
+
+    def delete_bank_question(self, actor: str, question_id: str) -> None:
+        with self._db() as db:
+            row = db.execute("SELECT class_id FROM bank WHERE id = ?", (question_id,)).fetchone()
+            if row is None:
+                raise AccessError(404, "Question not found")
+            self._managed(db, actor, row["class_id"])
+            db.execute("DELETE FROM bank WHERE id = ?", (question_id,))

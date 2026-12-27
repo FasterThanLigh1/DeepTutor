@@ -23,7 +23,7 @@ import { GuardianRelationshipsEditor } from "@/features/multi-user/components/Gu
 import { UserAvatar } from "@/components/UserAvatar";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { filterUsersByQuery } from "@/lib/admin-users";
-import { accountRoleLabelKey } from "@/lib/account-role";
+import { accountRoleLabelKey, type AccountRole } from "@/lib/account-role";
 import {
   Search,
   Shield,
@@ -163,6 +163,16 @@ export default function AdminUsersPage() {
       );
     } finally {
       setCreateSubmitting(false);
+    }
+  }
+
+  async function changeRole(username: string, role: AccountRole) {
+    setActionError("");
+    try {
+      await setUserRole(username, role);
+      setUsers((prev) => prev.map((u) => (u.username === username ? { ...u, role } : u)));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : t("Failed to update role"));
     }
   }
 
@@ -567,6 +577,20 @@ export default function AdminUsersPage() {
                             )}
                             {t(accountRoleLabelKey(user.role))}
                           </span>
+                          {!isAdmin && !isSelf && (
+                            <select
+                              aria-label={t("Role of {{username}}", { username: user.username })}
+                              className="ml-2 rounded-md border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 text-xs"
+                              value={user.role}
+                              onChange={(e) => void changeRole(user.username, e.target.value as AccountRole)}
+                            >
+                              {(["user", "teacher", "student"] as const).map((role) => (
+                                <option key={role} value={role}>
+                                  {t(accountRoleLabelKey(role))}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                           {!isAdmin && user.preset && (
                             <span className="mt-1 block text-[11px] text-[var(--muted-foreground)]">
                               {t("Preset: {{preset}}", {

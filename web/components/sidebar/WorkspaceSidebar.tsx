@@ -10,6 +10,7 @@ import { LayoutSidebarShell } from "@/features/ui-layout/slots";
 import { reconcileUnread } from "@/lib/session-unread";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { AdminLink } from "@/components/auth/AdminLink";
+import { ClassesLink } from "@/features/classroom/components/ClassesLink";
 import { ProfileLink } from "@/components/auth/ProfileLink";
 import { useChatStateAdapter } from "@/features/chat/ChatStateAdapter";
 import {
@@ -252,6 +253,7 @@ export default function WorkspaceSidebar() {
       footerSlot={(collapsed) => (
         <>
           <ProfileLink collapsed={collapsed} />
+          <ClassesLink collapsed={collapsed} />
           <AdminLink collapsed={collapsed} />
           <LogoutButton collapsed={collapsed} />
         </>
