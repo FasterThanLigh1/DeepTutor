@@ -1,5 +1,14 @@
 # DeepTutor — Agent-Native Architecture
 
+## Branching (read first)
+
+**`nhg-dev` is the main development branch of this fork.**
+
+- Start new work from `nhg-dev`, and merge finished work back into `nhg-dev`.
+- Do not merge or commit work directly to `main` or `dev`.
+- This overrides the upstream instructions in `CONTRIBUTING.md`, which say to
+  branch from and merge into `dev`.
+
 ## Overview
 
 DeepTutor is an **agent-native** intelligent learning companion organized
