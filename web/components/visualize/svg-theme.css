@@ -39,8 +39,8 @@
   margin-inline: auto;
 }
 
-/* Use the app sans font (Geist for Latin, the Hangul subset for Korean),
-   overriding any font-family on the SVG itself and the serif (Lora)
+/* Use the app sans font (Be Vietnam Pro for Latin, the Hangul subset for Korean),
+   overriding any font-family on the SVG itself and the serif stack
    inherited from a surrounding .prose container. */
 .dt-svg-root,
 .dt-svg-root text {

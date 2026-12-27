@@ -28,40 +28,38 @@ const PALETTES: Record<Theme, Palette> = {
   // Follows the OS: snow on light systems, dark on dark systems.
   system: {
     bg: "#ffffff",
-    fg: "#0d0d0d",
-    card: "#242220",
-    primary: "#2563eb",
-    muted: "#f2f2f2",
-    border: "#e5e5e5",
+    fg: "#101214",
+    card: "#ffffff",
+    primary: "#037236",
+    muted: "#eef3ef",
+    border: "#dee1e1",
     split: true,
   },
-  // theme id "light" applies no class → :root Cream palette (warm parchment,
-  // the default; renamed from generic "Light" to honestly signal its warmth)
+  // theme id "light" applies no class → :root NHG light palette
   light: {
-    bg: "#fdfcf9",
-    fg: "#1c1816",
+    bg: "#ffffff",
+    fg: "#101214",
     card: "#ffffff",
-    primary: "#b0501e",
-    muted: "#f1ede2",
-    border: "#e6decc",
+    primary: "#037236",
+    muted: "#eef3ef",
+    border: "#dee1e1",
   },
-  // theme id "snow" applies the .theme-snow class → "Default": pure-white
-  // neutral palette, grey surfaces, blue primary (Codex-style chrome)
+  // theme id "snow" ("Default") applies .theme-snow: the same NHG light
   snow: {
     bg: "#ffffff",
-    fg: "#0d0d0d",
+    fg: "#101214",
     card: "#ffffff",
-    primary: "#2563eb",
-    muted: "#f2f2f2",
-    border: "#e5e5e5",
+    primary: "#037236",
+    muted: "#eef3ef",
+    border: "#dee1e1",
   },
   dark: {
-    bg: "#1a1918",
-    fg: "#e8e4de",
-    card: "#242220",
-    primary: "#d4734b",
-    muted: "#2a2725",
-    border: "#3a3634",
+    bg: "#0a0d0e",
+    fg: "#ecefef",
+    card: "#12181a",
+    primary: "#2fa15d",
+    muted: "#171d1f",
+    border: "rgba(255,255,255,0.10)",
   },
   glass: {
     bg: "#0e0d1a",

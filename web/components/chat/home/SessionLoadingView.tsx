@@ -63,7 +63,7 @@ export default function SessionLoadingView({
           alt="DeepTutor"
           width={32}
           height={32}
-          className="h-8 w-8 select-none dark:invert"
+          className="h-8 w-8 select-none rounded-md"
           draggable={false}
         />
         {failed ? (

@@ -27,15 +27,15 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        // Geist and Lora are Latin-only. Without an explicit CJK face after
+        // Be Vietnam Pro has no CJK glyphs. Without an explicit CJK face after
         // them, Chinese fell through to the browser's generic `serif`/`sans`,
         // which differs per machine and per OS — a serif heading rendered its
-        // Latin in Lora and its Chinese in whatever the browser happened to
+        // Latin in the webfont and its Chinese in whatever the browser happened to
         // pick. Naming the CJK faces makes both scripts deterministic and
-        // pairs a Latin serif with a proper 宋体 rather than a stray fallback.
+        // gives the serif stack a proper 宋体 rather than a stray fallback.
         // `--font-hangul` sits immediately after the Latin webfont: it is a
         // Hangul-only subset, so Hanzi and kana still resolve to the faces
-        // below, and Latin stays Geist or Lora.
+        // below, and Latin stays Be Vietnam Pro.
         sans: [
           'var(--font-sans)',
           'var(--font-hangul)',

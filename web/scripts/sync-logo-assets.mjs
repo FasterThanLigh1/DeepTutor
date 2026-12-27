@@ -7,43 +7,46 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sourceRoot = path.resolve(webRoot, "../assets/figs/logo");
+const sourceRoot = path.resolve(webRoot, "../18062026-nhg-design-system/public");
 const publicRoot = path.join(webRoot, "public");
 const targetRoot = path.join(publicRoot, "brand");
 await mkdir(targetRoot, { recursive: true });
 
-// Imagegen exports contain large transparent margins and a few nearly invisible
-// pixels. Bound the visible artwork, but retain its original alpha and colors.
-async function artwork(source) {
-  const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let left = info.width, top = info.height, right = -1, bottom = -1;
-  for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.width; x++) {
-      if (data[(y * info.width + x) * info.channels + info.channels - 1] <= 32) continue;
-      left = Math.min(left, x);
-      top = Math.min(top, y);
-      right = Math.max(right, x);
-      bottom = Math.max(bottom, y);
-    }
-  }
-  if (right < left) throw new Error(`No visible logo in ${source}`);
-  left = Math.max(0, left - 4);
-  top = Math.max(0, top - 4);
-  right = Math.min(info.width - 1, right + 4);
-  bottom = Math.min(info.height - 1, bottom + 4);
-  return sharp(source).extract({ left, top, width: right - left + 1, height: bottom - top + 1 });
+const white = { r: 255, g: 255, b: 255, alpha: 1 };
+
+// The NHG logo is never recoloured or stretched: put it on an opaque white plate
+// (so it reads in dark mode), trim the empty margins and add an even border.
+async function plate(source, { square }) {
+  const { data, info } = await sharp(path.join(sourceRoot, source))
+    .flatten({ background: white })
+    .trim()
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const pad = Math.ceil(Math.max(info.width, info.height) * 0.05);
+  const side = Math.max(info.width, info.height) + 2 * pad;
+  const x = square ? side - info.width : 2 * pad;
+  const y = square ? side - info.height : 2 * pad;
+  return sharp(data)
+    .extend({
+      left: Math.floor(x / 2),
+      right: Math.ceil(x / 2),
+      top: Math.floor(y / 2),
+      bottom: Math.ceil(y / 2),
+      background: white,
+    })
+    .png()
+    .toBuffer();
 }
 
+const mark = await sharp(await plate("icon-logo.png", { square: true })).resize(512, 512).png().toBuffer();
+// Not upscaled: the source wordmark is small and enlarging it only blurs it.
+const wide = await plate("logo.png", { square: false });
+
+// There is one colour logo, so the "black" names carry it too.
 for (const color of ["color", "black"]) {
-  for (const kind of ["logo", "word", "full"]) {
+  for (const [kind, image] of [["logo", mark], ["word", wide], ["full", wide]]) {
     const name = `${color}-${kind}.png`;
-    const pipeline = await artwork(path.join(sourceRoot, name));
-    if (kind === "logo") {
-      pipeline.resize(512, 512, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } });
-    } else {
-      pipeline.resize({ width: kind === "word" ? 1200 : 1600, withoutEnlargement: true });
-    }
-    const info = await pipeline.png().toFile(path.join(targetRoot, name));
+    const info = await sharp(image).toFile(path.join(targetRoot, name));
     console.log(`${name}: ${info.width} × ${info.height}`);
   }
 }

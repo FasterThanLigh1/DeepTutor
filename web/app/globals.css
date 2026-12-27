@@ -78,9 +78,9 @@
 
 @layer base {
   /* ────────────────────────────────────────────────────────────────────────
-     Theme palettes — four families:
-       • Default (.theme-snow) → pure-white neutral greys, blue accent
-       • Cream (:root) and Dark (.dark) → warm family, terracotta accent
+     Theme palettes:
+       • Default (.theme-snow) and light (:root) → NHG light
+       • Dark (.dark) → NHG dark
        • Glass (.theme-glass) → translucent purple on near-black
      Tokens that every theme must publish:
        --background, --foreground, --card / --popover (+ their -foreground),
@@ -91,118 +91,113 @@
                      (replaces hardcoded bg-black/40 in components)
    ──────────────────────────────────────────────────────────────────────── */
 
-  /* Cream — near-white warm canvas. Reads as off-white at first glance;
-     the warm tint only surfaces on filled blocks (selected nav, panels)
-     and against the terracotta primary. Inspired by Claude's chrome:
-     keep bg essentially white, save the visible warmth for accents. */
+  /* NHG design system tokens. :root ("light") and .theme-snow (the
+     default theme) are intentionally the same palette. */
   :root {
     color-scheme: light;
-    --background: #fdfcf9;
-    --foreground: #1c1816;
+    --background: #ffffff;
+    --foreground: #101214;
     --card: #ffffff;
-    --card-foreground: #1c1816;
+    --card-foreground: #101214;
     --popover: #ffffff;
-    --popover-foreground: #1c1816;
-    --primary: #b0501e;
+    --popover-foreground: #101214;
+    --primary: #037236;
     --primary-foreground: #ffffff;
-    --secondary: #f5f2ea;
-    --secondary-foreground: #1c1816;
-    --muted: #f1ede2;
-    --muted-foreground: #6d645a;
-    --accent: #ece7d8;
-    --accent-foreground: #1c1816;
-    --destructive: #c53a2c;
+    --secondary: #f8f6f1;
+    --secondary-foreground: #101214;
+    --muted: #eef3ef;
+    --muted-foreground: #5f6668;
+    --accent: #eef3ef;
+    --accent-foreground: #101214;
+    --destructive: #ed2024;
     --destructive-foreground: #ffffff;
-    --border: #e6decc;
-    --input: #e6decc;
-    --ring: #b0501e;
-    --overlay: rgba(28, 24, 22, 0.42);
-    --success: #237a4b;
-    --success-foreground: #14532d;
-    --success-surface: #ecf8f0;
-    --warning: #a15c00;
+    --border: #dee1e1;
+    --input: #dee1e1;
+    --ring: #037236;
+    --overlay: rgba(5, 7, 8, 0.42);
+    --success: #037236;
+    --success-foreground: #024a23;
+    --success-surface: #e8f4ed;
+    --warning: #b86a00;
     --warning-foreground: #713f12;
-    --warning-surface: #fff7df;
-    --info: #2563eb;
+    --warning-surface: #fbefd9;
+    --info: #0a6bb8;
     --info-foreground: #1e3a8a;
-    --info-surface: #eff6ff;
+    --info-surface: #e2f0fb;
     --surface-raised: #ffffff;
-    --shadow-raised: 0 16px 40px rgba(69, 49, 31, 0.12);
+    --shadow-raised: 0 12px 32px rgba(5, 7, 8, 0.12);
   }
 
-  /* Dark — warm near-black, same terracotta family as Cream. */
+  /* NHG dark. */
   .dark {
     color-scheme: dark;
-    --background: #1a1918;
-    --foreground: #e8e4de;
-    --card: #242220;
-    --card-foreground: #e8e4de;
-    --popover: #242220;
-    --popover-foreground: #e8e4de;
-    --primary: #d4734b;
-    --primary-foreground: #1a1918;
-    --secondary: #2a2725;
-    --secondary-foreground: #e8e4de;
-    --muted: #2a2725;
-    --muted-foreground: #9b9590;
-    --accent: #302d2a;
-    --accent-foreground: #e8e4de;
-    --destructive: #d44a3c;
-    --destructive-foreground: #ffffff;
-    --border: #3a3634;
-    --input: #3a3634;
-    --ring: #d4734b;
+    --background: #0a0d0e;
+    --foreground: #ecefef;
+    --card: #12181a;
+    --card-foreground: #ecefef;
+    --popover: #12181a;
+    --popover-foreground: #ecefef;
+    --primary: #2fa15d;
+    --primary-foreground: #04130a;
+    --secondary: #111618;
+    --secondary-foreground: #ecefef;
+    --muted: #171d1f;
+    --muted-foreground: #a8aeaf;
+    --accent: #1a2123;
+    --accent-foreground: #ecefef;
+    --destructive: #f2585b;
+    --destructive-foreground: #1a0506;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.1);
+    --ring: #2fa15d;
     --overlay: rgba(0, 0, 0, 0.6);
-    --success: #5fd08a;
-    --success-foreground: #bbf7d0;
-    --success-surface: #173424;
-    --warning: #f2b84b;
+    --success: #2fa15d;
+    --success-foreground: #94ccab;
+    --success-surface: rgba(47, 161, 93, 0.16);
+    --warning: #e0a340;
     --warning-foreground: #fde68a;
-    --warning-surface: #3a2c16;
-    --info: #7ba7ff;
+    --warning-surface: rgba(224, 163, 64, 0.16);
+    --info: #4ba3e3;
     --info-foreground: #bfdbfe;
-    --info-surface: #172641;
-    --surface-raised: #2a2826;
+    --info-surface: rgba(75, 163, 227, 0.16);
+    --surface-raised: #1a2123;
     --shadow-raised: 0 16px 44px rgba(0, 0, 0, 0.32);
   }
 
-  /* Default — pure-white neutral canvas (theme id "snow" kept for stored
-     preferences). No tint anywhere: flat #fff bg, plain grey surfaces and
-     borders. The only chroma is the blue primary on interactive accents,
-     in the spirit of Codex/ChatGPT chrome. */
+  /* Default theme (id "snow" kept for stored preferences). */
   .theme-snow {
     color-scheme: light;
     --background: #ffffff;
-    --foreground: #0d0d0d;
+    --foreground: #101214;
     --card: #ffffff;
-    --card-foreground: #0d0d0d;
+    --card-foreground: #101214;
     --popover: #ffffff;
-    --popover-foreground: #0d0d0d;
-    --primary: #2563eb;
+    --popover-foreground: #101214;
+    --primary: #037236;
     --primary-foreground: #ffffff;
-    --secondary: #f7f7f7;
-    --secondary-foreground: #0d0d0d;
-    --muted: #f2f2f2;
-    --muted-foreground: #6e6e6e;
-    --accent: #ececec;
-    --accent-foreground: #0d0d0d;
-    --destructive: #d92d20;
+    --secondary: #f8f6f1;
+    --secondary-foreground: #101214;
+    --muted: #eef3ef;
+    --muted-foreground: #5f6668;
+    --accent: #eef3ef;
+    --accent-foreground: #101214;
+    --destructive: #ed2024;
     --destructive-foreground: #ffffff;
-    --border: #e5e5e5;
-    --input: #e5e5e5;
-    --ring: #2563eb;
-    --overlay: rgba(0, 0, 0, 0.4);
-    --success: #16794b;
-    --success-foreground: #14532d;
-    --success-surface: #ecfdf3;
-    --warning: #a15c00;
+    --border: #dee1e1;
+    --input: #dee1e1;
+    --ring: #037236;
+    --overlay: rgba(5, 7, 8, 0.42);
+    --success: #037236;
+    --success-foreground: #024a23;
+    --success-surface: #e8f4ed;
+    --warning: #b86a00;
     --warning-foreground: #713f12;
-    --warning-surface: #fffaeb;
-    --info: #2563eb;
+    --warning-surface: #fbefd9;
+    --info: #0a6bb8;
     --info-foreground: #1e3a8a;
-    --info-surface: #eff6ff;
+    --info-surface: #e2f0fb;
     --surface-raised: #ffffff;
-    --shadow-raised: 0 16px 40px rgba(13, 13, 13, 0.12);
+    --shadow-raised: 0 12px 32px rgba(5, 7, 8, 0.12);
   }
 
   /* Glass — translucent purple panels on near-black. Slightly brighter
@@ -277,6 +272,7 @@
      category colours rather than theme accents, so they sit outside the
      palettes: one set for light canvases, a softer one for dark ones. */
   :root {
+    --font-serif: var(--font-sans);
     --folder-default: #a8a29e;
     --folder-blue: #4f86f7;
     --folder-teal: #1fb5a8;

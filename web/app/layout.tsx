@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Lora } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import "@/features/ui-layout/classic/classic.css";
@@ -12,26 +12,17 @@ import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation
 import { AppShellProvider } from "@/context/AppShellContext";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
-// Geist matches the public site (deeptutor.info) and stays crisp at the
-// small UI sizes the composer/toolbars use, unlike the rounder Jakarta.
-const fontSans = Geist({
-  subsets: ["latin"],
+// The NHG typeface. It serves both --font-sans and --font-serif (globals.css).
+const fontSans = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-sans",
 });
 
-const fontSerif = Lora({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-serif",
-  // Only the few editorial surfaces use it; preloading it on every route
-  // charged ~37 KB to the knowledge and settings pages that never render it.
-  preload: false,
-});
-
 // Hangul subset of Pretendard Variable 1.3.9 (SIL OFL 1.1; "Pretendard" is a
 // Reserved Font Name, so the subset is renamed — license in app/fonts/OFL.txt).
-// Geist and Lora cover Latin and stay first in every stack. This face has no
+// Be Vietnam Pro covers Latin and stays first in every stack. This face has no
 // Hanzi or kana, and its unicode-range is Hangul only, so a page with no
 // Korean text never downloads it. Not preloaded: the variable file is the
 // full syllable set, and English routes should not pay for it.
@@ -75,7 +66,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${fontSans.variable} ${fontSerif.variable} ${fontHangul.variable}`}
+      className={`${fontSans.variable} ${fontHangul.variable}`}
     >
       <head>
         <ThemeScript />

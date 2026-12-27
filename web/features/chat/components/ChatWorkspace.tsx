@@ -2869,7 +2869,7 @@ export default function ChatWorkspace() {
                       alt="DeepTutor"
                       width={40}
                       height={40}
-                      className="h-10 w-10 select-none dark:invert"
+                      className="h-10 w-10 select-none rounded-md"
                       draggable={false}
                     />
                     <h1 className="font-serif text-[40px] font-medium leading-[1.1] tracking-[-0.015em] text-[var(--foreground)]">
