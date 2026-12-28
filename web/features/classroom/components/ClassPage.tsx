@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/shared/ui/Button";
 import { classroom, type ClassDetail, type Grade, type Question } from "../api";
+import GuidelineSection from "./GuidelineSection";
 import { QuestionFields, QuizEditor, emptyQuestion } from "./QuestionEditor";
 import { CARD, FIELD, MUTED, Page, Score, useLoad } from "./shared";
 
@@ -15,7 +16,8 @@ type Act = (action: () => Promise<unknown>) => Promise<boolean>;
 async function fetchClass(classId: string) {
   const detail = await classroom.getClass(classId);
   const manage = detail.can_manage;
-  const [bank, grades, accounts, kbs] = await Promise.all([
+  const [guideline, bank, grades, accounts, kbs] = await Promise.all([
+    classroom.guideline(classId),
     classroom.bank(classId),
     manage ? classroom.grades(classId) : null,
     manage ? classroom.students() : null,
@@ -23,6 +25,7 @@ async function fetchClass(classId: string) {
   ]);
   return {
     detail,
+    guideline,
     bank: bank.questions,
     grades: grades?.students ?? [],
     accounts: accounts?.students ?? [],
@@ -34,7 +37,7 @@ export default function ClassPage({ classId }: { classId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const load = useCallback(() => fetchClass(classId), [classId]);
-  const { data, error, busy, act } = useLoad(load);
+  const { data, error, busy, act, reload } = useLoad(load);
   const [creating, setCreating] = useState(false);
   const [rename, setRename] = useState<string | null>(null);
   const [doomed, setDoomed] = useState<{ quizId?: string; title: string } | null>(null);
@@ -44,7 +47,7 @@ export default function ClassPage({ classId }: { classId: string }) {
       <Page error={error}>{!error && <p className={MUTED}>{t("Loading...")}</p>}</Page>
     );
   }
-  const { detail, bank, grades, accounts, shareable } = data;
+  const { detail, guideline, bank, grades, accounts, shareable } = data;
   const manage = detail.can_manage;
 
   const confirmDelete = async () => {
@@ -105,6 +108,13 @@ export default function ClassPage({ classId }: { classId: string }) {
           </Button>
         </form>
       )}
+
+      <GuidelineSection
+        classId={classId}
+        guideline={guideline}
+        manage={manage}
+        reload={reload}
+      />
 
       <section className={CARD}>
         <h2 className="font-medium">{t("Quizzes")}</h2>

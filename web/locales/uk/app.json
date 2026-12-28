@@ -7001,5 +7001,19 @@
   "You can submit only once.": "Подати можна лише раз.",
   "Open quiz": "Відкрити тест",
   "Submit quiz": "Подати тест",
-  "Role of {{username}}": "Роль користувача {{username}}"
+  "Role of {{username}}": "Роль користувача {{username}}",
+  "Study guideline": "Навчальний посібник",
+  "Write guideline": "Написати посібник",
+  "Upload .md file": "Завантажити файл .md",
+  "This file is too large for a guideline.": "Цей файл завеликий для посібника.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Не вдалося прочитати цей файл як текст. Збережіть його в UTF-8 і завантажте знову.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Дізнатися, що таке IPMS\n2. Дізнатися, що таке OKR",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Кожен нумерований рядок — це крок, який учні можуть позначити, а ШІ дотримується цього порядку.",
+  "Your edits to the guideline have not been saved yet.": "Ваші зміни в посібнику ще не збережено.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Напишіть або завантажте кроки цього курсу. ШІ веде учнів у цьому порядку.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Ваш учитель ще не додав посібник. Можете почати з тестів нижче.",
+  "{{done}} of {{total}} steps done": "Виконано кроків: {{done}} з {{total}}",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Ще немає кроків для позначення. Починайте кожен крок із нового рядка з номера, наприклад «1. Дізнатися, що таке OKR».",
+  "Student progress": "Прогрес учнів",
+  "Next: {{step}}": "Далі: {{step}}"
 }

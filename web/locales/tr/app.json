@@ -6965,5 +6965,19 @@
   "You can submit only once.": "Yalnızca bir kez teslim edebilirsiniz.",
   "Open quiz": "Sınavı aç",
   "Submit quiz": "Sınavı teslim et",
-  "Role of {{username}}": "{{username}} rolü"
+  "Role of {{username}}": "{{username}} rolü",
+  "Study guideline": "Çalışma kılavuzu",
+  "Write guideline": "Kılavuz yaz",
+  "Upload .md file": ".md dosyası yükle",
+  "This file is too large for a guideline.": "Bu dosya bir kılavuz için çok büyük.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Bu dosya metin olarak okunamadı. UTF-8 olarak kaydedip yeniden yükleyin.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. IPMS'nin ne olduğunu öğren\n2. OKR'nin ne olduğunu öğren",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Her numaralı satır, öğrencilerin işaretleyebileceği bir adımdır ve yapay zekâ bu sırayı izler.",
+  "Your edits to the guideline have not been saved yet.": "Kılavuzdaki düzenlemeleriniz henüz kaydedilmedi.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Bu dersin adımlarını yazın veya yükleyin. Yapay zekâ öğrencilere bu sırayla rehberlik eder.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Öğretmeniniz henüz bir kılavuz eklemedi. Aşağıdaki sınavlarla başlayabilirsiniz.",
+  "{{done}} of {{total}} steps done": "{{total}} adımdan {{done}} tanesi tamamlandı",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Henüz işaretlenecek adım yok. Her adıma yeni bir satırda numarayla başlayın, örneğin “1. OKR'nin ne olduğunu öğren”.",
+  "Student progress": "Öğrenci ilerlemesi",
+  "Next: {{step}}": "Sıradaki: {{step}}"
 }

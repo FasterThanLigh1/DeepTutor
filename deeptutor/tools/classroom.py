@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from textwrap import indent
 from typing import Any
 
 from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolResult
@@ -63,3 +64,47 @@ class MyGradesTool(_PromptHintsMixin, BaseTool):
                     score += " so far (waiting for the teacher to grade written answers)"
                 lines.append(f"- {grade['title']}: {score}")
         return ToolResult(content="\n".join(lines) or "You are not in any class.")
+
+
+def _guideline_lines(row: dict[str, Any]) -> list[str]:
+    from deeptutor.classroom.guideline import next_step, steps_of
+
+    blocks, done = row["blocks"], row["done"]
+    lines = [f"## [{row['class_name']}](/classes/{row['class_id']})"]
+    if not blocks:
+        return [*lines, "The teacher has not written a study guideline yet."]
+    for block in blocks:
+        if block["type"] == "step":
+            mark = "x" if block["id"] in done else " "
+            lines.append(f"- [{mark}] Step {block['number']}: {block['title']}")
+            if block["markdown"]:
+                lines.append(indent(block["markdown"], "  "))
+        else:
+            lines.append(block["markdown"])
+    upcoming = next_step(blocks, done)
+    if upcoming:
+        lines.append(f"Next step: Step {upcoming['number']}: {upcoming['title']}")
+    elif steps_of(blocks):
+        lines.append("Every step is done.")
+    return lines
+
+
+class StudyGuidelineTool(_PromptHintsMixin, BaseTool):
+    def get_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name="study_guideline",
+            description=(
+                "Read the study guideline the teacher wrote for each of the user's classes: "
+                "the ordered steps, which ones the user ticked as done, and the next step. "
+                "Call it whenever the user asks what to learn, where to start or what comes "
+                "next in a class or course, and guide them in the teacher's order."
+            ),
+            parameters=[],
+        )
+
+    async def execute(self, **kwargs: Any) -> ToolResult:
+        from deeptutor.classroom import get_classroom_service
+
+        rows = get_classroom_service().my_guidelines(_session_user())
+        sections = ["\n".join(_guideline_lines(row)) for row in rows]
+        return ToolResult(content="\n\n".join(sections) or "You are not in any class.")

@@ -7001,5 +7001,19 @@
   "You can submit only once.": "Odpowiedzi można przesłać tylko raz.",
   "Open quiz": "Otwórz quiz",
   "Submit quiz": "Prześlij quiz",
-  "Role of {{username}}": "Rola użytkownika {{username}}"
+  "Role of {{username}}": "Rola użytkownika {{username}}",
+  "Study guideline": "Przewodnik nauki",
+  "Write guideline": "Napisz przewodnik",
+  "Upload .md file": "Prześlij plik .md",
+  "This file is too large for a guideline.": "Ten plik jest za duży na przewodnik.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Nie udało się odczytać tego pliku jako tekstu. Zapisz go w UTF-8 i prześlij ponownie.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Dowiedz się, czym jest IPMS\n2. Dowiedz się, czym jest OKR",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Każdy numerowany wiersz to krok, który uczniowie mogą odhaczyć, a AI trzyma się tej kolejności.",
+  "Your edits to the guideline have not been saved yet.": "Zmiany w przewodniku nie zostały jeszcze zapisane.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Napisz lub prześlij kroki tego kursu. AI prowadzi uczniów w tej kolejności.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Nauczyciel nie dodał jeszcze przewodnika. Możesz zacząć od quizów poniżej.",
+  "{{done}} of {{total}} steps done": "Ukończone kroki: {{done}} z {{total}}",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Nie ma jeszcze kroków do odhaczenia. Zacznij każdy krok w nowym wierszu od numeru, na przykład „1. Dowiedz się, czym jest OKR”.",
+  "Student progress": "Postępy uczniów",
+  "Next: {{step}}": "Następny krok: {{step}}"
 }

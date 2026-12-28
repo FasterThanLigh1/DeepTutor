@@ -6965,5 +6965,19 @@
   "You can submit only once.": "Du kannst nur einmal abgeben.",
   "Open quiz": "Quiz öffnen",
   "Submit quiz": "Quiz abgeben",
-  "Role of {{username}}": "Rolle von {{username}}"
+  "Role of {{username}}": "Rolle von {{username}}",
+  "Study guideline": "Lernleitfaden",
+  "Write guideline": "Leitfaden schreiben",
+  "Upload .md file": ".md-Datei hochladen",
+  "This file is too large for a guideline.": "Diese Datei ist zu groß für einen Leitfaden.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Diese Datei konnte nicht als Text gelesen werden. Speichere sie als UTF-8 und lade sie erneut hoch.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Lernen, was IPMS bedeutet\n2. Lernen, was OKR bedeutet",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Jede nummerierte Zeile ist ein Schritt, den Lernende abhaken können. Die KI folgt dieser Reihenfolge.",
+  "Your edits to the guideline have not been saved yet.": "Deine Änderungen am Leitfaden sind noch nicht gespeichert.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Schreibe die Schritte dieses Kurses oder lade sie hoch. Die KI führt die Lernenden in dieser Reihenfolge.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Deine Lehrkraft hat noch keinen Leitfaden hinzugefügt. Du kannst mit den Quizzen unten beginnen.",
+  "{{done}} of {{total}} steps done": "{{done}} von {{total}} Schritten erledigt",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Es gibt noch keine Schritte zum Abhaken. Beginne jeden Schritt in einer neuen Zeile mit einer Zahl, zum Beispiel „1. Lernen, was OKR bedeutet“.",
+  "Student progress": "Fortschritt der Lernenden",
+  "Next: {{step}}": "Als Nächstes: {{step}}"
 }

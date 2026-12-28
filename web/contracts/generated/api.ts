@@ -1630,6 +1630,41 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/classroom/classes/{class_id}/guideline": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /** Get Guideline */
+    readonly get: operations["get_guideline_api_classroom_classes__class_id__guideline_get"];
+    /** Set Guideline */
+    readonly put: operations["set_guideline_api_classroom_classes__class_id__guideline_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/classroom/classes/{class_id}/guideline/steps/{step_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /** Tick Guideline Step */
+    readonly put: operations["tick_guideline_step_api_classroom_classes__class_id__guideline_steps__step_id__put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/classroom/classes/{class_id}/knowledge-bases": {
     readonly parameters: {
       readonly query?: never;
@@ -10098,6 +10133,9 @@ export interface paths {
      * Get Ui Settings
      * @description Return the pre-session UI preferences: theme and the two languages.
      *
+     *     A signed-in person gets their own saved choices. Without a session nobody has
+     *     chosen yet, so the languages are null and the page uses the shipped default.
+     *
      *     Public by design, which is why it is a narrow projection rather than the
      *     saved ``ui`` blob. The app shell — and the statically prerendered auth
      *     pages, which have no session at all — adopt the persisted languages here
@@ -15154,6 +15192,16 @@ export interface components {
       /** Extensions */
       readonly extensions: readonly string[];
     };
+    /** GuidelineBody */
+    readonly GuidelineBody: {
+      /** Content */
+      readonly content: string;
+    };
+    /** GuidelineStepBody */
+    readonly GuidelineStepBody: {
+      /** Done */
+      readonly done: boolean;
+    };
     /** HTTPValidationError */
     readonly HTTPValidationError: {
       /** Detail */
@@ -20081,6 +20129,9 @@ export type SchemaGuardianMaterialsPayload =
   components["schemas"]["GuardianMaterialsPayload"];
 export type SchemaGuardianRestrictionsPayload =
   components["schemas"]["GuardianRestrictionsPayload"];
+export type SchemaGuidelineBody = components["schemas"]["GuidelineBody"];
+export type SchemaGuidelineStepBody =
+  components["schemas"]["GuidelineStepBody"];
 export type SchemaHttpValidationError =
   components["schemas"]["HTTPValidationError"];
 export type SchemaImaConfigUpdate = components["schemas"]["ImaConfigUpdate"];
@@ -24271,6 +24322,126 @@ export interface operations {
         content: {
           readonly "application/json": {
             readonly [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_guideline_api_classroom_classes__class_id__guideline_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly class_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly set_guideline_api_classroom_classes__class_id__guideline_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly class_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["GuidelineBody"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: boolean;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly tick_guideline_step_api_classroom_classes__class_id__guideline_steps__step_id__put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly class_id: string;
+        readonly step_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["GuidelineStepBody"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: boolean;
           };
         };
       };

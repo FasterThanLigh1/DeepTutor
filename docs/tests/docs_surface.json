@@ -203,6 +203,8 @@
     "/api/classroom/classes/{class_id}",
     "/api/classroom/classes/{class_id}/bank",
     "/api/classroom/classes/{class_id}/grades",
+    "/api/classroom/classes/{class_id}/guideline",
+    "/api/classroom/classes/{class_id}/guideline/steps/{step_id}",
     "/api/classroom/classes/{class_id}/knowledge-bases",
     "/api/classroom/classes/{class_id}/quizzes",
     "/api/classroom/classes/{class_id}/students",

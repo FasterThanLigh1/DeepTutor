@@ -834,5 +834,19 @@
   "Open quiz": "퀴즈 열기",
   "Submit quiz": "퀴즈 제출",
   "Role of {{username}}": "{{username}}의 역할",
-  "Correct": "정답"
+  "Correct": "정답",
+  "Study guideline": "학습 가이드라인",
+  "Write guideline": "가이드라인 작성",
+  "Upload .md file": ".md 파일 업로드",
+  "This file is too large for a guideline.": "이 파일은 가이드라인으로 쓰기에 너무 큽니다.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "이 파일을 텍스트로 읽을 수 없습니다. UTF-8로 저장한 후 다시 업로드하세요.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. IPMS의 의미 배우기\n2. OKR의 의미 배우기",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "번호가 매겨진 각 줄은 학생이 체크할 수 있는 단계이며, AI가 이 순서를 따릅니다.",
+  "Your edits to the guideline have not been saved yet.": "가이드라인 수정 내용이 아직 저장되지 않았습니다.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "이 과정의 단계를 작성하거나 업로드하세요. AI가 그 순서대로 학생을 안내합니다.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "선생님이 아직 가이드라인을 추가하지 않았습니다. 아래 퀴즈부터 시작할 수 있습니다.",
+  "{{done}} of {{total}} steps done": "{{total}}단계 중 {{done}}단계 완료",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "아직 체크할 단계가 없습니다. “1. OKR의 의미 배우기”처럼 각 단계를 새 줄에 번호로 시작하세요.",
+  "Student progress": "학생 진행 상황",
+  "Next: {{step}}": "다음: {{step}}"
 }

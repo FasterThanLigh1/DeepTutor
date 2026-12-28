@@ -12,6 +12,10 @@ from uuid import uuid4
 
 from deeptutor.core.errors import AccessError, ValidationError
 
+from .guideline import next_step, parse_guideline, steps_of
+
+MAX_GUIDELINE_CHARACTERS = 20_000
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS classes (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, owner TEXT NOT NULL,
@@ -29,6 +33,13 @@ CREATE TABLE IF NOT EXISTS submissions (
 CREATE TABLE IF NOT EXISTS bank (
     id TEXT PRIMARY KEY, class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
     question TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS guidelines (
+    class_id TEXT PRIMARY KEY REFERENCES classes(id) ON DELETE CASCADE,
+    content TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS guideline_ticks (
+    class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    student TEXT NOT NULL, step TEXT NOT NULL,
+    PRIMARY KEY (class_id, student, step));
 """
 
 
@@ -270,6 +281,89 @@ class ClassroomService:
         with self._db() as db:
             classes = self._member_classes(db, user_id)
         return {name for klass in classes for name in self._effective_kbs(klass)}
+
+    # -- study guideline ------------------------------------------------
+
+    def _guideline(self, db: sqlite3.Connection, class_id: str) -> str:
+        query = "SELECT content FROM guidelines WHERE class_id = ?"
+        row = db.execute(query, (class_id,)).fetchone()
+        return row["content"] if row else ""
+
+    def _ticks(self, db: sqlite3.Connection, class_id: str, student: str) -> set[str]:
+        query = "SELECT step FROM guideline_ticks WHERE class_id = ? AND student = ?"
+        return {row["step"] for row in db.execute(query, (class_id, student))}
+
+    def get_guideline(self, actor: str, class_id: str) -> dict[str, Any]:
+        """The guideline, with the student's own ticks or, for a teacher, everyone's progress."""
+        with self._db() as db:
+            can_manage = self._viewed(db, actor, class_id)
+            content = self._guideline(db, class_id)
+            blocks = parse_guideline(content)
+            record = {"content": content, "blocks": blocks, "done": []}
+            if not can_manage:
+                ticks = self._ticks(db, class_id, actor)
+                record["done"] = [step["id"] for step in steps_of(blocks) if step["id"] in ticks]
+                return record
+            query = "SELECT student FROM members WHERE class_id = ? ORDER BY rowid"
+            record["students"] = [
+                self._guideline_progress(
+                    blocks, row["student"], self._ticks(db, class_id, row["student"])
+                )
+                for row in db.execute(query, (class_id,)).fetchall()
+            ]
+        return record
+
+    def _guideline_progress(
+        self, blocks: list[dict[str, Any]], student: str, ticks: set[str]
+    ) -> dict[str, Any]:
+        upcoming = next_step(blocks, ticks)
+        return {
+            "student": student,
+            "done": sum(step["id"] in ticks for step in steps_of(blocks)),
+            "next": upcoming["title"] if upcoming else None,
+        }
+
+    def set_guideline(self, actor: str, class_id: str, content: str) -> None:
+        """Save the Markdown text; an empty text removes the guideline."""
+        if len(content) > MAX_GUIDELINE_CHARACTERS:
+            raise ValidationError(
+                f"The guideline is too long. Keep it under {MAX_GUIDELINE_CHARACTERS} characters"
+            )
+        with self._db() as db:
+            self._managed(db, actor, class_id)
+            if content.strip():
+                db.execute("INSERT OR REPLACE INTO guidelines VALUES (?, ?)", (class_id, content))
+            else:
+                db.execute("DELETE FROM guidelines WHERE class_id = ?", (class_id,))
+
+    def tick_guideline_step(self, student: str, class_id: str, step_id: str, done: bool) -> None:
+        with self._db() as db:
+            self._class(db, class_id)
+            if not self._is_member(db, student, class_id):
+                raise AccessError(403, "Only students of this class can tick steps")
+            steps = steps_of(parse_guideline(self._guideline(db, class_id)))
+            if step_id not in {step["id"] for step in steps}:
+                raise AccessError(409, "Your teacher changed the guideline. Reload the page")
+            tick = (class_id, student, step_id)
+            if done:
+                db.execute("INSERT OR IGNORE INTO guideline_ticks VALUES (?, ?, ?)", tick)
+            else:
+                db.execute(
+                    "DELETE FROM guideline_ticks WHERE class_id = ? AND student = ? AND step = ?",
+                    tick,
+                )
+
+    def my_guidelines(self, student: str) -> list[dict[str, Any]]:
+        with self._db() as db:
+            return [
+                {
+                    "class_id": klass["id"],
+                    "class_name": klass["name"],
+                    "blocks": parse_guideline(self._guideline(db, klass["id"])),
+                    "done": self._ticks(db, klass["id"], student),
+                }
+                for klass in self._member_classes(db, student)
+            ]
 
     # -- quizzes --------------------------------------------------------
 

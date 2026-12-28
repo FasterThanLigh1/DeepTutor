@@ -6983,5 +6983,19 @@
   "You can submit only once.": "Vous ne pouvez envoyer qu'une seule fois.",
   "Open quiz": "Ouvrir le quiz",
   "Submit quiz": "Envoyer le quiz",
-  "Role of {{username}}": "Rôle de {{username}}"
+  "Role of {{username}}": "Rôle de {{username}}",
+  "Study guideline": "Guide d'étude",
+  "Write guideline": "Rédiger le guide",
+  "Upload .md file": "Importer un fichier .md",
+  "This file is too large for a guideline.": "Ce fichier est trop volumineux pour un guide.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Impossible de lire ce fichier comme du texte. Enregistrez-le en UTF-8 et importez-le à nouveau.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Apprendre ce qu'est l'IPMS\n2. Apprendre ce qu'est un OKR",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Chaque ligne numérotée est une étape que les élèves peuvent cocher, et l'IA suit cet ordre.",
+  "Your edits to the guideline have not been saved yet.": "Vos modifications du guide ne sont pas encore enregistrées.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Rédigez ou importez les étapes de ce cours. L'IA guide les élèves dans cet ordre.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Votre enseignant n'a pas encore ajouté de guide. Vous pouvez commencer par les quiz ci-dessous.",
+  "{{done}} of {{total}} steps done": "{{done}} étapes terminées sur {{total}}",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Il n'y a pas encore d'étape à cocher. Commencez chaque étape sur une nouvelle ligne avec un numéro, par exemple « 1. Apprendre ce qu'est un OKR ».",
+  "Student progress": "Progression des élèves",
+  "Next: {{step}}": "Ensuite : {{step}}"
 }

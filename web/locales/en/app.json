@@ -6965,5 +6965,19 @@
   "You can submit only once.": "You can submit only once.",
   "Open quiz": "Open quiz",
   "Submit quiz": "Submit quiz",
-  "Role of {{username}}": "Role of {{username}}"
+  "Role of {{username}}": "Role of {{username}}",
+  "Study guideline": "Study guideline",
+  "Write guideline": "Write guideline",
+  "Upload .md file": "Upload .md file",
+  "This file is too large for a guideline.": "This file is too large for a guideline.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "This file could not be read as text. Save it as UTF-8 and upload it again.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Learn what IPMS means\n2. Learn what OKR means",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Each numbered line is a step that students can tick, and the AI follows their order.",
+  "Your edits to the guideline have not been saved yet.": "Your edits to the guideline have not been saved yet.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Write or upload the steps of this course. The AI guides students in that order.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Your teacher has not added a guideline yet. You can start with the quizzes below.",
+  "{{done}} of {{total}} steps done": "{{done}} of {{total}} steps done",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.",
+  "Student progress": "Student progress",
+  "Next: {{step}}": "Next: {{step}}"
 }

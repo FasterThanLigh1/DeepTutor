@@ -6965,5 +6965,19 @@
   "You can submit only once.": "提出は一度だけです。",
   "Open quiz": "クイズを開く",
   "Submit quiz": "クイズを提出",
-  "Role of {{username}}": "{{username}} の役割"
+  "Role of {{username}}": "{{username}} の役割",
+  "Study guideline": "学習ガイドライン",
+  "Write guideline": "ガイドラインを書く",
+  "Upload .md file": ".md ファイルをアップロード",
+  "This file is too large for a guideline.": "このファイルはガイドラインには大きすぎます。",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "このファイルをテキストとして読み取れませんでした。UTF-8 で保存して、もう一度アップロードしてください。",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. IPMS の意味を学ぶ\n2. OKR の意味を学ぶ",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "番号付きの各行が、生徒がチェックできるステップになります。AI はこの順番に従います。",
+  "Your edits to the guideline have not been saved yet.": "ガイドラインの編集内容はまだ保存されていません。",
+  "Write or upload the steps of this course. The AI guides students in that order.": "このコースのステップを書くか、アップロードしてください。AI がその順番で生徒を案内します。",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "先生はまだガイドラインを追加していません。下のクイズから始められます。",
+  "{{done}} of {{total}} steps done": "{{total}} ステップ中 {{done}} 完了",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "チェックできるステップがまだありません。「1. OKR の意味を学ぶ」のように、各ステップを新しい行に番号から書き始めてください。",
+  "Student progress": "生徒の進捗",
+  "Next: {{step}}": "次: {{step}}"
 }

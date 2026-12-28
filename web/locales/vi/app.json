@@ -6965,5 +6965,19 @@
   "You can submit only once.": "Bạn chỉ được nộp một lần.",
   "Open quiz": "Mở bài kiểm tra",
   "Submit quiz": "Nộp bài",
-  "Role of {{username}}": "Vai trò của {{username}}"
+  "Role of {{username}}": "Vai trò của {{username}}",
+  "Study guideline": "Hướng dẫn học tập",
+  "Write guideline": "Viết hướng dẫn",
+  "Upload .md file": "Tải lên tệp .md",
+  "This file is too large for a guideline.": "Tệp này quá lớn để làm hướng dẫn.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Không thể đọc tệp này dưới dạng văn bản. Hãy lưu tệp ở định dạng UTF-8 rồi tải lên lại.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Tìm hiểu IPMS là gì\n2. Tìm hiểu OKR là gì",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Mỗi dòng đánh số là một bước để học sinh đánh dấu, và AI hướng dẫn theo đúng thứ tự này.",
+  "Your edits to the guideline have not been saved yet.": "Các chỉnh sửa của bạn cho hướng dẫn chưa được lưu.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Viết hoặc tải lên các bước của khóa học này. AI sẽ hướng dẫn học sinh theo thứ tự đó.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Giáo viên chưa thêm hướng dẫn. Bạn có thể bắt đầu với các bài kiểm tra bên dưới.",
+  "{{done}} of {{total}} steps done": "Đã xong {{done}}/{{total}} bước",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Chưa có bước nào để đánh dấu. Hãy bắt đầu mỗi bước trên một dòng mới bằng một số, ví dụ “1. Tìm hiểu OKR là gì”.",
+  "Student progress": "Tiến độ của học sinh",
+  "Next: {{step}}": "Tiếp theo: {{step}}"
 }

@@ -41,7 +41,7 @@ export function useLoad<T>(load: () => Promise<T>) {
     }
   };
 
-  return { data, error, busy, act };
+  return { data, error, busy, act, reload };
 }
 
 export function Page({ error, children }: { error: string; children: ReactNode }) {

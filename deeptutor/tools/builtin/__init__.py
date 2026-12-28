@@ -2612,6 +2612,7 @@ CONFIGURABLE_BUILTIN_TOOL_NAMES: tuple[str, ...] = (
     "mastery_new_session",
     "my_quizzes",
     "my_grades",
+    "study_guideline",
 )
 
 _LAZY_CLASS_EXPORTS = {

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "3d3770ba3b0578fb1ddb88dfd29b60128c284fb224ead81f3f602b665a4aaab9",
+  "fingerprint": "2e5512f527c839548ad65403849e8a64691d72a463d954ebaf9c1e00cf9e3d28",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2954,6 +2954,30 @@
       {
         "path": "/classes/{class_id}/knowledge-bases",
         "name": "set_knowledge_bases",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/guideline",
+        "name": "get_guideline",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/guideline",
+        "name": "set_guideline",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/guideline/steps/{step_id}",
+        "name": "tick_guideline_step",
         "kind": "http",
         "methods": [
           "PUT"

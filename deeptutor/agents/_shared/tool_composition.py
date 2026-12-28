@@ -71,6 +71,7 @@ _CONDITIONAL_MOUNT_FLAGS: dict[str, str] = {
     "mastery_new_session": "has_mastery_nav",
     "my_quizzes": "has_classes",
     "my_grades": "has_classes",
+    "study_guideline": "has_classes",
 }
 
 # Built-ins that are the non-exclusive surface's always-on auto-mounts: they
@@ -469,7 +470,7 @@ def user_has_question_bank() -> bool:
 def user_has_classes() -> bool:
     """Whether the signed-in user is a student in a class.
 
-    Auto-mount gate for ``my_quizzes`` / ``my_grades``; fails closed.
+    Auto-mount gate for the class tools; fails closed.
     """
     try:
         from deeptutor.classroom import is_class_member

@@ -6965,5 +6965,19 @@
   "You can submit only once.": "Csak egyszer adhatod be.",
   "Open quiz": "Kvíz megnyitása",
   "Submit quiz": "Kvíz beadása",
-  "Role of {{username}}": "{{username}} szerepköre"
+  "Role of {{username}}": "{{username}} szerepköre",
+  "Study guideline": "Tanulási útmutató",
+  "Write guideline": "Útmutató írása",
+  "Upload .md file": ".md fájl feltöltése",
+  "This file is too large for a guideline.": "Ez a fájl túl nagy egy útmutatóhoz.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "A fájl nem olvasható szövegként. Mentse UTF-8 kódolással, és töltse fel újra.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Ismerje meg, mi az IPMS\n2. Ismerje meg, mi az OKR",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Minden számozott sor egy kipipálható lépés a diákoknak, és az MI ezt a sorrendet követi.",
+  "Your edits to the guideline have not been saved yet.": "Az útmutató módosításai még nincsenek mentve.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Írja meg vagy töltse fel a kurzus lépéseit. Az MI ebben a sorrendben vezeti a diákokat.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "A tanára még nem adott hozzá útmutatót. Kezdheti az alábbi kvízekkel.",
+  "{{done}} of {{total}} steps done": "{{done}}/{{total}} lépés kész",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Még nincs kipipálható lépés. Minden lépést új sorban, számmal kezdjen, például: „1. Ismerje meg, mi az OKR”.",
+  "Student progress": "Diákok haladása",
+  "Next: {{step}}": "Következő: {{step}}"
 }

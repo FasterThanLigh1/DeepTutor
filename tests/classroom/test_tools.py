@@ -1,4 +1,4 @@
-"""``my_quizzes`` / ``my_grades``: mounted for class members, scoped to the session."""
+"""Class tools: mounted for class members, scoped to the session."""
 
 import asyncio
 
@@ -10,7 +10,7 @@ from deeptutor.agents._shared.tool_composition import (
 from deeptutor.classroom import get_classroom_service
 from deeptutor.tools.classroom import MyGradesTool, MyQuizzesTool
 
-NAMES = {"my_quizzes", "my_grades"}
+NAMES = {"my_quizzes", "my_grades", "study_guideline"}
 
 
 class Registry:

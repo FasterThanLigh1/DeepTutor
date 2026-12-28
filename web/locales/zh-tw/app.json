@@ -6965,5 +6965,19 @@
   "You can submit only once.": "只能繳交一次。",
   "Open quiz": "開啟測驗",
   "Submit quiz": "繳交測驗",
-  "Role of {{username}}": "{{username}} 的角色"
+  "Role of {{username}}": "{{username}} 的角色",
+  "Study guideline": "學習指南",
+  "Write guideline": "撰寫指南",
+  "Upload .md file": "上傳 .md 檔案",
+  "This file is too large for a guideline.": "此檔案過大，無法作為指南。",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "無法將此檔案讀取為文字。請以 UTF-8 儲存後重新上傳。",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. 了解 IPMS 的意義\n2. 了解 OKR 的意義",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "每個編號行都是學生可以勾選的步驟，AI 會依此順序引導。",
+  "Your edits to the guideline have not been saved yet.": "你對指南的修改尚未儲存。",
+  "Write or upload the steps of this course. The AI guides students in that order.": "撰寫或上傳本課程的步驟，AI 會依該順序引導學生。",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "老師尚未新增指南。你可以先從下面的測驗開始。",
+  "{{done}} of {{total}} steps done": "已完成 {{done}}/{{total}} 步",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "還沒有可勾選的步驟。請讓每個步驟另起一行並以數字開頭，例如「1. 了解 OKR 的意義」。",
+  "Student progress": "學生進度",
+  "Next: {{step}}": "下一步：{{step}}"
 }

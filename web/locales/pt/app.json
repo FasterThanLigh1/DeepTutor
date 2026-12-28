@@ -6983,5 +6983,19 @@
   "You can submit only once.": "Você só pode enviar uma vez.",
   "Open quiz": "Abrir quiz",
   "Submit quiz": "Enviar quiz",
-  "Role of {{username}}": "Função de {{username}}"
+  "Role of {{username}}": "Função de {{username}}",
+  "Study guideline": "Guia de estudo",
+  "Write guideline": "Escrever guia",
+  "Upload .md file": "Enviar arquivo .md",
+  "This file is too large for a guideline.": "Este arquivo é grande demais para um guia.",
+  "This file could not be read as text. Save it as UTF-8 and upload it again.": "Não foi possível ler este arquivo como texto. Salve-o em UTF-8 e envie novamente.",
+  "1. Learn what IPMS means\n2. Learn what OKR means": "1. Aprender o que é IPMS\n2. Aprender o que é OKR",
+  "Each numbered line is a step that students can tick, and the AI follows their order.": "Cada linha numerada é uma etapa que os alunos podem marcar, e a IA segue essa ordem.",
+  "Your edits to the guideline have not been saved yet.": "Suas edições no guia ainda não foram salvas.",
+  "Write or upload the steps of this course. The AI guides students in that order.": "Escreva ou envie as etapas deste curso. A IA orienta os alunos nessa ordem.",
+  "Your teacher has not added a guideline yet. You can start with the quizzes below.": "Seu professor ainda não adicionou um guia. Você pode começar pelos questionários abaixo.",
+  "{{done}} of {{total}} steps done": "{{done}} de {{total}} etapas concluídas",
+  "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Ainda não há etapas para marcar. Comece cada etapa em uma nova linha com um número, como “1. Aprender o que é OKR”.",
+  "Student progress": "Progresso dos alunos",
+  "Next: {{step}}": "Próxima: {{step}}"
 }

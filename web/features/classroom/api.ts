@@ -38,6 +38,24 @@ export type ClassDetail = {
   students?: { id: string; username: string }[];
 };
 
+export type GuidelineStep = {
+  type: "step";
+  id: string;
+  number: number;
+  title: string;
+  /** Details written below the step. */
+  markdown: string;
+};
+
+export type Guideline = {
+  content: string;
+  blocks: (GuidelineStep | { type: "text"; markdown: string })[];
+  /** Ids of the steps the signed-in student ticked. */
+  done: string[];
+  /** Everyone's progress; only sent to whoever manages the class. */
+  students?: { student: string; username: string; done: number; next: string | null }[];
+};
+
 export type Quiz = {
   id: string;
   class_id: string;
@@ -87,6 +105,11 @@ export const classroom = {
   shareableKbs: () => request<{ names: string[] }>("/knowledge-bases"),
   setKbs: (classId: string, names: string[]) =>
     request(`/classes/${id(classId)}/knowledge-bases`, "PUT", { names }),
+  guideline: (classId: string) => request<Guideline>(`/classes/${id(classId)}/guideline`),
+  setGuideline: (classId: string, content: string) =>
+    request(`/classes/${id(classId)}/guideline`, "PUT", { content }),
+  tickGuidelineStep: (classId: string, stepId: string, done: boolean) =>
+    request(`/classes/${id(classId)}/guideline/steps/${id(stepId)}`, "PUT", { done }),
   createQuiz: (classId: string, title: string, questions: Question[]) =>
     request(`/classes/${id(classId)}/quizzes`, "POST", { title, questions }),
   getQuiz: (quizId: string) => request<Quiz>(`/quizzes/${id(quizId)}`),

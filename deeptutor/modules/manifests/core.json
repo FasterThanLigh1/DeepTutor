@@ -168,6 +168,10 @@
       "class_path": "deeptutor.tools.classroom:MyGradesTool",
       "order": 41
     },
+    "study_guideline": {
+      "class_path": "deeptutor.tools.classroom:StudyGuidelineTool",
+      "order": 42
+    },
     "consult_subagent": {
       "class_path": "deeptutor.capabilities.subagent.tools:ConsultSubagentTool",
       "order": 79

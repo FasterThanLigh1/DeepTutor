@@ -1,0 +1,6 @@
+short_description: "Read the teacher's study guideline for the user's classes, with the steps already done."
+when_to_use: "When the user asks what to learn, where to start, what comes next or how to study a class or course."
+input_format: "{}"
+guideline: "Follow the teacher's steps in their order and start from the next step that is not done. Do not invent, skip or reorder steps. If the user is in several classes and did not say which, ask. When they finish a step, tell them to tick it on the class page, using the class link exactly as returned; you cannot tick it for them."
+note: "Read-only, and only mounted for students in a class."
+phase: "exploration"

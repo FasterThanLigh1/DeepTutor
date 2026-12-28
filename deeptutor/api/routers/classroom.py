@@ -38,6 +38,14 @@ class KnowledgeBasesBody(BaseModel):
     names: list[str]
 
 
+class GuidelineBody(BaseModel):
+    content: str
+
+
+class GuidelineStepBody(BaseModel):
+    done: bool
+
+
 class QuizBody(BaseModel):
     title: str
     questions: list[dict[str, Any]]
@@ -135,6 +143,28 @@ def remove_student(class_id: str, student_id: str) -> dict[str, bool]:
 @router.put("/classes/{class_id}/knowledge-bases")
 def set_knowledge_bases(class_id: str, body: KnowledgeBasesBody) -> dict[str, bool]:
     _call("set_knowledge_bases", class_id, body.names)
+    return {"ok": True}
+
+
+@router.get("/classes/{class_id}/guideline")
+def get_guideline(class_id: str) -> dict[str, Any]:
+    record = _call("get_guideline", class_id)
+    if "students" in record:
+        names = _usernames()
+        for row in record["students"]:
+            row["username"] = names.get(row["student"], row["student"])
+    return record
+
+
+@router.put("/classes/{class_id}/guideline")
+def set_guideline(class_id: str, body: GuidelineBody) -> dict[str, bool]:
+    _call("set_guideline", class_id, body.content)
+    return {"ok": True}
+
+
+@router.put("/classes/{class_id}/guideline/steps/{step_id}")
+def tick_guideline_step(class_id: str, step_id: str, body: GuidelineStepBody) -> dict[str, bool]:
+    _call("tick_guideline_step", class_id, step_id, body.done)
     return {"ok": True}
 
 

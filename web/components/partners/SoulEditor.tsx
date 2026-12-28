@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Soul markdown editor with an edit/preview toggle, shared by the creation
- * wizard (SoulPicker) and the Configure tab. Styled as a quiet "file card":
- * a SOUL.md chrome strip with an iOS-style sliding segmented control, and a
+ * Markdown file editor with an edit/preview toggle, shared by the creation
+ * wizard (SoulPicker), the Configure tab and the class study guideline. Styled as a quiet "file card":
+ * a file name chrome strip with an iOS-style sliding segmented control, and a
  * fixed-height body so toggling never shifts the layout.
  */
 
@@ -19,11 +19,16 @@ export default function SoulEditor({
   onChange,
   placeholder,
   heightClass = "h-[320px]",
+  fileName = "SOUL.md",
+  label = fileName,
 }: {
   value: string;
   onChange: (next: string) => void;
   placeholder?: string;
   heightClass?: string;
+  fileName?: string;
+  /** Accessible name of the text field. */
+  label?: string;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>("edit");
@@ -37,7 +42,7 @@ export default function SoulEditor({
     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] transition-colors focus-within:border-[var(--ring)]">
       <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--muted)]/40 py-1.5 pl-4 pr-1.5">
         <span className="font-mono text-[11px] tracking-wide text-[var(--muted-foreground)]">
-          SOUL.md
+          {fileName}
         </span>
         <div className="relative grid grid-cols-2 rounded-lg bg-[var(--muted)] p-0.5">
           <span
@@ -68,6 +73,7 @@ export default function SoulEditor({
 
       {mode === "edit" ? (
         <textarea
+          aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={
