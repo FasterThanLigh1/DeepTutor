@@ -15,6 +15,8 @@ export interface AuthStatusState {
   authenticated: boolean;
   /** Whether the authenticated user is an admin. */
   isAdmin: boolean;
+  /** Whether this account has a classroom role on a multi-user install. */
+  canUseClasses: boolean;
   /** Stable account id for account-scoped browser state. */
   userId: string | null;
   /** False when the runtime status endpoint could not be reached. */
@@ -29,10 +31,13 @@ export interface AuthStatusState {
   learningPolicy: LearningPolicyState | null;
 }
 
+const CLASSROOM_ROLES = ["admin", "teacher", "student"];
+
 const INITIAL: AuthStatusState = {
   enabled: false,
   authenticated: false,
   isAdmin: false,
+  canUseClasses: false,
   userId: null,
   statusAvailable: false,
   loading: true,
@@ -65,6 +70,8 @@ function loadAuthStatus(): Promise<AuthStatusState> {
     enabled: Boolean(status?.enabled),
     authenticated: Boolean(status?.authenticated),
     isAdmin: status?.role === "admin",
+    canUseClasses:
+      Boolean(status?.enabled) && CLASSROOM_ROLES.includes(status?.role ?? ""),
     userId:
       typeof status?.user_id === "string" && status.user_id.trim()
         ? status.user_id

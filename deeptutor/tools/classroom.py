@@ -20,7 +20,8 @@ class MyQuizzesTool(_PromptHintsMixin, BaseTool):
             name="my_quizzes",
             description=(
                 "List the class quizzes the user still has to take, each with a link "
-                "to its quiz page. Never contains correct answers."
+                "to its quiz page. Copy each [title](link) unchanged into the reply. "
+                "Never contains correct answers."
             ),
             parameters=[],
         )

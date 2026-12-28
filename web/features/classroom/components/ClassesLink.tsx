@@ -2,34 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { School } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { fetchAuthStatus } from "@/lib/auth";
+import { useAuthStatus } from "@/hooks/useAuthStatus";
 import Tooltip from "@/shared/ui/Tooltip";
 
-/** Sidebar entry; absent without multi-user login or a classroom role. */
+/** Classic sidebar entry; absent without multi-user login or a classroom role. */
 export function ClassesLink({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname() ?? "";
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const { canUseClasses } = useAuthStatus();
 
-  useEffect(() => {
-    let alive = true;
-    void fetchAuthStatus().then((status) => {
-      if (alive) {
-        setVisible(
-          Boolean(status?.enabled) &&
-            ["admin", "teacher", "student"].includes(status?.role ?? ""),
-        );
-      }
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  if (!visible) return null;
+  if (!canUseClasses) return null;
 
   const tone = pathname.startsWith("/classes")
     ? "bg-[var(--primary)]/10 text-[var(--primary)]"

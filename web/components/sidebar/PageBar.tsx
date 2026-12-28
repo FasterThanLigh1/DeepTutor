@@ -11,13 +11,14 @@ import { locatePage, pageSections } from './page-sections'
 
 function useShelves() {
   const { t, i18n } = useTranslation()
-  const { learningPolicy } = useAuthStatus()
+  const { learningPolicy, canUseClasses } = useAuthStatus()
   const isAvailable = useCapabilityFilter()
   return pageSections({
     t,
     zh: (i18n?.language ?? '').startsWith('zh'),
     allowedSurfaces: learningPolicy?.allowedSurfaces ?? null,
     isAvailable,
+    canUseClasses,
   })
 }
 

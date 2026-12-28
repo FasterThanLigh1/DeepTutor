@@ -46,6 +46,15 @@ describe('page sections', () => {
     expect(switchDestination('/space/skills')).toBe('/space/skills')
   })
 
+  it('shows classes only to accounts with a classroom role', () => {
+    expect(locatePage('/classes', sections())).toBeNull()
+    const student = pageSections({
+      t: key => key, zh: false, allowedSurfaces: ['reading'], isAvailable: null, canUseClasses: true,
+    })
+    expect(locatePage('/classes/quizzes/q1', student)?.page.href).toBe('/classes')
+    expect(switchDestination('/classes/c1')).toBe('/classes')
+  })
+
   it('splits the shelves into workspace content and the account', () => {
     expect(sections().map(section => [section.id, Boolean(section.account)])).toEqual([
       ['home', false],

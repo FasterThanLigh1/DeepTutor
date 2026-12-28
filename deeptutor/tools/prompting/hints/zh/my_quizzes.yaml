@@ -1,6 +1,6 @@
 short_description: "列出用户尚未完成的班级测验及链接。"
 when_to_use: "当用户询问还有哪些测验或班级作业没有完成时。"
 input_format: "{}"
-guideline: "按返回结果给出测验页面链接。列表只包含标题。"
+guideline: "逐字复制返回的每个测验链接，格式为 [标题](链接)。列表只包含标题。"
 note: "只读，仅为已加入班级的学生挂载。"
 phase: "exploration"

@@ -1,6 +1,7 @@
 "use client";
 
 import { mapMarkdownProse } from "./markdown-fences";
+import { linkifyQuizPaths } from "./quiz-links";
 
 const INVISIBLE_CONTROL_REGEX =
   /[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
@@ -1010,7 +1011,7 @@ export function normalizeMarkdownForDisplay(content: string): string {
   ).replace(/\n{3,}/g, "\n\n");
   const safe = escapeUnknownHtmlTagsForDisplay(cleaned);
   return linkifyCitationsOutsideCode(
-    fenced.restore(math.restore(inline.restore(safe))),
+    linkifyQuizPaths(fenced.restore(math.restore(inline.restore(safe)))),
   );
 }
 

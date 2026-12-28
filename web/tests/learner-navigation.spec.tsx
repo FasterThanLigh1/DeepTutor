@@ -35,3 +35,15 @@ it.each([undefined, [], ["reading"]])("loads policy surfaces and mirrors backend
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.learningPolicy?.allowedSurfaces).toEqual(surfaces?.length ? surfaces : ["chat", "reading"]);
 });
+
+it.each([
+  ["student", true, true],
+  ["teacher", true, true],
+  ["user", true, false],
+  ["student", false, false],
+])("offers classes to %s with login %s: %s", async (role, enabled, expected) => {
+  vi.mocked(fetchAuthStatus).mockResolvedValue({ enabled, authenticated: true, role });
+  const { result } = renderHook(() => useAuthStatus());
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(result.current.canUseClasses).toBe(expected);
+});

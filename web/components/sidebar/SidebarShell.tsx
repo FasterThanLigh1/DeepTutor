@@ -203,6 +203,7 @@ export function SidebarShell({
         onClose={() => setPaletteOpen(false)}
         categories={categoryNav.categories}
         allowedSurfaces={categoryNav.allowedSurfaces}
+        canUseClasses={categoryNav.canUseClasses}
         sessions={sessions}
         onSelectSession={onSelectSession}
         onNewChat={startNewChat}

@@ -6,7 +6,7 @@ import { useId, useState, startTransition, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { m, useReducedMotion } from 'framer-motion'
-import { MessageCircle, Search, Columns3, PenLine } from 'lucide-react'
+import { MessageCircle, Search, Columns3, PenLine, School } from 'lucide-react'
 import {
   HomeShelfIcon,
   LearningShelfIcon,
@@ -57,12 +57,17 @@ export const CATEGORIES = [
   },
 ] as const
 
+type Category = Omit<(typeof CATEGORIES)[number], 'href'> & { href: string }
+
 export function useCategoryNavigation() {
   const pathname = usePathname()
-  const { learningPolicy } = useAuthStatus()
-  const categories = CATEGORIES.filter(item =>
-    navVisibleUnderPolicy(item.href, learningPolicy?.allowedSurfaces ?? null)
-  )
+  const { learningPolicy, canUseClasses } = useAuthStatus()
+  const allowedSurfaces = learningPolicy?.allowedSurfaces ?? null
+  // Classes live on the home shelf, so it stays even for an account without chat.
+  const categories = CATEGORIES.flatMap((item): Category[] => {
+    if (navVisibleUnderPolicy(item.href, allowedSurfaces)) return [item]
+    return item.id === 'home' && canUseClasses ? [{ ...item, href: '/classes' }] : []
+  })
   const [visited, setVisited] = useState<NavigationCategory[]>([])
   const [selection, setSelection] = useState<{
     pathname: string
@@ -80,7 +85,8 @@ export function useCategoryNavigation() {
         setSelection({ pathname, category: next })
       })
     },
-    allowedSurfaces: learningPolicy?.allowedSurfaces ?? null,
+    allowedSurfaces,
+    canUseClasses,
   }
 }
 type Navigation = ReturnType<typeof useCategoryNavigation>
@@ -100,7 +106,7 @@ export function CategoryTabs({
   const id = useId()
   const reduced = useReducedMotion()
   const [peek, setPeek] = useState(false)
-  const select = (category: (typeof CATEGORIES)[number]) => {
+  const select = (category: Category) => {
     nav.select(category.id)
     if (collapsed) navigateTask(category.href, router.push)
   }
@@ -109,7 +115,7 @@ export function CategoryTabs({
   // The account's shelves fold into a small pair while the workspace is in
   // use, and open under the pointer, under focus, or once one is selected.
   const tucked = !collapsed && !peek && !account.some(item => item.id === nav.category)
-  const tab = (item: (typeof CATEGORIES)[number]) => {
+  const tab = (item: Category) => {
     const index = nav.categories.indexOf(item)
     const active = nav.category === item.id
     return (
@@ -232,6 +238,9 @@ export function CategoryBody({
           {/* The tutor itself leads the shelf; the tools it works with follow. */}
           {navVisibleUnderPolicy('/chat', nav.allowedSurfaces) && (
             <OverviewRow href="/chat" label={t('navigation.chat')} icon={MessageCircle} />
+          )}
+          {nav.canUseClasses && (
+            <NavigationRow href="/classes" label={t('Classes')} icon={School} />
           )}
           <Section title={t('navigation.workspace')}>
             {[
