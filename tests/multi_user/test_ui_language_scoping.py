@@ -36,8 +36,44 @@ def test_get_ui_language_reads_per_user_interface_json(mu_isolated_root, as_user
 
 def test_get_ui_language_defaults_when_no_file(mu_isolated_root, as_user):
     with as_user("u_alice", role="user"):
-        # Bob has nothing on disk yet — falls back to the default "en".
-        assert get_ui_language() == "en"
+        # Nothing on disk yet, so the shipped default applies.
+        assert get_ui_language() == "vi"
+        assert get_response_language() == "vi"
+
+
+def test_public_ui_endpoint_reads_the_signed_in_person(mu_isolated_root, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from deeptutor.api.routers import auth as auth_router
+    from deeptutor.api.routers import settings as settings_router
+    from deeptutor.services.auth import TokenPayload
+
+    data = mu_isolated_root / "data"
+    for folder, language in (("user", "en"), ("users/u_alice/user", "fr")):
+        settings_file = data / folder / "settings" / "interface.json"
+        settings_file.parent.mkdir(parents=True, exist_ok=True)
+        settings_file.write_text(json.dumps({"language": language}))
+    people = {
+        name: TokenPayload(username=name, role="user", user_id=f"u_{name}")
+        for name in ("alice", "bob")
+    }
+    monkeypatch.setattr(auth_router, "AUTH_ENABLED", True)
+    monkeypatch.setattr(auth_router, "decode_token", people.get)
+    app = FastAPI()
+    app.include_router(settings_router.public_router, prefix="/api/settings")
+
+    def languages(token: str | None) -> tuple:
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        response = TestClient(app).get("/api/settings/ui", headers=headers)
+        assert response.status_code == 200
+        payload = response.json()
+        return payload["language"], payload["response_language"]
+
+    assert languages("alice") == ("fr", "fr")
+    assert languages("bob") == ("vi", "vi")
+    assert languages(None) == (None, None)
+    assert languages("expired") == (None, None)
 
 
 def test_response_language_is_scoped_independently_per_user(mu_isolated_root, as_user):

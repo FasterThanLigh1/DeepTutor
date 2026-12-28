@@ -11,6 +11,7 @@ import MotionProvider from "@/components/common/MotionProvider";
 import SettingsReturnTracker from "@/components/settings/SettingsReturnTracker";
 import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation";
 import { AppShellProvider } from "@/context/AppShellContext";
+import { DEFAULT_LANGUAGE } from "@/i18n/languages";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
 // The NHG typeface. It serves both --font-sans and --font-serif (globals.css).
@@ -64,7 +65,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang={DEFAULT_LANGUAGE}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${fontSans.variable} ${fontHangul.variable}`}

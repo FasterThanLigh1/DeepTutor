@@ -240,6 +240,14 @@ class TurnRequestPreparer:
             reply_language_override = preferences.get("reply_language_override")
         if reply_language_override:
             payload["language"] = reply_language_override
+        else:
+            from deeptutor.services.prompt.question_language import resolve_question_language
+
+            payload["language"] = resolve_question_language(
+                str(payload.get("content") or ""),
+                default=str(payload["language"]),
+                previous=preferences.get("language"),
+            )
         payload["_reply_language_fixed"] = bool(reply_language_override)
 
         # Freeze the content binding at admission, before scheduling the turn.

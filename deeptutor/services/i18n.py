@@ -29,6 +29,8 @@ def _parse_language(language: str | None) -> str:
         return "it"
     if raw.replace("_", "-").split("-", 1)[0] == "hu" or raw in {"hungarian", "magyar"}:
         return "hu"
+    if raw.replace("_", "-").split("-", 1)[0] == "vi" or raw in {"vietnamese", "tiếng việt"}:
+        return "vi"
     return "en"
 
 
@@ -173,6 +175,45 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "sandbox.command_blocked": "Erro: comando bloqueado pela proteção de segurança (padrão perigoso).",
         "sandbox.disabled_for_account": "A execução de código está desativada para a sua conta.",
         "sandbox.no_backend": "nenhum backend de ambiente isolado disponível",
+    },
+    "vi": {
+        "api.content_required": "Cần nhập nội dung",
+        "api.invalid_channels_config": "Cấu hình kênh không hợp lệ",
+        "api.partner_already_exists": "Đã có Bạn đồng hành tên '{name}'",
+        "api.partner_not_found": "Không tìm thấy Bạn đồng hành",
+        "api.partner_not_found_or_not_running": "Không tìm thấy Bạn đồng hành hoặc Bạn đồng hành chưa chạy",
+        "api.partner_not_running": "Bạn đồng hành chưa chạy",
+        "api.partner_stopped_start_required": "Bạn đồng hành đang dừng. Hãy khởi động trước khi trò chuyện.",
+        "api.persona_already_exists": "Đã có phong cách tên {name}",
+        "api.persona_name_required": "Cần nhập tên phong cách",
+        "api.persona_not_found": "Không tìm thấy phong cách: {name}",
+        "api.soul_already_exists": "Đã có Tâm tính tên '{name}'",
+        "api.soul_content_empty": "Nội dung Tâm tính tùy chỉnh đang trống",
+        "api.soul_library_not_found": "Không tìm thấy Tâm tính '{name}' trong thư viện",
+        "api.soul_not_found": "Không tìm thấy Tâm tính",
+        "api.tool_not_found": "Không tìm thấy công cụ '{name}'",
+        "cli_apps.abi_mismatch": "Ứng dụng CLI {app!r} được cài cho {installed} nhưng môi trường hiện tại là {current}. Quản trị viên cần cài lại ứng dụng này.",
+        "cli_apps.args_required": "{tool} cần mảng 'args', mỗi phần tử là một đối số dòng lệnh.",
+        "cli_apps.entry_admin_only": "Ứng dụng CLI do quản trị viên cài đặt. Hãy nhờ quản trị viên thêm ứng dụng này.",
+        "cli_apps.install_in_progress": "Ứng dụng này đang được cài đặt.",
+        "cli_apps.not_in_catalog": "Không có ứng dụng CLI nào tên {id!r} trong danh mục.",
+        "cli_apps.not_installed": "Ứng dụng CLI {app!r} không còn được cài trên hệ thống này.",
+        "cli_apps.still_running": "{app} vẫn đang chạy ({seconds} giây)",
+        "mcp.configure_command_or_url": "Máy chủ {name!r}: hãy cấu hình lệnh (stdio) hoặc url.",
+        "mcp.configure_before_testing": "Hãy cấu hình lệnh (stdio) hoặc url trước khi kiểm tra.",
+        "mcp.server_error": "Máy chủ {name!r}: {error}",
+        "mcp.server_missing": "Không có máy chủ nào tên {name!r} trong danh sách của bạn.",
+        "mcp.not_oauth": "Máy chủ này không dùng OAuth. Hãy cung cấp thông tin xác thực.",
+        "mcp.oauth_callback_incomplete": "Phản hồi cấp quyền không đầy đủ.",
+        "mcp.oauth_callback_unknown": "Yêu cầu cấp quyền đã hết hạn hoặc đã hoàn tất. Hãy bắt đầu lại.",
+        "mcp.oauth_done": "Đã cấp quyền. Bạn có thể đóng thẻ này.",
+        "mcp.oauth_failed": "Cấp quyền không thành công.",
+        "mcp.catalog_entry_missing": "Không có dịch vụ MCP nào tên {id!r} trong danh mục.",
+        "mcp.entry_admin_only": "Dịch vụ này chạy bằng lệnh trên máy chủ và chỉ quản trị viên mới có thể thêm.",
+        "mcp.tool_not_available": "Công cụ này không dùng được trong cuộc trò chuyện này. Chỉ có thể gọi các công cụ được liệt kê trong prompt.",
+        "sandbox.command_blocked": "Lỗi: lệnh đã bị chặn vì lý do an toàn (mẫu lệnh nguy hiểm).",
+        "sandbox.disabled_for_account": "Tài khoản của bạn không được phép chạy mã.",
+        "sandbox.no_backend": "không có môi trường sandbox nào khả dụng",
     },
     "en": {
         "api.content_required": "content is required",

@@ -29,6 +29,7 @@ import {
   DEFAULT_CODE_BLOCK_WRAP_LONG_LINES,
   LANGUAGE_EVENT,
   LANGUAGE_STORAGE_KEY,
+  forgetAutomaticEnglish,
   hasStoredLanguage,
   hasStoredResponseLanguage,
   SIDEBAR_COLLAPSED_EVENT,
@@ -65,7 +66,7 @@ import {
   normalizeLearningDisplay,
   type LearningDisplay,
 } from "@/lib/learning-display";
-import { isAppLanguage } from "@/i18n/languages";
+import { DEFAULT_LANGUAGE, isAppLanguage } from "@/i18n/languages";
 
 interface AppShellContextValue {
   theme: Theme;
@@ -91,8 +92,8 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     return getStoredTheme() ?? getSystemTheme();
   });
-  // Always start with "en" to match SSR; hydrate from localStorage after mount
-  const [language, setLanguageState] = useState<AppLanguage>("en");
+  // Always start with the default to match SSR; hydrate from localStorage after mount
+  const [language, setLanguageState] = useState<AppLanguage>(DEFAULT_LANGUAGE);
   const [languageReady, setLanguageReady] = useState(false);
   const [activeSessionId, setActiveSessionIdState] = useState<string | null>(
     () => readStoredActiveSessionId(),
@@ -196,7 +197,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // The saved languages live in the backend's ui settings, but only the
-    // settings route ever read them, so every other page started in English
+    // settings route ever read them, so every other page used the default
     // until the user changed it again in this browser. Adopt them once, and
     // only when this browser has made no choice of its own — a local selection
     // is the more specific signal and must win.
@@ -205,10 +206,9 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
     // reader-facing output language are stored together and are gated by the
     // same "has this browser chosen yet?" question, so splitting them into two
     // bootstraps would only give them a chance to disagree.
-    const controller = new AbortController();
     let cancelled = false;
-    let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
-    void (async () => {
+    const controllers = new Set<AbortController>();
+    const adoptAccountLanguages = async () => {
       // Both keys are checked, not just the interface one. They were split
       // after the interface language shipped, so a browser from before the
       // split has `deeptutor-language` and no `deeptutor-response-language` —
@@ -224,7 +224,9 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
-      fallbackTimer = setTimeout(() => {
+      const controller = new AbortController();
+      controllers.add(controller);
+      const fallbackTimer = setTimeout(() => {
         controller.abort();
         if (!cancelled) setLanguageReady(true);
       }, 1_500);
@@ -261,14 +263,22 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Offline or unauthenticated: keep the local default.
       } finally {
-        if (fallbackTimer) clearTimeout(fallbackTimer);
+        clearTimeout(fallbackTimer);
+        controllers.delete(controller);
         if (!cancelled) setLanguageReady(true);
       }
-    })();
+    };
+    // Signing in does not reload the page, and only then is there an account to read.
+    const onSignedIn = () => {
+      if (recoveryPrincipal()) void adoptAccountLanguages();
+    };
+    forgetAutomaticEnglish();
+    void adoptAccountLanguages();
+    window.addEventListener(RECOVERY_PRINCIPAL_CHANGED, onSignedIn);
     return () => {
       cancelled = true;
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      controller.abort();
+      window.removeEventListener(RECOVERY_PRINCIPAL_CHANGED, onSignedIn);
+      controllers.forEach((controller) => controller.abort());
     };
   }, []);
 
@@ -289,7 +299,7 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
 
     const onStorage = (event: StorageEvent) => {
       if (event.key === LANGUAGE_STORAGE_KEY) {
-        setLanguageState(normalizeLanguage(event.newValue));
+        setLanguageState(normalizeLanguage(event.newValue ?? DEFAULT_LANGUAGE));
       }
       if (event.key === ACTIVE_SESSION_STORAGE_KEY) {
         setActiveSessionIdState(event.newValue);

@@ -608,8 +608,7 @@ function createSessionEntry(
     messages: [],
     isStreaming: false,
     currentStage: "",
-    language:
-      typeof window === "undefined" ? "en" : readStoredResponseLanguage(),
+    language: readStoredResponseLanguage(),
     replyLanguageOverride: null,
     status: "idle",
     submissionBaseStatus: "idle",

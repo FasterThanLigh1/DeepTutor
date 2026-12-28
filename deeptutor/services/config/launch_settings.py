@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from deeptutor.core.interface_languages import normalize_ui_language
+from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE, normalize_ui_language
 from deeptutor.runtime.home import get_runtime_home
 
 from .runtime_settings import RuntimeSettingsService
@@ -14,7 +14,7 @@ from .runtime_settings import RuntimeSettingsService
 PROJECT_ROOT = get_runtime_home()
 DEFAULT_BACKEND_PORT = 8001
 DEFAULT_FRONTEND_PORT = 3782
-DEFAULT_LANGUAGE = "en"
+DEFAULT_LANGUAGE = DEFAULT_UI_LANGUAGE
 
 
 @dataclass(frozen=True, slots=True)

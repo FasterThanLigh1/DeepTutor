@@ -38,7 +38,8 @@ import re
 import time
 from typing import Any
 
-from deeptutor.services.prompt.language import is_chinese as _is_zh
+from deeptutor.services.prompt.language import is_chinese as _is_zh, language_label
+from deeptutor.services.prompt.question_language import resolve_question_language
 from deeptutor.services.singleflight_cache import AsyncSingleFlightTTLCache
 
 logger = logging.getLogger(__name__)
@@ -253,13 +254,16 @@ async def _call_llm(material: _Material, language: str) -> str:
     from deeptutor.services.model_selection.tasks import TaskKind, task_llm_scope
 
     zh = _is_zh(language)
+    system_prompt = (
+        _SYSTEM_ZH if zh else f"{_SYSTEM_EN}\n\nWrite the line in {language_label(language)}."
+    )
     # Same call class as titles and starter lines — short, frequent, and
     # nobody asked for it — so it runs on the task model when one is set.
     with task_llm_scope(TaskKind.CHAT_ASK_HINT):
         return await asyncio.wait_for(
             complete(
                 prompt=_render(material, zh),
-                system_prompt=_SYSTEM_ZH if zh else _SYSTEM_EN,
+                system_prompt=system_prompt,
                 temperature=0.7,
                 max_tokens=120,
                 max_retries=0,
@@ -273,7 +277,9 @@ async def _generate(session_id: str, material: _Material) -> AskHint:
     if not material:
         return empty
 
-    language = _response_language()
+    language = resolve_question_language(
+        material.last_user_message, default=_response_language()
+    )
     try:
         raw = await _call_llm(material, language)
     except asyncio.TimeoutError:

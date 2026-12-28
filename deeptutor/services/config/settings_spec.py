@@ -55,6 +55,8 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE
+
 Scope = Literal["personal", "global"]
 Effect = Literal["instant", "restart", "reindex"]
 
@@ -207,8 +209,8 @@ def _static_choices(
 
 
 def _interface_specs() -> list[SettingSpec]:
-    language_read = _read_ui("language", "en")
-    response_read = _read_ui("response_language", "en")
+    language_read = _read_ui("language", DEFAULT_UI_LANGUAGE)
+    response_read = _read_ui("response_language", DEFAULT_UI_LANGUAGE)
     theme_read = _read_ui("theme", "system")
     return [
         SettingSpec(

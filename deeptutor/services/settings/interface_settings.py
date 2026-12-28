@@ -15,8 +15,8 @@ import tempfile
 import threading
 from typing import Any
 
+from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE, normalize_ui_language
 from deeptutor.core.interface_languages import UiLanguage as UiLanguage
-from deeptutor.core.interface_languages import normalize_ui_language
 from deeptutor.response_languages import SUPPORTED_RESPONSE_LANGUAGES
 from deeptutor.services.path_service import get_path_service
 from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
@@ -24,8 +24,8 @@ from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
 DEFAULT_UI_SETTINGS: dict[str, Any] = {
     # "system" follows the OS. "snow" is the pure-white Default palette.
     "theme": "system",
-    "language": "en",
-    "response_language": "en",
+    "language": DEFAULT_UI_LANGUAGE,
+    "response_language": DEFAULT_UI_LANGUAGE,
     "content_font_scale": 100,
     "content_line_spacing": "normal",
     # When true, TTS verbalizes LaTeX (fractions, powers, Greek). Dollar

@@ -13,6 +13,9 @@ UiLanguage = Literal[
 ]
 SUPPORTED_UI_LANGUAGES: tuple[str, ...] = get_args(UiLanguage)
 
+# Used until a person chooses a language. Keep equal to DEFAULT_LANGUAGE in web/i18n/languages.ts.
+DEFAULT_UI_LANGUAGE: UiLanguage = "vi"
+
 _ALIASES = {
     "english": "en",
     "chinese": "zh",

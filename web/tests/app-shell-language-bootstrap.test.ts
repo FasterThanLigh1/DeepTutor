@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import {
   LANGUAGE_STORAGE_KEY,
   RESPONSE_LANGUAGE_STORAGE_KEY,
+  forgetAutomaticEnglish,
+  readStoredResponseLanguage,
   effectiveResponseLanguage,
   hasStoredLanguage,
   hasStoredResponseLanguage,
@@ -18,6 +20,7 @@ function withLocalStorage(entries: Record<string, string>, run: () => void) {
     localStorage: {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
     },
     dispatchEvent: () => true,
   };
@@ -28,12 +31,12 @@ function withLocalStorage(entries: Record<string, string>, run: () => void) {
   }
 }
 
-test("an absent choice is distinguishable from an explicit English one", () => {
-  // readStoredLanguage normalizes both to "en", so the bootstrap cannot use it
+test("an absent choice is distinguishable from an explicit one", () => {
+  // readStoredLanguage returns the default for a missing value, so it cannot be used
   // to decide whether the server-side preference may be adopted.
   withLocalStorage({}, () => {
     assert.equal(hasStoredLanguage(), false);
-    assert.equal(readStoredLanguage(), "en");
+    assert.equal(readStoredLanguage(), "vi");
   });
 
   withLocalStorage({ [LANGUAGE_STORAGE_KEY]: "en" }, () => {
@@ -69,7 +72,7 @@ test("server-side rendering reports no stored choice instead of throwing", () =>
   (globalThis as { window?: unknown }).window = undefined;
   try {
     assert.equal(hasStoredLanguage(), false);
-    assert.equal(readStoredLanguage(), "en");
+    assert.equal(readStoredLanguage(), "vi");
   } finally {
     (globalThis as { window?: unknown }).window = original;
   }
@@ -112,6 +115,32 @@ test("effectiveResponseLanguage prefers stored response language, then stored UI
   withLocalStorage({}, () => {
     assert.equal(effectiveResponseLanguage("zh-TW"), "zh-tw");
     assert.equal(effectiveResponseLanguage("es-ES"), "es");
-    assert.equal(effectiveResponseLanguage(undefined), "en");
+    assert.equal(effectiveResponseLanguage(undefined), "vi");
   });
+});
+
+test("the English saved automatically by older versions is dropped once", () => {
+  withLocalStorage(
+    { [LANGUAGE_STORAGE_KEY]: "en", [RESPONSE_LANGUAGE_STORAGE_KEY]: "en" },
+    () => {
+      forgetAutomaticEnglish();
+      assert.equal(hasStoredLanguage(), false);
+      assert.equal(readStoredResponseLanguage(), "vi");
+
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, "en");
+      forgetAutomaticEnglish();
+      assert.equal(readStoredLanguage(), "en");
+    },
+  );
+});
+
+test("other saved languages are kept", () => {
+  withLocalStorage(
+    { [LANGUAGE_STORAGE_KEY]: "fr", [RESPONSE_LANGUAGE_STORAGE_KEY]: "ja" },
+    () => {
+      forgetAutomaticEnglish();
+      assert.equal(readStoredLanguage(), "fr");
+      assert.equal(readStoredResponseLanguage(), "ja");
+    },
+  );
 });

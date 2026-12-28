@@ -1040,7 +1040,7 @@ it("retries a failed draft with its original settings after live settings change
       type: "start_turn", content: "Hello offline", capability: null,
       workspace_mode: "", workspace_id: null,
       mastery_path_id: null, mastery_session_mode: null, persona: "",
-      llm_selection: null, language: "en", reading_workspace_id: null,
+      llm_selection: null, language: "vi", reading_workspace_id: null,
       reading_material_id: null, timed_media_id: null,
     });
     expect(fixture.sent.at(-1)).not.toHaveProperty("reply_language_override");

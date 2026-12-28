@@ -83,6 +83,7 @@ _THINKING_NOTICES = {
     "pt": "🤔 Pensando…",
     "ru": "🤔 Думаю…",
     "uk": "🤔 Думаю…",
+    "vi": "🤔 Đang suy nghĩ…",
     "zh": "🤔 正在思考…",
     "zh-tw": "🤔 正在思考…",
 }
@@ -850,7 +851,7 @@ class PartnerRunner:
             active_capability="chat",
             knowledge_bases=kb_names,
             attachments=attachments,
-            language=self._language(),
+            language=self._language(msg.content),
             persona_context=persona_context,
             skills_manifest=skills_manifest,
             active_skills_context=active_skills,
@@ -943,13 +944,15 @@ class PartnerRunner:
             logger.warning("Failed to list KBs for partner %s", self.partner_id, exc_info=True)
             return []
 
-    def _language(self) -> str:
+    def _language(self, question: str = "") -> str:
         """Return the partner's reply language.
 
         An explicit partner language wins. An empty value means "Auto": follow
         the account's model output language, so a user who selected French gets
-        French replies instead of the historical English fallback.
+        French replies instead of the historical English fallback. "Auto" also
+        answers a Vietnamese *question* in Vietnamese.
         """
+        from deeptutor.services.prompt.question_language import resolve_question_language
         from deeptutor.services.settings.interface_settings import (
             _normalize_response_language,
             get_response_language,
@@ -966,6 +969,7 @@ class PartnerRunner:
                     exc_info=True,
                 )
                 lang = "en"
+            lang = resolve_question_language(question, default=lang)
         return _normalize_response_language(lang, default="en")
 
     def _channel_delivery_flag(self, channel_name: str, name: str, *, default: bool) -> bool:
@@ -1165,7 +1169,7 @@ class PartnerRunner:
         are targeted, so a channel that would leave the notice behind is
         unaffected.
         """
-        language = self._language()
+        language = self._language(msg.content)
         notice = _THINKING_NOTICES.get(
             language,
             _THINKING_NOTICES.get(language.split("-", 1)[0], _THINKING_NOTICES["en"]),

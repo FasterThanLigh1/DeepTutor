@@ -5,6 +5,7 @@ import type { ResponseLanguage } from "@/i18n/languages";
 import { browserStorage } from "@/shared/storage";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
 import {
+  DEFAULT_LANGUAGE,
   normalizeLanguage as normalizeAppLanguage,
   type AppLanguage,
 } from "@/i18n/languages";
@@ -92,6 +93,7 @@ const RESPONSE_LANGUAGE_ALIASES: Record<string, ResponseLanguage> = {
 export const ACTIVE_SESSION_STORAGE_KEY = "deeptutor.activeSessionId.tab";
 export const LANGUAGE_STORAGE_KEY = "deeptutor-language";
 export const RESPONSE_LANGUAGE_STORAGE_KEY = "deeptutor-response-language";
+export const LANGUAGE_DEFAULT_STORAGE_KEY = "deeptutor.languageDefault";
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = "deeptutor.sidebarCollapsed";
 export const CHAT_RESPONSE_TIMEOUT_STORAGE_KEY =
   "deeptutor.chatResponseTimeout";
@@ -185,20 +187,20 @@ export function resolveResponseLanguage(
 }
 
 export function readStoredLanguage(): AppLanguage {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return DEFAULT_LANGUAGE;
   try {
     return normalizeLanguage(
-      browserStorage.readRaw("local", LANGUAGE_STORAGE_KEY),
+      browserStorage.readRaw("local", LANGUAGE_STORAGE_KEY) ?? DEFAULT_LANGUAGE,
     );
   } catch {
-    return "en";
+    return DEFAULT_LANGUAGE;
   }
 }
 
 /** Whether this browser has ever recorded a choice.
  *
  * ``readStoredLanguage`` cannot answer this: it normalizes a missing value to
- * "en", which is indistinguishable from an explicit English selection. The
+ * the default, which looks the same as choosing that language. The
  * bootstrap needs the difference — it may only consult the server-side
  * preference when the browser has no choice of its own to honour.
  */
@@ -208,6 +210,34 @@ export function hasStoredLanguage(): boolean {
     return browserStorage.readRaw("local", LANGUAGE_STORAGE_KEY) !== null;
   } catch {
     return false;
+  }
+}
+
+/** Drop, once per browser, the English that older versions saved without asking.
+ *
+ * The account's own language is adopted again right after, so a person who chose
+ * English in Settings keeps it.
+ */
+export function forgetAutomaticEnglish(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const appliedDefault = browserStorage.readRaw(
+      "local",
+      LANGUAGE_DEFAULT_STORAGE_KEY,
+    );
+    if (appliedDefault !== null) return;
+    for (const key of [LANGUAGE_STORAGE_KEY, RESPONSE_LANGUAGE_STORAGE_KEY]) {
+      if (browserStorage.readRaw("local", key) === "en") {
+        browserStorage.removeRaw("local", key);
+      }
+    }
+    browserStorage.writeRaw(
+      "local",
+      LANGUAGE_DEFAULT_STORAGE_KEY,
+      DEFAULT_LANGUAGE,
+    );
+  } catch {
+    // localStorage may be unavailable
   }
 }
 
@@ -245,14 +275,14 @@ export function hasStoredResponseLanguage(): boolean {
 }
 
 export function readStoredResponseLanguage(): ResponseLanguage {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return DEFAULT_LANGUAGE;
   try {
     return resolveResponseLanguage(
       browserStorage.readRaw("local", RESPONSE_LANGUAGE_STORAGE_KEY),
-      browserStorage.readRaw("local", LANGUAGE_STORAGE_KEY),
+      browserStorage.readRaw("local", LANGUAGE_STORAGE_KEY) ?? DEFAULT_LANGUAGE,
     );
   } catch {
-    return "en";
+    return DEFAULT_LANGUAGE;
   }
 }
 
@@ -262,7 +292,7 @@ export function effectiveResponseLanguage(
   if (hasStoredResponseLanguage() || hasStoredLanguage()) {
     return readStoredResponseLanguage();
   }
-  return resolveResponseLanguage(fallbackLanguage, "en");
+  return resolveResponseLanguage(fallbackLanguage, DEFAULT_LANGUAGE);
 }
 
 export function subscribeResponseLanguage(onChange: () => void): () => void {

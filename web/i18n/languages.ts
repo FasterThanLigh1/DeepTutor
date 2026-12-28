@@ -18,6 +18,9 @@ export const APP_LANGUAGES = [
 
 export type AppLanguage = (typeof APP_LANGUAGES)[number]["code"];
 
+/** Used until a person chooses a language. Keep equal to DEFAULT_UI_LANGUAGE in the backend. */
+export const DEFAULT_LANGUAGE: AppLanguage = "vi";
+
 const SUPPORTED_CODES: ReadonlySet<string> = new Set(
   APP_LANGUAGES.map(({ code }) => code),
 );

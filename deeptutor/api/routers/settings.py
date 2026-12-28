@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 logger = logging.getLogger(__name__)
 
+from deeptutor.api.routers import auth as auth_router
+from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE
 from deeptutor.multi_user.context import get_current_user
 from deeptutor.multi_user.model_access import allowed_llm_options
 from deeptutor.services.codebuddy_auth import get_codebuddy_auth_service
@@ -201,8 +203,8 @@ class DisplaySettings(BaseModel):
 
 class UISettings(DisplaySettings):
     theme: Literal["system", "light", "dark", "glass", "snow"] = "system"
-    language: UiLanguage = "en"
-    response_language: ResponseLanguage = "en"
+    language: UiLanguage = DEFAULT_UI_LANGUAGE
+    response_language: ResponseLanguage = DEFAULT_UI_LANGUAGE
     sidebar_description: Optional[str] = None
     sidebar_nav_order: Optional[SidebarNavOrder] = None
     code_block_theme: Optional[str] = None
@@ -2413,9 +2415,27 @@ async def update_chat_response_timeout(update: ChatResponseTimeoutUpdate):
 PRESESSION_UI_FIELDS = ("theme", "language", "response_language")
 
 
+async def _identify_reader(request: Request) -> bool:
+    """Install the signed-in user on a public route. False when there is no session."""
+    try:
+        await auth_router.require_auth(
+            authorization=request.headers.get("Authorization"),
+            dt_token=request.cookies.get(auth_router.AUTH_COOKIE_NAME),
+            request=request,
+        )
+    except HTTPException as exc:
+        if exc.status_code != status.HTTP_401_UNAUTHORIZED:
+            raise
+        return False
+    return True
+
+
 @public_router.get("/ui")
-async def get_ui_settings():
+async def get_ui_settings(request: Request = None):
     """Return the pre-session UI preferences: theme and the two languages.
+
+    A signed-in person gets their own saved choices. Without a session nobody has
+    chosen yet, so the languages are null and the page uses the shipped default.
 
     Public by design, which is why it is a narrow projection rather than the
     saved ``ui`` blob. The app shell — and the statically prerendered auth
@@ -2427,6 +2447,8 @@ async def get_ui_settings():
     chat_response_timeout, …) describes what the deployment has turned on, so
     it stays behind auth: read it from the ``ui`` key of GET /settings.
     """
+    if request is not None and not await _identify_reader(request):
+        return {"theme": DEFAULT_UI_SETTINGS["theme"], "language": None, "response_language": None}
     settings = load_ui_settings()
     return {field: settings.get(field) for field in PRESESSION_UI_FIELDS}
 

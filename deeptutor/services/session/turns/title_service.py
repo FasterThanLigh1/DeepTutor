@@ -77,8 +77,13 @@ class SessionTitleService:
         title = ""
         try:
             from deeptutor.services.llm import stream as llm_stream
+            from deeptutor.services.prompt.language import is_chinese, language_label
+            from deeptutor.services.prompt.question_language import resolve_question_language
 
-            zh = str(ui_language or "").lower().startswith("zh")
+            title_language = resolve_question_language(
+                first_user, default=str(ui_language or "en").lower()
+            )
+            zh = is_chinese(title_language)
             if zh:
                 sys_prompt = (
                     "你需要为一段对话生成一个简洁的标题。"
@@ -96,7 +101,8 @@ class SessionTitleService:
                     "You generate a concise, descriptive title for a "
                     "conversation. Output only the title as plain text "
                     "— no quotes, no markdown, no trailing punctuation, "
-                    'no "Title:" prefix. Keep it 4-8 words.'
+                    'no "Title:" prefix. Keep it 4-8 words. '
+                    f"Write it in {language_label(title_language)}."
                 )
                 user_prompt = (
                     "Generate a title for this conversation:\n\n"

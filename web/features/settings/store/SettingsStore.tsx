@@ -37,6 +37,7 @@ import {
   type ResponseLanguage,
 } from "@/context/app-shell-storage";
 import { useAppShell } from "@/context/AppShellContext";
+import { DEFAULT_LANGUAGE } from "@/i18n/languages";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { asJsonOrThrow } from "@/shared/api/client";
 import { invalidateLLMOptionsCache } from "@/lib/llm-options";
@@ -702,9 +703,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const responseLanguageAutoSyncedRef = useRef(false);
   const clearAutoSyncedResponseLanguageRef = useRef(false);
   const [externalUiRevision, setExternalUiRevision] = useState(0);
-  const [language, setLanguage] = useState<UiSettings["language"]>("en");
+  const [language, setLanguage] = useState<UiSettings["language"]>(DEFAULT_LANGUAGE);
   const [responseLanguage, setResponseLanguage] =
-    useState<UiSettings["response_language"]>("en");
+    useState<UiSettings["response_language"]>(DEFAULT_LANGUAGE);
   const [catalog, setCatalog] = useState<Catalog>(defaultCatalog());
   const [draft, setDraft] = useState<Catalog>(defaultCatalog());
   const [catalogEditable, setCatalogEditable] = useState<boolean | null>(null);

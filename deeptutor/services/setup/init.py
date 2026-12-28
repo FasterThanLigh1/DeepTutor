@@ -11,6 +11,7 @@ from typing import Any
 
 import yaml
 
+from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE
 from deeptutor.services.config.loader import (
     DEFAULT_EXPLORE_CONTEXT_PARAMS,
     DEFAULT_QUESTION_PARAMS,
@@ -24,7 +25,7 @@ _setup_logger = None
 DEFAULT_INTERFACE_SETTINGS = {
     # "system" follows the OS. "snow" remains the pure-white Default palette.
     "theme": "system",
-    "language": "en",
+    "language": DEFAULT_UI_LANGUAGE,
     "sidebar_description": "✨ Data Intelligence Lab @ HKU",
     "sidebar_nav_order": {
         "start": ["/", "/history", "/knowledge-bases", "/notebooks"],
@@ -35,7 +36,7 @@ DEFAULT_INTERFACE_SETTINGS = {
 
 DEFAULT_MAIN_SETTINGS = {
     "system": {
-        "language": "en",
+        "language": DEFAULT_UI_LANGUAGE,
     },
     "logging": {
         "level": "WARNING",

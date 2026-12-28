@@ -206,7 +206,7 @@ class TestRegenerateLastTurn:
         assert payload["capability"] == "chat"
         assert payload["tools"] == ["rag"]
         assert payload["knowledge_bases"] == ["kb1"]
-        assert payload["language"] == "en"
+        assert payload["language"] == "vi"
         assert payload["attachments"] == [{"type": "file", "filename": "a.pdf"}]
         assert payload["persist_user_message"] is False
         assert payload["regenerate"] is True
@@ -337,7 +337,7 @@ class TestRegenerateLastTurn:
             assert payload["capability"] == "chat"
             assert payload["tools"] == ["brainstorm"]
             assert payload["knowledge_bases"] == ["new-kb"]
-            assert payload["language"] == "en"
+            assert payload["language"] == "vi"
             assert payload["config"] == {}
             assert "persona" not in payload
             return

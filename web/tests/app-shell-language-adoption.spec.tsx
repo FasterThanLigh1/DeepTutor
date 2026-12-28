@@ -1,9 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { AppShellProvider, useAppShell } from '@/context/AppShellContext'
 import { LANGUAGE_STORAGE_KEY, RESPONSE_LANGUAGE_STORAGE_KEY } from '@/context/app-shell-storage'
 import { apiFetch } from '@/lib/api'
+import { updateRecoveryPrincipal } from '@/lib/recovery-principal'
 
 // This fixture exercises language adoption, independently of auth bootstrap.
 vi.mock('@/lib/auth', () => ({ fetchAuthStatus: vi.fn(async () => null) }))
@@ -30,7 +31,10 @@ beforeEach(() => {
   } as Response)
 })
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  updateRecoveryPrincipal(null)
+})
 
 it('adopts Ukrainian UI and French output preferences from the server on a new browser', async () => {
   render(
@@ -65,4 +69,29 @@ it("keeps a browser's French UI choice while adopting its missing output prefere
   })
   expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('fr')
   expect(localStorage.getItem(RESPONSE_LANGUAGE_STORAGE_KEY)).toBe('uk')
+})
+
+it('shows the default before sign-in and adopts the account language after it', async () => {
+  vi.mocked(apiFetch).mockResolvedValue({
+    ok: true,
+    json: async () => ({ language: null, response_language: null }),
+  } as Response)
+  render(
+    <AppShellProvider>
+      <LanguageProbe />
+    </AppShellProvider>
+  )
+  await waitFor(() =>
+    expect(screen.getByTestId('language')).toHaveAttribute('data-ready', 'true')
+  )
+  expect(screen.getByTestId('language')).toHaveTextContent('vi')
+  expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBeNull()
+
+  vi.mocked(apiFetch).mockResolvedValue({
+    ok: true,
+    json: async () => ({ language: 'en', response_language: 'en' }),
+  } as Response)
+  act(() => updateRecoveryPrincipal({ enabled: true, authenticated: true, user_id: 'u_alice' }))
+  await waitFor(() => expect(screen.getByTestId('language')).toHaveTextContent('en'))
+  expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
 })
