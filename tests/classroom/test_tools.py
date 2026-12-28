@@ -40,7 +40,7 @@ def test_mounted_only_for_class_members(school, as_user):
     with as_user(sam, role="student"):
         assert not user_has_classes()
     service = get_classroom_service()
-    service.add_student(tina, service.create_class(tina, "CS")["id"], sam)
+    service.add_student(tina, school.new_class("CS"), sam)
     with as_user(sam, role="student"):
         assert user_has_classes()
     with as_user(tina, role="teacher"):
@@ -50,7 +50,7 @@ def test_mounted_only_for_class_members(school, as_user):
 def test_reports_only_the_session_users_work(school, as_user):
     tina, sam, sue = (school.people[name] for name in ("tina", "sam", "sue"))
     service = get_classroom_service()
-    class_id = service.create_class(tina, "CS")["id"]
+    class_id = school.new_class("CS")
     for student in (sam, sue):
         service.add_student(tina, class_id, student)
     question = {

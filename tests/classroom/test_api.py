@@ -9,7 +9,7 @@ WRITTEN = {"type": "written", "prompt": "why", "points": 5}
 
 
 def make_class(client, school):
-    class_id = client("tina", "POST", "/classes", json={"name": "CS"}).json()["id"]
+    class_id = school.new_class("CS")
     added = client(
         "tina", "POST", f"/classes/{class_id}/students", json={"student_id": school.people["sam"]}
     )
@@ -42,7 +42,10 @@ def test_roles(client, school):
     assert teacher_view["students"] == [{"id": school.people["sam"], "username": "sam"}]
 
 
-def test_only_admins_rename_or_delete_a_class(client, school):
+def test_only_admins_create_rename_or_delete_a_class(client, school):
+    assert client("tina", "POST", "/classes", json={"name": "Mine"}).status_code == 403
+    assert client("tina", "GET", "/classes").json() == {"classes": [], "can_create": False}
+    assert client("root", "GET", "/classes").json()["can_create"] is True
     class_id = make_class(client, school)
     path = f"/classes/{class_id}"
     assert client("tina", "PATCH", path, json={"name": "Mine"}).status_code == 403

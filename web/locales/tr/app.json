@@ -6931,6 +6931,7 @@
   "Classes": "Sınıflar",
   "Class name": "Sınıf adı",
   "Create class": "Sınıf oluştur",
+  "No classes yet. Ask an admin to add you to one.": "Henüz sınıf yok. Bir yöneticiden sizi bir sınıfa eklemesini isteyin.",
   "No classes yet.": "Henüz sınıf yok.",
   "Completion {{percent}}%": "Tamamlanma %{{percent}}",
   "Waiting for grading": "Notlandırma bekleniyor",

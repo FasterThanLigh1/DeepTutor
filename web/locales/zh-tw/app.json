@@ -6931,6 +6931,7 @@
   "Classes": "班級",
   "Class name": "班級名稱",
   "Create class": "建立班級",
+  "No classes yet. Ask an admin to add you to one.": "還沒有班級。請聯絡管理員將你加入班級。",
   "No classes yet.": "尚無班級。",
   "Completion {{percent}}%": "完成度 {{percent}}%",
   "Waiting for grading": "等待批改",

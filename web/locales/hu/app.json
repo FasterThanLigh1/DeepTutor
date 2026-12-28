@@ -6931,6 +6931,7 @@
   "Classes": "Osztályok",
   "Class name": "Osztály neve",
   "Create class": "Osztály létrehozása",
+  "No classes yet. Ask an admin to add you to one.": "Még nincsenek osztályok. Kérje meg az adminisztrátort, hogy adja hozzá egyhez.",
   "No classes yet.": "Még nincs osztály.",
   "Completion {{percent}}%": "Teljesítés {{percent}}%",
   "Waiting for grading": "Értékelésre vár",

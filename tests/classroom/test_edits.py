@@ -26,7 +26,7 @@ WRITTEN = {"type": "written", "prompt": "Explain an OKR.", "points": 3}
 def teacher(school, as_user):
     service = get_classroom_service()
     tina = school.people["tina"]
-    class_id = service.create_class(tina, "Management")["id"]
+    class_id = school.new_class("Management")
     with as_user(tina, role="teacher"):
         yield SimpleNamespace(service=service, id=tina, class_id=class_id, people=school.people)
 
@@ -181,7 +181,7 @@ def test_only_the_class_teacher_can_read_or_propose(teacher, as_user):
             assert "not saved" in reply(result, "Save")
 
 
-def test_reading_returns_ids_answers_and_the_exact_guideline(teacher):
+def test_reading_returns_ids_answers_and_the_exact_guideline(teacher, school):
     teacher.service.set_guideline(teacher.id, teacher.class_id, "1. KPI")
     quiz_id = teacher.service.create_quiz(teacher.id, teacher.class_id, "Week 1", [STORED])["id"]
 
@@ -190,7 +190,7 @@ def test_reading_returns_ids_answers_and_the_exact_guideline(teacher):
 
     overview = read(class_id=teacher.class_id)
     assert read() == overview
-    other = teacher.service.create_class(teacher.id, "Finance")["id"]
+    other = school.new_class("Finance")
     assert other in read() and teacher.class_id in read() and quiz_id not in read()
     assert quiz_id in overview and overview.endswith("1. KPI")
     assert '"correct_option": "Key Performance Indicator"' in read(quiz_id=quiz_id)

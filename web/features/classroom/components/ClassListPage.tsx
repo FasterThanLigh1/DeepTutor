@@ -42,7 +42,13 @@ export default function ClassListPage() {
           </Button>
         </form>
       )}
-      {data && data.classes.length === 0 && <p className={MUTED}>{t("No classes yet.")}</p>}
+      {data && data.classes.length === 0 && (
+        <p className={MUTED}>
+          {data.can_create
+            ? t("No classes yet.")
+            : t("No classes yet. Ask an admin to add you to one.")}
+        </p>
+      )}
       {data?.classes.map((item) => {
         const mine = data.progress.find((row) => row.class_id === item.id);
         return (

@@ -6931,6 +6931,7 @@
   "Classes": "クラス",
   "Class name": "クラス名",
   "Create class": "クラスを作成",
+  "No classes yet. Ask an admin to add you to one.": "クラスはまだありません。管理者にクラスへの追加を依頼してください。",
   "No classes yet.": "クラスはまだありません。",
   "Completion {{percent}}%": "完了率 {{percent}}%",
   "Waiting for grading": "採点待ち",

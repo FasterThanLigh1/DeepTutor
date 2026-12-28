@@ -91,8 +91,7 @@ def _require_teacher() -> None:
 
 @router.get("/classes")
 def list_classes() -> dict[str, Any]:
-    role = get_current_user().role
-    return {"classes": _call("list_classes"), "can_create": role in ("admin", "teacher")}
+    return {"classes": _call("list_classes"), "can_create": get_current_user().role == "admin"}
 
 
 @router.post("/classes")

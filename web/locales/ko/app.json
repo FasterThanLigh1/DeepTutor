@@ -795,6 +795,7 @@
   "Classes": "수업",
   "Class name": "수업 이름",
   "Create class": "수업 만들기",
+  "No classes yet. Ask an admin to add you to one.": "아직 수업이 없습니다. 관리자에게 수업에 추가해 달라고 요청하세요.",
   "No classes yet.": "아직 수업이 없습니다.",
   "Completion {{percent}}%": "완료율 {{percent}}%",
   "Waiting for grading": "채점 대기 중",

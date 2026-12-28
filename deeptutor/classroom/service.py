@@ -200,8 +200,7 @@ class ClassroomService:
     # -- classes --------------------------------------------------------
 
     def create_class(self, actor: str, name: str) -> dict[str, Any]:
-        if self.account_role(actor) not in ("admin", "teacher"):
-            raise AccessError(403, "Only teachers and admins can create classes")
+        self._require_admin(actor)
         class_id, name = uuid4().hex, _text(name, "Class name", 200)
         with self._db() as db:
             db.execute(

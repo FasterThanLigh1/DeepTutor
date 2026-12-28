@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from deeptutor.api.routers import auth, classroom
+from deeptutor.classroom import get_classroom_service
 from deeptutor.core.errors import AccessError
 from deeptutor.multi_user import grants, knowledge_access
 from deeptutor.services.auth import TokenPayload
@@ -42,8 +43,14 @@ def school(people, monkeypatch):
         grant["knowledge_bases"] = [{"resource_id": f"admin:kb:{name}"} for name in names]
         grants.save_grant(people["tina"], grant)
 
+    def new_class(name: str, teacher: str = "tina") -> str:
+        service = get_classroom_service()
+        class_id = service.create_class(people["root"], name)["id"]
+        service.set_teacher(people["root"], class_id, people[teacher])
+        return class_id
+
     share("cs")
-    return SimpleNamespace(people=people, share_with_tina=share)
+    return SimpleNamespace(people=people, share_with_tina=share, new_class=new_class)
 
 
 @pytest.fixture

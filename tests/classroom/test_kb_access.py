@@ -24,7 +24,7 @@ def access(as_user, user_id):
 def test_access_follows_membership_and_share(school, as_user):
     sam, tina = school.people["sam"], school.people["tina"]
     service = get_classroom_service()
-    class_id = service.create_class(tina, "CS")["id"]
+    class_id = school.new_class("CS")
     with pytest.raises(AccessError):
         service.set_knowledge_bases(tina, class_id, ["secret"])
     service.set_knowledge_bases(tina, class_id, ["cs"])
@@ -44,7 +44,7 @@ def test_access_follows_membership_and_share(school, as_user):
 def test_admin_attachment_survives_teacher_saving(school):
     people = school.people
     service = get_classroom_service()
-    class_id = service.create_class(people["tina"], "CS")["id"]
+    class_id = school.new_class("CS")
     service.add_student(people["tina"], class_id, people["sam"])
     service.set_knowledge_bases(people["root"], class_id, ["secret"])
     service.set_knowledge_bases(people["tina"], class_id, ["secret", "cs"])
