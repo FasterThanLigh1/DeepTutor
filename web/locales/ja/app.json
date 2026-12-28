@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "{{total}} ステップ中 {{done}} 完了",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "チェックできるステップがまだありません。「1. OKR の意味を学ぶ」のように、各ステップを新しい行に番号から書き始めてください。",
   "Student progress": "生徒の進捗",
-  "Next: {{step}}": "次: {{step}}"
+  "Next: {{step}}": "次: {{step}}",
+  "Show the change": "変更内容を表示",
+  "Reading your class": "クラスを読み込み中",
+  "Proposing a class change": "クラスの変更を提案中",
+  "No teacher": "教師なし",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "教師アカウントはまだありません。先にユーザー管理でアカウントに教師の役割を設定してください。"
 }

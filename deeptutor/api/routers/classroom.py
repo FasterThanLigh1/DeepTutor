@@ -34,6 +34,10 @@ class StudentBody(BaseModel):
     student_id: str
 
 
+class TeacherBody(BaseModel):
+    teacher_id: str | None
+
+
 class KnowledgeBasesBody(BaseModel):
     names: list[str]
 
@@ -70,6 +74,14 @@ def _call(method: str, *args: Any) -> Any:
 
 def _usernames() -> dict[str, str]:
     return {str(user["id"]): str(user["username"]) for user in list_user_info()}
+
+
+def _accounts(role: str) -> list[dict[str, str]]:
+    return [
+        {"id": str(user["id"]), "username": str(user["username"])}
+        for user in list_user_info()
+        if user.get("role") == role and not user.get("disabled")
+    ]
 
 
 def _require_teacher() -> None:
@@ -113,13 +125,20 @@ def delete_class(class_id: str) -> dict[str, bool]:
 @router.get("/students")
 def list_students() -> dict[str, Any]:
     _require_teacher()
-    return {
-        "students": [
-            {"id": str(user["id"]), "username": str(user["username"])}
-            for user in list_user_info()
-            if user.get("role") == "student" and not user.get("disabled")
-        ]
-    }
+    return {"students": _accounts("student")}
+
+
+@router.get("/teachers")
+def list_teachers() -> dict[str, Any]:
+    if get_current_user().role != "admin":
+        raise HTTPException(403, "Only admins can do this")
+    return {"teachers": _accounts("teacher")}
+
+
+@router.put("/classes/{class_id}/teacher")
+def set_teacher(class_id: str, body: TeacherBody) -> dict[str, bool]:
+    _call("set_teacher", class_id, body.teacher_id)
+    return {"ok": True}
 
 
 @router.get("/knowledge-bases")

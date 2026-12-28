@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "Đã xong {{done}}/{{total}} bước",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Chưa có bước nào để đánh dấu. Hãy bắt đầu mỗi bước trên một dòng mới bằng một số, ví dụ “1. Tìm hiểu OKR là gì”.",
   "Student progress": "Tiến độ của học sinh",
-  "Next: {{step}}": "Tiếp theo: {{step}}"
+  "Next: {{step}}": "Tiếp theo: {{step}}",
+  "Show the change": "Xem thay đổi",
+  "Reading your class": "Đang đọc lớp của bạn",
+  "Proposing a class change": "Đang đề xuất thay đổi cho lớp",
+  "No teacher": "Chưa có giáo viên",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Chưa có tài khoản giáo viên. Trước tiên, hãy đặt vai trò Giáo viên cho một tài khoản trong phần quản lý người dùng."
 }

@@ -72,6 +72,8 @@ _CONDITIONAL_MOUNT_FLAGS: dict[str, str] = {
     "my_quizzes": "has_classes",
     "my_grades": "has_classes",
     "study_guideline": "has_classes",
+    "class_materials": "has_teaching",
+    "edit_class_materials": "has_teaching",
 }
 
 # Built-ins that are the non-exclusive surface's always-on auto-mounts: they
@@ -205,6 +207,8 @@ class ToolMountFlags:
     has_mastery_topics: bool = False
     #: The user is a student in at least one class.
     has_classes: bool = False
+    #: The user manages at least one class.
+    has_teaching: bool = False
 
 
 def compose_enabled_tools(
@@ -481,6 +485,17 @@ def user_has_classes() -> bool:
         return False
 
 
+def user_teaches_classes() -> bool:
+    """Whether the signed-in user manages a class. Fails closed."""
+    try:
+        from deeptutor.classroom import manages_classes
+        from deeptutor.multi_user.context import get_current_user
+
+        return manages_classes(get_current_user().id)
+    except Exception:
+        return False
+
+
 def partner_can_record_questions() -> bool:
     """Whether this turn runs inside a partner conversation.
 
@@ -512,4 +527,5 @@ __all__ = [
     "user_has_memory",
     "user_has_notebooks",
     "user_has_question_bank",
+    "user_teaches_classes",
 ]

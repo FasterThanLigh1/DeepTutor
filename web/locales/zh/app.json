@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "已完成 {{done}}/{{total}} 步",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "还没有可勾选的步骤。请让每个步骤另起一行并以数字开头，例如“1. 了解 OKR 的含义”。",
   "Student progress": "学生进度",
-  "Next: {{step}}": "下一步：{{step}}"
+  "Next: {{step}}": "下一步：{{step}}",
+  "Show the change": "查看更改",
+  "Reading your class": "正在读取你的班级",
+  "Proposing a class change": "正在提议班级更改",
+  "No teacher": "暂无教师",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "还没有教师账号。请先在用户管理中将某个账号的角色设为教师。"
 }

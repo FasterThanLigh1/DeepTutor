@@ -48,3 +48,14 @@ def is_class_member(user_id: str) -> bool:
         and _account_role(user_id) == "student"
         and bool(get_classroom_service().list_classes(user_id))
     )
+
+
+def managed_class_names(user_id: str) -> list[str]:
+    """Names of the classes a teacher or admin manages."""
+    if not _db_path().exists() or _account_role(user_id) not in ("teacher", "admin"):
+        return []
+    return [row["name"] for row in get_classroom_service().list_classes(user_id)]
+
+
+def manages_classes(user_id: str) -> bool:
+    return bool(managed_class_names(user_id))

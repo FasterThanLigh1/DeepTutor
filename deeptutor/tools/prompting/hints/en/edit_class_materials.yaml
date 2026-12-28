@@ -1,0 +1,6 @@
+short_description: "Add or edit a class's study guideline, quizzes or question bank after the teacher approves."
+when_to_use: "When a teacher asks to write, add, change or improve a study guideline, a quiz or question bank questions for their class."
+input_format: '{"action": "add_bank_questions", "class_id": "...", "questions": [{"type": "choice", "prompt": "...", "points": 1, "options": ["A", "B"], "correct_option": "B"}]}'
+guideline: "Call class_materials first, then call this right away: the card is the confirmation, so do not ask for permission or draft the change in the reply. For a guideline, send the complete text and keep the wording of steps the teacher did not ask to change, because students lose the tick of a reworded step. Do not repeat the change in the reply: the card shows it. One change per round. Only say it is saved when the result says so; if the teacher cancels, ask what to change."
+note: "It cannot delete. For deleting, point the teacher to the class page. A quiz with submissions cannot be edited."
+phase: "synthesis"

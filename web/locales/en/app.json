@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "{{done}} of {{total}} steps done",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.",
   "Student progress": "Student progress",
-  "Next: {{step}}": "Next: {{step}}"
+  "Next: {{step}}": "Next: {{step}}",
+  "Show the change": "Show the change",
+  "Reading your class": "Reading your class",
+  "Proposing a class change": "Proposing a class change",
+  "No teacher": "No teacher",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "No teacher accounts yet. Give an account the Teacher role in user management first."
 }

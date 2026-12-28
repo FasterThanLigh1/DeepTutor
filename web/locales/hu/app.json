@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "{{done}}/{{total}} lépés kész",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Még nincs kipipálható lépés. Minden lépést új sorban, számmal kezdjen, például: „1. Ismerje meg, mi az OKR”.",
   "Student progress": "Diákok haladása",
-  "Next: {{step}}": "Következő: {{step}}"
+  "Next: {{step}}": "Következő: {{step}}",
+  "Show the change": "Módosítás megjelenítése",
+  "Reading your class": "Az osztály beolvasása",
+  "Proposing a class change": "Módosítás javaslása az osztályhoz",
+  "No teacher": "Nincs tanár",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Még nincs tanári fiók. Először adjon Tanár szerepkört egy fióknak a felhasználókezelésben."
 }

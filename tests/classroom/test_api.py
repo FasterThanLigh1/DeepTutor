@@ -42,6 +42,54 @@ def test_roles(client, school):
     assert teacher_view["students"] == [{"id": school.people["sam"], "username": "sam"}]
 
 
+def test_only_admins_rename_or_delete_a_class(client, school):
+    class_id = make_class(client, school)
+    path = f"/classes/{class_id}"
+    assert client("tina", "PATCH", path, json={"name": "Mine"}).status_code == 403
+    assert client("tina", "DELETE", path).status_code == 403
+    assert client("tina", "GET", path).json()["can_administer"] is False
+    assert client("root", "GET", path).json()["can_administer"] is True
+    assert client("root", "DELETE", path).status_code == 200
+    assert client("root", "DELETE", path).status_code == 404
+
+
+def test_admin_assigns_one_teacher_per_class(client, school):
+    people = school.people
+    class_ids = [
+        client("root", "POST", "/classes", json={"name": name}).json()["id"] for name in "AB"
+    ]
+    first = f"/classes/{class_ids[0]}"
+
+    def assign(user, class_id, teacher_id):
+        body = {"teacher_id": teacher_id}
+        return client(user, "PUT", f"/classes/{class_id}/teacher", json=body).status_code
+
+    assert client("root", "GET", first).json()["teacher"] is None
+    assert client("tina", "GET", "/teachers").status_code == 403
+    teachers = client("root", "GET", "/teachers").json()["teachers"]
+    assert {row["username"] for row in teachers} == {"tina", "tom"}
+
+    # One teacher can have many classes.
+    assert [assign("root", class_id, people["tina"]) for class_id in class_ids] == [200, 200]
+    assert len(client("tina", "GET", "/classes").json()["classes"]) == 2
+    assert client("tina", "GET", first).json()["can_manage"] is True
+
+    # A second teacher replaces the first.
+    assert assign("root", class_ids[0], people["tom"]) == 200
+    assert client("root", "GET", first).json()["teacher"] == people["tom"]
+    assert client("tina", "GET", first).status_code == 403
+
+    for user in ("tom", "tina", "sam"):
+        assert assign(user, class_ids[0], people["tina"]) == 403
+    for not_a_teacher in (people["sam"], people["root"], "missing", ""):
+        assert assign("root", class_ids[0], not_a_teacher) == 422
+    assert assign("root", "missing", people["tom"]) == 404
+
+    assert assign("root", class_ids[0], None) == 200
+    assert client("root", "GET", first).json()["teacher"] is None
+    assert client("tom", "GET", first).status_code == 403
+
+
 def test_quiz_flow_never_leaks_answers(client, school):
     class_id = make_class(client, school)
     questions = [CHOICE, WRITTEN]
@@ -84,5 +132,5 @@ def test_quiz_flow_never_leaks_answers(client, school):
     assert client("sam", "PUT", path, json={"grades": {"1": 5}}).status_code == 403
     assert client("tina", "PUT", path, json={"grades": {"0": 1}}).status_code == 422
     assert client("tina", "PUT", path, json={"grades": {"1": 4}}).json()["score"] == 6
-    assert client("tina", "DELETE", f"/classes/{class_id}").status_code == 200
+    assert client("root", "DELETE", f"/classes/{class_id}").status_code == 200
     assert client("sam", "GET", "/my/progress").json() == {"classes": []}

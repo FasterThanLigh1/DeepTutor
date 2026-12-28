@@ -7015,5 +7015,10 @@
   "{{done}} of {{total}} steps done": "Виконано кроків: {{done}} з {{total}}",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Ще немає кроків для позначення. Починайте кожен крок із нового рядка з номера, наприклад «1. Дізнатися, що таке OKR».",
   "Student progress": "Прогрес учнів",
-  "Next: {{step}}": "Далі: {{step}}"
+  "Next: {{step}}": "Далі: {{step}}",
+  "Show the change": "Показати зміну",
+  "Reading your class": "Читання вашого класу",
+  "Proposing a class change": "Пропозиція зміни для класу",
+  "No teacher": "Без вчителя",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Облікових записів учителів ще немає. Спочатку надайте обліковому запису роль «Вчитель» у керуванні користувачами."
 }

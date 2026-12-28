@@ -1,5 +1,5 @@
 {
-  "fingerprint": "2e5512f527c839548ad65403849e8a64691d72a463d954ebaf9c1e00cf9e3d28",
+  "fingerprint": "b020774e4efc9002b662ef75d6e534b5a72fdac6d1b06f52ce9dac3e19a038eb",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2925,6 +2925,22 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "path": "/teachers",
+        "name": "list_teachers",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/teacher",
+        "name": "set_teacher",
+        "kind": "http",
+        "methods": [
+          "PUT"
         ]
       },
       {

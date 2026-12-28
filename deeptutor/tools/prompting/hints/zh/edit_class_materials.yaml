@@ -1,0 +1,6 @@
+short_description: "在教师批准后，添加或编辑班级的学习指南、测验或题库。"
+when_to_use: "当教师要求为班级编写、添加、修改或改进学习指南、测验或题库题目时。"
+input_format: '{"action": "add_bank_questions", "class_id": "...", "questions": [{"type": "choice", "prompt": "...", "points": 1, "options": ["A", "B"], "correct_option": "B"}]}'
+guideline: "先调用 class_materials，然后立即调用此工具：卡片本身就是确认，不要先在回复中征求许可或写出草稿。修改指南时发送完整文本，并保留教师未要求更改的步骤原文，因为步骤改写后学生的勾选会丢失。卡片会显示更改内容，回复中不要重复。每轮只做一项更改。只有结果说明已保存时才能说已保存；如果教师取消，请询问需要修改什么。"
+note: "不能删除内容；需要删除时，请教师前往班级页面。已有提交的测验不能编辑。"
+phase: "synthesis"

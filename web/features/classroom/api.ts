@@ -33,6 +33,10 @@ export type ClassDetail = {
   id: string;
   name: string;
   can_manage: boolean;
+  /** Admins only: rename or delete the class, and choose its teacher. */
+  can_administer: boolean;
+  /** Account id of the assigned teacher; only sent to whoever manages the class. */
+  teacher?: string | null;
   knowledge_bases: string[];
   quizzes: { id: string; title: string; submitted: boolean; submissions?: number }[];
   students?: { id: string; username: string }[];
@@ -102,6 +106,9 @@ export const classroom = {
     request(`/classes/${id(classId)}/students`, "POST", { student_id: studentId }),
   removeStudent: (classId: string, studentId: string) =>
     request(`/classes/${id(classId)}/students/${id(studentId)}`, "DELETE"),
+  teachers: () => request<{ teachers: { id: string; username: string }[] }>("/teachers"),
+  setTeacher: (classId: string, teacherId: string | null) =>
+    request(`/classes/${id(classId)}/teacher`, "PUT", { teacher_id: teacherId }),
   shareableKbs: () => request<{ names: string[] }>("/knowledge-bases"),
   setKbs: (classId: string, names: string[]) =>
     request(`/classes/${id(classId)}/knowledge-bases`, "PUT", { names }),

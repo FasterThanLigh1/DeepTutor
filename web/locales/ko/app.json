@@ -848,5 +848,11 @@
   "{{done}} of {{total}} steps done": "{{total}}단계 중 {{done}}단계 완료",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "아직 체크할 단계가 없습니다. “1. OKR의 의미 배우기”처럼 각 단계를 새 줄에 번호로 시작하세요.",
   "Student progress": "학생 진행 상황",
-  "Next: {{step}}": "다음: {{step}}"
+  "Next: {{step}}": "다음: {{step}}",
+  "Show the change": "변경 내용 보기",
+  "Reading your class": "수업을 읽는 중",
+  "Proposing a class change": "수업 변경을 제안하는 중",
+  "No teacher": "교사 없음",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "아직 교사 계정이 없습니다. 먼저 사용자 관리에서 계정에 교사 역할을 지정하세요.",
+  "Teacher": "교사"
 }

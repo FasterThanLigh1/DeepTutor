@@ -298,6 +298,18 @@ function describeToolCall(
         chip: null,
         mono: false,
       };
+    case "class_materials":
+      return {
+        verb: t("Reading your class"),
+        chip: null,
+        mono: false,
+      };
+    case "edit_class_materials":
+      return {
+        verb: t("Proposing a class change"),
+        chip: clip(str(a.title)) || null,
+        mono: false,
+      };
     case "invoke_other":
       return {
         verb: t("Proposing a Partner follow-up"),

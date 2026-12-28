@@ -53,7 +53,7 @@ def _is_int(value: Any, low: int, high: int) -> bool:
     return type(value) is int and low <= value <= high
 
 
-def _question(raw: Any) -> dict[str, Any]:
+def validate_question(raw: Any) -> dict[str, Any]:
     """Validate one question and return only the fields the spec defines."""
     if not isinstance(raw, dict) or raw.get("type") not in ("choice", "written"):
         raise ValidationError("A question must be of type 'choice' or 'written'")
@@ -75,14 +75,30 @@ def _question(raw: Any) -> dict[str, Any]:
     return question
 
 
-def _questions(raw: Any) -> list[dict[str, Any]]:
+def validate_questions(raw: Any) -> list[dict[str, Any]]:
     if not isinstance(raw, list) or not 1 <= len(raw) <= 200:
         raise ValidationError("A quiz needs 1 to 200 questions")
-    return [_question(item) for item in raw]
+    return [validate_question(item) for item in raw]
+
+
+def validate_title(raw: Any) -> str:
+    return _text(raw, "Title", 200)
+
+
+def validate_guideline(content: str) -> str:
+    if len(content) > MAX_GUIDELINE_CHARACTERS:
+        raise ValidationError(
+            f"The guideline is too long. Keep it under {MAX_GUIDELINE_CHARACTERS} characters"
+        )
+    return content
 
 
 def _without_answer(question: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in question.items() if key != "answer"}
+
+
+def _without_id(question: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in question.items() if key != "id"}
 
 
 def _result(submission_id: str, questions: list[dict], points: dict[str, int]) -> dict[str, Any]:
@@ -142,6 +158,15 @@ class ClassroomService:
         if not self._manages(actor, klass):
             raise AccessError(403, "Only the class teacher or an admin can do this")
         return klass
+
+    def _require_admin(self, actor: str) -> None:
+        if self.account_role(actor) != "admin":
+            raise AccessError(403, "Only admins can do this")
+
+    def _teacher(self, klass: sqlite3.Row) -> str | None:
+        """The assigned teacher; a class owned by an admin or a lost account has none."""
+        owner = klass["owner"]
+        return owner if self.account_role(owner) == "teacher" else None
 
     def _is_member(self, db: sqlite3.Connection, user: str, class_id: str) -> bool:
         if self.account_role(user) != "student":
@@ -214,6 +239,7 @@ class ClassroomService:
             "id": class_id,
             "name": klass["name"],
             "can_manage": can_manage,
+            "can_administer": self.account_role(actor) == "admin",
             "knowledge_bases": self._effective_kbs(klass),
             "quizzes": [
                 {"id": q["id"], "title": q["title"], "submitted": bool(q["submitted"])}
@@ -223,19 +249,31 @@ class ClassroomService:
         }
         if can_manage:
             record["students"] = students
+            record["teacher"] = self._teacher(klass)
         return record
 
     def rename_class(self, actor: str, class_id: str, name: str) -> dict[str, Any]:
+        self._require_admin(actor)
         name = _text(name, "Class name", 200)
         with self._db() as db:
-            self._managed(db, actor, class_id)
+            self._class(db, class_id)
             db.execute("UPDATE classes SET name = ? WHERE id = ?", (name, class_id))
         return {"id": class_id, "name": name}
 
     def delete_class(self, actor: str, class_id: str) -> None:
+        self._require_admin(actor)
         with self._db() as db:
-            self._managed(db, actor, class_id)
+            self._class(db, class_id)
             db.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+
+    def set_teacher(self, actor: str, class_id: str, teacher: str | None) -> None:
+        """Give the class to one teacher, replacing any other; ``None`` leaves it to admins."""
+        self._require_admin(actor)
+        if teacher is not None and self.account_role(teacher) != "teacher":
+            raise ValidationError("Choose an active teacher account")
+        with self._db() as db:
+            self._class(db, class_id)
+            db.execute("UPDATE classes SET owner = ? WHERE id = ?", (teacher or "", class_id))
 
     def add_student(self, actor: str, class_id: str, student: str) -> None:
         with self._db() as db:
@@ -325,10 +363,7 @@ class ClassroomService:
 
     def set_guideline(self, actor: str, class_id: str, content: str) -> None:
         """Save the Markdown text; an empty text removes the guideline."""
-        if len(content) > MAX_GUIDELINE_CHARACTERS:
-            raise ValidationError(
-                f"The guideline is too long. Keep it under {MAX_GUIDELINE_CHARACTERS} characters"
-            )
+        validate_guideline(content)
         with self._db() as db:
             self._managed(db, actor, class_id)
             if content.strip():
@@ -373,10 +408,10 @@ class ClassroomService:
         quiz_id = uuid4().hex
         with self._db() as db:
             self._managed(db, actor, class_id)
-            title = _text(title, "Title", 200)
+            title = validate_title(title)
             db.execute(
                 "INSERT INTO quizzes VALUES (?, ?, ?, ?)",
-                (quiz_id, class_id, title, json.dumps(_questions(questions))),
+                (quiz_id, class_id, title, json.dumps(validate_questions(questions))),
             )
         return {"id": quiz_id, "class_id": class_id, "title": title}
 
@@ -388,10 +423,10 @@ class ClassroomService:
             self._managed(db, actor, class_id)
             if db.execute("SELECT 1 FROM submissions WHERE quiz_id = ?", (quiz_id,)).fetchone():
                 raise AccessError(409, "A quiz with submissions cannot be edited")
-            title = _text(title, "Title", 200)
+            title = validate_title(title)
             db.execute(
                 "UPDATE quizzes SET title = ?, questions = ? WHERE id = ?",
-                (title, json.dumps(_questions(questions)), quiz_id),
+                (title, json.dumps(validate_questions(questions)), quiz_id),
             )
         return {"id": quiz_id, "class_id": class_id, "title": title}
 
@@ -555,12 +590,29 @@ class ClassroomService:
     # -- question bank --------------------------------------------------
 
     def add_bank_question(self, actor: str, class_id: str, question: dict) -> dict[str, Any]:
-        question_id = uuid4().hex
+        return self.add_bank_questions(actor, class_id, [question])[0]
+
+    def add_bank_questions(
+        self, actor: str, class_id: str, questions: list[dict]
+    ) -> list[dict[str, Any]]:
+        """Add every question, or none of them when one is invalid."""
         with self._db() as db:
             self._managed(db, actor, class_id)
-            question = _question(question)
+            added = [{"id": uuid4().hex} | validate_question(question) for question in questions]
+            db.executemany(
+                "INSERT INTO bank VALUES (?, ?, ?)",
+                [(row["id"], class_id, json.dumps(_without_id(row))) for row in added],
+            )
+        return added
+
+    def update_bank_question(
+        self, actor: str, question_id: str, question: dict
+    ) -> dict[str, Any]:
+        with self._db() as db:
+            self._managed(db, actor, self._bank_class_id(db, question_id))
+            question = validate_question(question)
             db.execute(
-                "INSERT INTO bank VALUES (?, ?, ?)", (question_id, class_id, json.dumps(question))
+                "UPDATE bank SET question = ? WHERE id = ?", (json.dumps(question), question_id)
             )
         return {"id": question_id} | question
 
@@ -572,10 +624,13 @@ class ClassroomService:
         questions = [{"id": row["id"]} | json.loads(row["question"]) for row in rows]
         return questions if can_manage else [_without_answer(q) for q in questions]
 
+    def _bank_class_id(self, db: sqlite3.Connection, question_id: str) -> str:
+        row = db.execute("SELECT class_id FROM bank WHERE id = ?", (question_id,)).fetchone()
+        if row is None:
+            raise AccessError(404, "Question not found")
+        return row["class_id"]
+
     def delete_bank_question(self, actor: str, question_id: str) -> None:
         with self._db() as db:
-            row = db.execute("SELECT class_id FROM bank WHERE id = ?", (question_id,)).fetchone()
-            if row is None:
-                raise AccessError(404, "Question not found")
-            self._managed(db, actor, row["class_id"])
+            self._managed(db, actor, self._bank_class_id(db, question_id))
             db.execute("DELETE FROM bank WHERE id = ?", (question_id,))

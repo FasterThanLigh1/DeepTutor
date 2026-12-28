@@ -86,12 +86,18 @@ class AskUserPayload:
 
     questions: tuple[AskUserQuestion, ...]
     intro: str | None = None
+    #: What the user approves, as ``{"format": "markdown" | "diff", "content"}``.
+    #: Set by trusted tools only; a model cannot pass it to ``ask_user``.
+    preview: dict[str, str] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "intro": self.intro,
             "questions": [q.to_dict() for q in self.questions],
         }
+        if self.preview:
+            payload["preview"] = self.preview
+        return payload
 
     @property
     def question_ids(self) -> tuple[str, ...]:

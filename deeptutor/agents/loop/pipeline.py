@@ -40,6 +40,7 @@ from deeptutor.agents._shared.tool_composition import (
     user_has_mastery_topics,
     user_has_notebooks,
     user_has_question_bank,
+    user_teaches_classes,
 )
 from deeptutor.agents._shared.tool_runtime import (
     bind_workspace_tool_runtime,
@@ -545,6 +546,8 @@ class AgenticLoopPipeline:
         )
         self._prompt_assembler.native_tool_schemas = native
         runtime_blocks = self._capability_runtime_blocks(context)
+        if "edit_class_materials" in enabled_tools:
+            runtime_blocks.append(self._class_teaching_block())
         if native and self._tool_schemas_rejected_last_turn(context):
             # The provider refused the schemas last turn and the loop fell back
             # to DSML with the text manifest. Keep that snapshot current instead
@@ -1141,6 +1144,7 @@ class AgenticLoopPipeline:
                 or bool(context.metadata.get("mastery_mode"))
                 or self._mastery_nav_available(context),
                 has_classes=user_has_classes(),
+                has_teaching=not is_partner and user_teaches_classes(),
                 has_mastery_topics=(
                     ("mastery_topics" in sticky or self._mastery_nav_available(context))
                     and not context.metadata.get("mastery_mode")
@@ -1322,6 +1326,19 @@ class AgenticLoopPipeline:
             if extra_block is not None:
                 blocks.append(extra_block)
         return blocks
+
+    def _class_teaching_block(self) -> PromptBlock:
+        """Tell the model which classes the user manages and where their materials live."""
+        from deeptutor.classroom import managed_class_names
+        from deeptutor.multi_user.context import get_current_user
+
+        classes = "\n".join(
+            f"- {json.dumps(name, ensure_ascii=False)}"
+            for name in managed_class_names(get_current_user().id)
+        )
+        return PromptBlock(
+            "class_teaching", self._t("class_teaching", classes=classes), runtime=True
+        )
 
     def _capability_runtime_blocks(self, context: UnifiedContext) -> list[PromptBlock]:
         """Per-capability facts that change within a session.
@@ -1857,6 +1874,8 @@ class AgenticLoopPipeline:
             answers=answers,
         )
 
+        class_edit_message = await self._resolve_class_edit(dispatch, reply_text, answers)
+
         body_text = _format_user_reply_body(
             reply_text,
             answers,
@@ -1873,11 +1892,28 @@ class AgenticLoopPipeline:
         directive = f"{body_text}\n\n{continue_directive}"
         if workspace_export_message:
             directive = f"{workspace_export_message}\n\n{directive}"
+        if class_edit_message:
+            directive = f"{class_edit_message}\n\n{directive}"
         for tm in dispatch.tool_messages:
             if tm.get("tool_call_id") == dispatch.pause_tool_call_id:
                 tm["content"] = directive
                 break
         return True
+
+    @staticmethod
+    async def _resolve_class_edit(
+        dispatch: DispatchOutcome,
+        reply_text: str,
+        answers: list[dict[str, str]] | None,
+    ) -> str:
+        """Save an approved class change exactly once at the pause boundary."""
+        if (dispatch.pause_payload or {}).get("tool_name") != "edit_class_materials":
+            return ""
+        from deeptutor.tools.classroom import save_approved_edit
+
+        metadata = dispatch.tool_metadata_by_id.get(dispatch.pause_tool_call_id or "") or {}
+        replies = [reply_text, *(str(answer.get("text") or "") for answer in answers or [])]
+        return await save_approved_edit(metadata.get("class_edit"), replies)
 
     @staticmethod
     async def _resolve_workspace_export(
@@ -1948,6 +1984,8 @@ class AgenticLoopPipeline:
                 "_source_session_id": context.session_id,
                 "_source_turn_id": str(context.metadata.get("turn_id", "")),
             }
+        if tool_name == "edit_class_materials":
+            return {**args, "_language": context.language or "en"}
         runtime_workspace = context.runtime.workspace
         if runtime_workspace is not None:
             task_dir = None

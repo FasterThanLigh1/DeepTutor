@@ -16,12 +16,13 @@ type Act = (action: () => Promise<unknown>) => Promise<boolean>;
 async function fetchClass(classId: string) {
   const detail = await classroom.getClass(classId);
   const manage = detail.can_manage;
-  const [guideline, bank, grades, accounts, kbs] = await Promise.all([
+  const [guideline, bank, grades, accounts, kbs, teachers] = await Promise.all([
     classroom.guideline(classId),
     classroom.bank(classId),
     manage ? classroom.grades(classId) : null,
     manage ? classroom.students() : null,
     manage ? classroom.shareableKbs() : null,
+    detail.can_administer ? classroom.teachers() : null,
   ]);
   return {
     detail,
@@ -30,6 +31,7 @@ async function fetchClass(classId: string) {
     grades: grades?.students ?? [],
     accounts: accounts?.students ?? [],
     shareable: kbs?.names ?? [],
+    teachers: teachers?.teachers ?? [],
   };
 }
 
@@ -47,7 +49,7 @@ export default function ClassPage({ classId }: { classId: string }) {
       <Page error={error}>{!error && <p className={MUTED}>{t("Loading...")}</p>}</Page>
     );
   }
-  const { detail, guideline, bank, grades, accounts, shareable } = data;
+  const { detail, guideline, bank, grades, accounts, shareable, teachers } = data;
   const manage = detail.can_manage;
 
   const confirmDelete = async () => {
@@ -74,7 +76,7 @@ export default function ClassPage({ classId }: { classId: string }) {
       {rename === null ? (
         <div className="flex items-center gap-2">
           <h1 className="flex-1 text-xl font-semibold">{detail.name}</h1>
-          {manage && (
+          {detail.can_administer && (
             <>
               <Button variant="ghost" size="sm" onClick={() => setRename(detail.name)}>
                 {t("Rename")}
@@ -164,6 +166,10 @@ export default function ClassPage({ classId }: { classId: string }) {
       </section>
 
       <QuestionBank classId={classId} manage={manage} bank={bank} busy={busy} act={act} />
+
+      {detail.can_administer && (
+        <Teacher classId={classId} detail={detail} teachers={teachers} busy={busy} act={act} />
+      )}
 
       {manage && (
         <Students classId={classId} detail={detail} accounts={accounts} act={act} />
@@ -285,6 +291,50 @@ function QuestionBank({
             </Button>
           </div>
         ))}
+    </section>
+  );
+}
+
+function Teacher({
+  classId,
+  detail,
+  teachers,
+  busy,
+  act,
+}: {
+  classId: string;
+  detail: ClassDetail;
+  teachers: { id: string; username: string }[];
+  busy: boolean;
+  act: Act;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className={CARD}>
+      <h2 className="font-medium">{t("Teacher")}</h2>
+      {teachers.length === 0 ? (
+        <p className={MUTED}>
+          {t("No teacher accounts yet. Give an account the Teacher role in user management first.")}
+        </p>
+      ) : (
+        <select
+          aria-label={t("Teacher")}
+          className={`${FIELD} max-w-full`}
+          disabled={busy}
+          value={detail.teacher ?? ""}
+          onChange={(e) => {
+            const teacherId = e.target.value || null;
+            void act(() => classroom.setTeacher(classId, teacherId));
+          }}
+        >
+          <option value="">{t("No teacher")}</option>
+          {teachers.map((account) => (
+            <option key={account.id} value={account.id}>
+              {account.username}
+            </option>
+          ))}
+        </select>
+      )}
     </section>
   );
 }

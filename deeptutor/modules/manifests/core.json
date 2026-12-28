@@ -172,6 +172,14 @@
       "class_path": "deeptutor.tools.classroom:StudyGuidelineTool",
       "order": 42
     },
+    "class_materials": {
+      "class_path": "deeptutor.tools.classroom:ClassMaterialsTool",
+      "order": 43
+    },
+    "edit_class_materials": {
+      "class_path": "deeptutor.tools.classroom:EditClassMaterialsTool",
+      "order": 44
+    },
     "consult_subagent": {
       "class_path": "deeptutor.capabilities.subagent.tools:ConsultSubagentTool",
       "order": 79

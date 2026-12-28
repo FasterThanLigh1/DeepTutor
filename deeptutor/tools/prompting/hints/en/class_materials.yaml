@@ -1,0 +1,6 @@
+short_description: "Read the classes the user teaches: study guideline, quizzes and question bank."
+when_to_use: "Before adding or changing class materials, or when a teacher asks what is in one of their classes."
+input_format: '{} for the classes, {"class_id": "..."} for one class, {"quiz_id": "..."} for one quiz.'
+guideline: "Call it without arguments right away; you do not need an id to start. Ask which class is meant only when the result lists several and none matches what the user said. Never show ids in the reply; use the returned links."
+note: "Read-only, and only mounted for users who manage a class."
+phase: "exploration"

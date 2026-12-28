@@ -19,6 +19,11 @@ import {
 import { shouldAppendEventContent } from "@/lib/stream";
 import { hasRenderableCallTrace } from "@/features/chat/trace/selectors";
 import type { StreamEvent } from "@/features/chat/model/protocol";
+import {
+  ApprovalCard,
+  DecidedChange,
+  type ChangePreview,
+} from "./ApprovalCard";
 
 /**
  * v3 ``ask_user`` payload. Mirrors ``deeptutor.tools.ask_user.AskUserPayload``.
@@ -50,6 +55,8 @@ export interface AskUserQuestion {
 export interface AskUserPayload {
   intro: string | null;
   questions: AskUserQuestion[];
+  /** Present when the single question asks to approve this change. */
+  preview?: ChangePreview;
 }
 
 export interface AskUserAnswer {
@@ -901,6 +908,13 @@ function normaliseOption(raw: unknown): AskUserOption | null {
   return label ? { label, description: null } : null;
 }
 
+function normalisePreview(raw: unknown): ChangePreview | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { format, content } = raw as Record<string, unknown>;
+  if (typeof content !== "string") return null;
+  return { format: format === "diff" ? "diff" : "markdown", content };
+}
+
 function normaliseAskUserPayload(
   raw: unknown,
   /**
@@ -947,7 +961,8 @@ function normaliseAskUserPayload(
         ? displayText((obj.intro as string).trim())
         : null;
     if (questions.length === 0 && !(allowNoQuestions && intro)) return null;
-    return { intro, questions };
+    const preview = normalisePreview(obj.preview);
+    return preview ? { intro, questions, preview } : { intro, questions };
   }
 
   // Legacy single-question shape from before the multi-question refactor.
@@ -1015,6 +1030,15 @@ export const AskUserOptions = memo(function AskUserOptions({
         answers={data.answers ?? []}
         collapsible={collapsible ?? false}
         defaultCollapsed={defaultCollapsed ?? false}
+      />
+    );
+  }
+  if (data.payload.preview) {
+    return (
+      <ApprovalCard
+        question={data.payload.questions[0]}
+        preview={data.payload.preview}
+        onSubmit={onSubmit}
       />
     );
   }
@@ -1662,6 +1686,12 @@ const ResolvedAskUserCard = memo(function ResolvedAskUserCard({
               </div>
             );
           })}
+          {payload.preview ? (
+            <DecidedChange
+              preview={payload.preview}
+              label={payload.questions[0].prompt}
+            />
+          ) : null}
         </div>
       )}
     </div>

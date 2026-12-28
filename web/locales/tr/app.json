@@ -6979,5 +6979,10 @@
   "{{done}} of {{total}} steps done": "{{total}} adımdan {{done}} tanesi tamamlandı",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Henüz işaretlenecek adım yok. Her adıma yeni bir satırda numarayla başlayın, örneğin “1. OKR'nin ne olduğunu öğren”.",
   "Student progress": "Öğrenci ilerlemesi",
-  "Next: {{step}}": "Sıradaki: {{step}}"
+  "Next: {{step}}": "Sıradaki: {{step}}",
+  "Show the change": "Değişikliği göster",
+  "Reading your class": "Sınıfınız okunuyor",
+  "Proposing a class change": "Sınıf için değişiklik öneriliyor",
+  "No teacher": "Öğretmen yok",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Henüz öğretmen hesabı yok. Önce kullanıcı yönetiminde bir hesaba Öğretmen rolü verin."
 }

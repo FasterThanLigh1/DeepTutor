@@ -6997,5 +6997,10 @@
   "{{done}} of {{total}} steps done": "{{done}} étapes terminées sur {{total}}",
   "There are no steps to tick yet. Start each step on a new line with a number, such as “1. Learn what OKR means”.": "Il n'y a pas encore d'étape à cocher. Commencez chaque étape sur une nouvelle ligne avec un numéro, par exemple « 1. Apprendre ce qu'est un OKR ».",
   "Student progress": "Progression des élèves",
-  "Next: {{step}}": "Ensuite : {{step}}"
+  "Next: {{step}}": "Ensuite : {{step}}",
+  "Show the change": "Afficher la modification",
+  "Reading your class": "Lecture de votre classe",
+  "Proposing a class change": "Proposition de modification de la classe",
+  "No teacher": "Aucun enseignant",
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Aucun compte enseignant pour le moment. Attribuez d’abord le rôle Enseignant à un compte dans la gestion des utilisateurs."
 }
