@@ -284,6 +284,26 @@
     --folder-slate: #6b7a90;
   }
 
+  /* The NHG green is too dark for dark surfaces, and the logo is never
+     recoloured, so it sits on a white plate there. */
+  .dark .brand-logo,
+  .theme-glass .brand-logo {
+    box-sizing: content-box;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.375rem;
+    background: white;
+  }
+
+  .dt-brand-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem;
+    border-radius: 0.375rem;
+  }
+  .dt-brand-link:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
   .dark,
   .theme-glass {
     --folder-default: #8a847f;

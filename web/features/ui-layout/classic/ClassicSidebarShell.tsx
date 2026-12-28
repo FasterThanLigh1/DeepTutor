@@ -4,6 +4,8 @@
 // dev (frozen at 3cbecb2). Do not evolve this copy; the modern shell lives
 // in components/sidebar/SidebarShell.tsx.
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { navigateTask } from "@/lib/workspace-scope";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -189,15 +191,15 @@ export function ClassicSidebarShell({
           <Link
             href="/"
             prefetch={false}
-            aria-label="DeepTutor"
+            aria-label={PRODUCT_NAME}
             className="flex items-center justify-center transition-opacity duration-150 group-hover/sb:opacity-0"
           >
             <Image
-              src="/brand/color-logo.png"
-              alt="DeepTutor"
-              width={22}
-              height={22}
-              className="h-[22px] w-[22px] rounded-md"
+              src="/brand/nhg-mark.png"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8"
             />
           </Link>
           <button
@@ -256,23 +258,8 @@ export function ClassicSidebarShell({
     >
       {/* Header: logo + collapse toggle */}
       <div className="flex h-[52px] shrink-0 items-center justify-between px-4">
-        <Link href="/" prefetch={false} className="group flex items-center gap-1.5">
-          <Image
-            src="/brand/color-logo.png"
-            alt="DeepTutor"
-            width={22}
-            height={22}
-            className="h-[22px] w-[22px] transition-transform duration-200 group-hover:scale-105"
-          />
-          <Image
-            src="/brand/color-word.png"
-            alt="DeepTutor"
-            width={1200}
-            height={310}
-            priority
-            sizes="120px"
-            className="h-[22px] w-auto transition-transform duration-200 group-hover:scale-105"
-          />
+        <Link href="/" prefetch={false} className="dt-brand-link">
+          <BrandLogo className="h-7" />
         </Link>
         {/* The rail is a desktop affordance; in the drawer the scrim and the
             top-bar toggle already own "make this go away". */}

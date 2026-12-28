@@ -1,5 +1,6 @@
 "use client";
 
+import { PRODUCT_NAME } from "@/lib/brand";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Bot, MessageCircle, Minus, Plus, UserRound, Users } from "lucide-react";
@@ -205,7 +206,7 @@ function AnswerList({
         )}
         {answerers && (
           <TraySection title={t("composer.tray.whoAnswers")} hint={t("composer.tray.whoAnswersHint")}>
-            {matches("DeepTutor") && (
+            {matches(PRODUCT_NAME) && (
               <TrayOption
                 selected={!answerers.value}
                 onSelect={() => pick(null)}
@@ -417,7 +418,7 @@ function Budget({ value, onChange }: { value: number | null; onChange: (value: n
   const current = value ?? BUDGET_MIN;
   return (
     <div className="dt-tray-budget">
-      <span>{t("Max rounds DeepTutor may ask")}</span>
+      <span>{t("Max rounds NHG Tutor may ask")}</span>
       <span className="flex items-center gap-1">
         <button
           type="button"

@@ -74,7 +74,7 @@ def _guard_name(name: str) -> str:
     if cleaned in {".", ".."}:
         raise FileManagerError("The name is reserved.")
     if cleaned.startswith(".dt-"):
-        raise FileManagerError("This name is reserved for DeepTutor.")
+        raise FileManagerError("This name is reserved for NHG Tutor.")
     return cleaned
 
 
@@ -106,7 +106,7 @@ def _assert_editable(
         raise FileManagerError(str(exc)) from exc
     parts = tuple(PurePosixPath(normalised).parts)
     if _protected_parts(parts):
-        raise FileManagerError("DeepTutor's internal workspace files cannot be managed here.")
+        raise FileManagerError("NHG Tutor's internal workspace files cannot be managed here.")
     for part in parts:
         _guard_name(part)
     if parts and _protected_file(parts[-1]):
@@ -330,7 +330,7 @@ def trash_entry(
     normalised = _normalise_relative(path)
     parts = tuple(PurePosixPath(normalised).parts)
     if _protected_parts(parts):
-        raise FileManagerError("DeepTutor's internal workspace files cannot be managed here.")
+        raise FileManagerError("NHG Tutor's internal workspace files cannot be managed here.")
     for part in parts:
         _guard_name(part)
     if _protected_file(parts[-1]):
@@ -473,7 +473,7 @@ def restore_entry(
                 raise FileManagerError("The restore path leaves the workspace.") from exc
             if _protected_parts(tuple(PurePosixPath(parent_rel).parts)):
                 raise FileManagerError(
-                    "DeepTutor's internal workspace files cannot be restored here."
+                    "NHG Tutor's internal workspace files cannot be restored here."
                 )
             rebuilt.mkdir(parents=True, exist_ok=True)
             target_dir = rebuilt
@@ -510,7 +510,7 @@ def read_managed_text(
     normalised = _normalise_relative(path)
     parts = tuple(PurePosixPath(normalised).parts)
     if _protected_parts(parts):
-        raise FileManagerError("DeepTutor's internal workspace files cannot be read here.")
+        raise FileManagerError("NHG Tutor's internal workspace files cannot be read here.")
     # The listing hides ``.db``/``.sqlite`` files, and writes refuse them; the
     # preview must match or a caller could read a database through it.
     if parts and _protected_file(parts[-1]):

@@ -11,10 +11,10 @@ import {
 } from "@/components/sidebar/SessionAvatar";
 
 const TITLES = [
-  "DeepTutor 模型配置工作台",
-  "DeepTutor 侧边栏聊天历史重组",
-  "Thinking-orbs 集成到 DeepTutor",
-  "DeepTutor 模型配置集成逻辑",
+  "NHG Tutor 模型配置工作台",
+  "NHG Tutor 侧边栏聊天历史重组",
+  "Thinking-orbs 集成到 NHG Tutor",
+  "NHG Tutor 模型配置集成逻辑",
   "deeptutor.info 文档审查",
   "New session",
 ];

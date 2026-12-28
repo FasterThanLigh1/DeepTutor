@@ -545,7 +545,7 @@ export function WorkspaceFileManager({
         open={confirmGrant}
         title={t('Enable file management')}
         description={t(
-          'Allow creating, uploading, renaming and deleting files in {{name}}. DeepTutor system folders and databases are unaffected.',
+          'Allow creating, uploading, renaming and deleting files in {{name}}. NHG Tutor system folders and databases are unaffected.',
           { name: workspaceName }
         )}
         onClose={cancelGrant}

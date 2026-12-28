@@ -11,6 +11,7 @@ import { useWorkspaceChoices } from '@/components/workspaces/useWorkspaceChoices
 import { VersionBadge } from '@/components/sidebar/VersionBadge'
 import { clientEditionLabel } from '@/lib/version'
 
+const RAIL_GLYPH_SIZE_PX = 30
 const GLYPH_TINTS = ['#e3655b', '#d9822b', '#c9a227', '#4f9d69', '#3d8fb8', '#6c6fd1', '#a35fc0', '#c25b8a']
 
 /** A stable letter tile for a workspace; the general one wears the logo. */
@@ -18,7 +19,7 @@ export function WorkspaceGlyph({ name, general, size = 22 }: { name: string; gen
   if (general)
     return (
       <span aria-hidden className="dt-workspace-glyph is-general" style={{ width: size, height: size }}>
-        <Image src="/brand/color-logo.png" alt="" width={size} height={size} className="h-full w-full object-contain" />
+        <Image src="/brand/nhg-mark.png" alt="" width={size} height={size} className="h-full w-full object-contain" />
       </span>
     )
   let hash = 0
@@ -102,7 +103,7 @@ export function WorkspaceMenu({
             onClick={() => setOpen(value => !value)}
             className="dt-workspace-trigger"
           >
-            <WorkspaceGlyph name={currentName} general={!active} />
+            <WorkspaceGlyph name={currentName} general={!active} size={RAIL_GLYPH_SIZE_PX} />
           </button>
         </Tooltip>
       ) : (

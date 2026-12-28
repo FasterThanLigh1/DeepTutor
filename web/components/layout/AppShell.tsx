@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import {
   createContext,
   useCallback,
@@ -9,7 +10,6 @@ import {
   Suspense,
 } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -125,22 +125,8 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
             >
               <Menu size={18} strokeWidth={1.7} />
             </button>
-            <Link href={homeHref} className="flex items-center gap-1.5">
-              <Image
-                src="/brand/color-logo.png"
-                alt="DeepTutor"
-                width={20}
-                height={20}
-                className="h-5 w-5"
-              />
-              <Image
-                src="/brand/color-word.png"
-                alt="DeepTutor"
-                width={1200}
-                height={310}
-                sizes="120px"
-                className="h-[18px] w-auto"
-              />
+            <Link href={homeHref} className="dt-brand-link">
+              <BrandLogo className="h-7" />
             </Link>
           </div>
 

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import localFont from "next/font/local";
@@ -45,14 +46,14 @@ const fontHangul = localFont({
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export const metadata: Metadata = {
-  title: "DeepTutor",
+  title: PRODUCT_NAME,
   description: "Agent-native intelligent learning companion",
   icons: {
     icon: [
-      { url: "/brand/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/brand/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/nhg-favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/nhg-favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
-    apple: "/brand/apple-touch-icon.png",
+    apple: "/brand/nhg-apple-touch-icon.png",
   },
 };
 

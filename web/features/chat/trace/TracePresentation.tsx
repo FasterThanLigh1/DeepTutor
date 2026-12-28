@@ -1,5 +1,6 @@
 "use client";
 
+import { PRODUCT_NAME } from "@/lib/brand";
 import {
   useCallback,
   useEffect,
@@ -1565,7 +1566,7 @@ export function StreamingStatus({
     Boolean(isStreaming),
   );
 
-  const name = agentName?.trim() || "DeepTutor";
+  const name = agentName?.trim() || PRODUCT_NAME;
   let modeLabel = t("{{name}} Reasoning…", { name });
   if (mode === "tool_using") modeLabel = t("Tool Calling…");
   else if (mode === "planning") modeLabel = t("{{name}} Planning…", { name });
@@ -1579,7 +1580,7 @@ export function StreamingStatus({
   else if (mode === "quizzing") modeLabel = t("{{name}} Quizzing…", { name });
   else if (mode === "reflecting")
     modeLabel = t("{{name}} Reflecting…", { name });
-  else if (mode === "responded") modeLabel = t("DeepTutor responded.");
+  else if (mode === "responded") modeLabel = t("NHG Tutor responded.");
 
   const label =
     getExploreContextStatusLabel(events, t, Boolean(isStreaming)) ??

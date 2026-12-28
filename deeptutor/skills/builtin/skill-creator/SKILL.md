@@ -1,12 +1,12 @@
 ---
 name: skill-creator
-description: Design and author DeepTutor skills (SKILL.md packages). Use when the user wants to create
+description: Design and author NHG Tutor skills (SKILL.md packages). Use when the user wants to create
   a new skill, improve an existing skill, or asks how skills work.
 ---
 
 # Skill Creator
 
-Guidance for authoring effective DeepTutor skills.
+Guidance for authoring effective NHG Tutor skills.
 
 ## What a skill is
 
@@ -28,9 +28,9 @@ my-skill/
 ```
 
 Skills follow the open Agent Skills specification (agentskills.io), so the
-same folder works in DeepTutor, Claude, Codex and other compatible agents.
+same folder works in NHG Tutor, Claude, Codex and other compatible agents.
 The frontmatter may contain only `name`, `description`, `license`,
-`compatibility`, `allowed-tools` and `metadata`; everything DeepTutor-specific
+`compatibility`, `allowed-tools` and `metadata`; everything NHG Tutor-specific
 goes under `metadata` as strings:
 
 ```yaml

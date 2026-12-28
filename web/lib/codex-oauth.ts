@@ -154,7 +154,7 @@ export async function requestCodex<T>(
     } catch {
       throw new CodexOAuthApiError(
         "invalid_response",
-        "DeepTutor returned an invalid Codex OAuth response.",
+        "NHG Tutor returned an invalid Codex OAuth response.",
       );
     }
   }

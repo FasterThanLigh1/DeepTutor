@@ -1,5 +1,7 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { Suspense, useCallback, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -67,9 +69,10 @@ function LoginPageContent() {
   return (
     <div className="w-full max-w-sm">
       {/* Logo / Title */}
-      <div className="text-center mb-8">
+      <div className="mb-8 flex flex-col items-center text-center">
+        <BrandLogo className="mb-5 h-14" />
         <h1 className="font-serif text-2xl font-semibold text-[var(--foreground)] tracking-tight">
-          DeepTutor
+          {PRODUCT_NAME}
         </h1>
         <p className="mt-1 text-sm text-[var(--muted-foreground)]">
           {t("Sign in to your account")}
@@ -167,7 +170,7 @@ function LoginPageContent() {
       </p>
 
       <p className="mt-3 text-center text-xs text-[var(--muted-foreground)]">
-        {t("DeepTutor · Agent-Native Learning")}
+        {t("NHG Tutor · Agent-Native Learning")}
       </p>
     </div>
   );

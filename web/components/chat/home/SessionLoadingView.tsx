@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, RotateCw, TriangleAlert, X } from "lucide-react";
@@ -58,14 +59,7 @@ export default function SessionLoadingView({
 
       {/* Logo + spinner (or the failure mark) */}
       <div className="flex items-center gap-3">
-        <img
-          src="/brand/black-logo.png"
-          alt="DeepTutor"
-          width={32}
-          height={32}
-          className="h-8 w-8 select-none rounded-md"
-          draggable={false}
-        />
+        <BrandLogo className="h-10" />
         {failed ? (
           <TriangleAlert className="h-5 w-5 text-[var(--destructive)]" />
         ) : (

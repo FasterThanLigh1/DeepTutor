@@ -1,0 +1,64 @@
+/*
+ * Brand pack — Nguyen Hoang Group (NHG).
+ *
+ * ADR-013 §5: Each brand pack maps to a customer and overrides `--iokr-*` semantic tokens.
+ * Values sourced from NHG Design System tokens.
+ * Activated via `data-brand="nhg"` on <html> (see `src/lib/brand.ts`).
+ */
+
+:root[data-brand="nhg"] {
+  --iokr-brand-500: #0a8040;
+  --iokr-brand-600: #037236;
+  --iokr-brand-700: #025e2c;
+
+  --iokr-neutral-50: #f7f8f8;
+  --iokr-neutral-100: #eef0f0;
+  --iokr-neutral-200: #dee1e1;
+  --iokr-neutral-300: #c4c8c9;
+  --iokr-neutral-500: #818285;
+  --iokr-neutral-600: #5f6668;
+  --iokr-neutral-700: #3f4547;
+  --iokr-neutral-800: #24292b;
+  --iokr-neutral-900: #101214;
+  --iokr-neutral-950: #050708;
+
+  --iokr-primary-subtle: #e8f4ed;
+
+  /*
+   * Ivory canvas surface (`--nhg-surface-ivory`).
+   * Provides visual distinction from white cards without heavy shadows.
+   * Low contrast pairing between canvas and white cards relies on card border (WCAG 1.4.11).
+   */
+  --iokr-bg-canvas: #f8f6f1;
+  --iokr-nav-active-bg: #eef3ef;
+  /* Darkest green variant on mist background; passes WCAG AA. */
+  --iokr-nav-active-fg: #025e2c;
+
+  /*
+   * Brand red accent. Not used for error states to avoid confusing emphasis with warnings.
+   * Used for graphical elements only, not small body text (measured 4.35:1 on white, WCAG 2.1 AA).
+   */
+  --iokr-accent: #ed2024;
+
+  --iokr-radius-sm: 8px;
+  --iokr-radius-md: 12px;
+  --iokr-radius-lg: 16px;
+  --iokr-radius-xl: 24px;
+}
+
+/*
+ * Dark theme overrides for NHG brand pack.
+ *
+ * Specificity (0,3,0) ensures these dark tokens take precedence over the light
+ * `:root[data-brand="nhg"]` block when dark mode is enabled.
+ */
+:root[data-brand="nhg"][data-theme="dark"] {
+  --iokr-primary: #5fb082;
+  --iokr-primary-hover: #94ccab;
+  --iokr-primary-subtle: #013317;
+  --iokr-primary-fg: #050708;
+
+  --iokr-bg-canvas: #050708;
+  --iokr-nav-active-bg: #24292b;
+  --iokr-nav-active-fg: #f7f8f8;
+}
