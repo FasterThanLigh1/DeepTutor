@@ -89,6 +89,8 @@ _CUSTOM_MODEL_THINKING_STYLES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("qwen3", "qwen-3", "qwq", "qwen-plus"), "enable_thinking"),
     (("deepseek-v4-pro", "deepseek-reasoner", "deepseek-r1"), "thinking_type"),
 )
+_OLLAMA_THINKING_PATTERNS = ("qwen3", "qwen-3", "qwq", "deepseek-r1")
+_OLLAMA_NON_THINKING_VARIANTS = ("instruct", "coder")
 # Models we send an explicit "thinking off" to, by model substring and by
 # (provider, model) pair. Both are deliberately EMPTY.
 #
@@ -146,6 +148,28 @@ def minimax_reasoning_kwargs(
         else:
             result["reasoning_effort"] = effort
     return result
+
+
+def is_ollama_thinking_model(model_name: str) -> bool:
+    """Whether an Ollama model belongs to a known family with a thinking switch."""
+    return _matches(model_name, _OLLAMA_THINKING_PATTERNS) and not _matches(
+        model_name, _OLLAMA_NON_THINKING_VARIANTS
+    )
+
+
+def _ollama_reasoning_kwargs(model_name: str, reasoning_effort: str | None) -> dict[str, Any]:
+    """Map effort to the only thinking field Ollama's OpenAI endpoint honours.
+
+    Ollama ignores ``enable_thinking`` and still thinks on ``"minimal"``, so every
+    off value becomes ``"none"``. No effort keeps the model's own default.
+    """
+    effort = (reasoning_effort or "").strip().lower()
+    is_non_thinking_qwen = _matches(model_name, ("qwen",)) and _matches(
+        model_name, _OLLAMA_NON_THINKING_VARIANTS
+    )
+    if not effort or is_non_thinking_qwen:
+        return {}
+    return {"reasoning_effort": "none" if effort in THINKING_OFF_EFFORTS else effort}
 
 
 def _spec_name(spec: Any, binding: str | None) -> str:
@@ -266,6 +290,8 @@ def build_openai_compatible_reasoning_kwargs(
         and reasoning_effort in {"none", "minimal", "minimum"}
     ):
         return {}
+    if provider_name == "ollama":
+        return _ollama_reasoning_kwargs(model_name, reasoning_effort)
     if reasoning_effort == "":
         return {}
     thinking_style = str(getattr(spec, "thinking_style", "") or "")
@@ -424,6 +450,8 @@ def _default_toggle_on(
         return configured not in THINKING_OFF_EFFORTS
     if _is_qwen_instruct(model_name):
         return False
+    if resolved_provider == "ollama":
+        return True
     patterns = _PROVIDER_REASONING_PATTERNS.get(resolved_provider, ())
     if patterns and _matches(model_name, patterns):
         return True
@@ -561,15 +589,18 @@ def resolve_reasoning_control(
         return {"mode": "none"}
 
     # 3. Binary thinking vendors and general/custom endpoints default to a simple toggle.
+    is_ollama_thinking = resolved_provider == "ollama" and is_ollama_thinking_model(model_name)
     if (
         resolved_provider in _TOGGLE_ONLY_PROVIDERS
         or resolved_provider == "minimax"
         or declared_reasoning is True
+        or is_ollama_thinking
     ):
         is_binary_model = (
             resolved_provider == "custom"
             or declared_reasoning is True
             or resolved_provider == "minimax"
+            or is_ollama_thinking
             or _R1_TOKEN_RE.search(model_name) is not None
             or any(
                 token in model_name
@@ -639,6 +670,7 @@ __all__ = [
     "default_reasoning_effort_for",
     "has_reasoning_kwargs",
     "is_forced_thinking_model",
+    "is_ollama_thinking_model",
     "resolve_reasoning_control",
     "strip_reasoning_kwargs",
 ]

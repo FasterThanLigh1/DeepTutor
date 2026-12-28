@@ -12,6 +12,7 @@ from typing import Any
 from deeptutor.services.llm.reasoning_params import (
     build_openai_compatible_reasoning_kwargs,
     is_forced_thinking_model,
+    is_ollama_thinking_model,
 )
 from deeptutor.services.provider_registry import find_by_name
 
@@ -106,6 +107,8 @@ def supported_reasoning_efforts(
         "zhipu",
     } and is_forced_thinking_model(name):
         levels = ["low", "high", "max"]
+    elif provider == "ollama" and is_ollama_thinking_model(name):
+        levels = ["none", "high"]
     elif provider == "custom":
         levels = ["none", "low", "medium", "high"]
     elif provider in {

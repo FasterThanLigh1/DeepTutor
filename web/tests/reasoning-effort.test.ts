@@ -615,3 +615,24 @@ test("supportedReasoningEffortValues and dropUnvalidatedReasoningEffort align wi
     );
   }
 });
+
+test("Ollama thinking models offer an on/off toggle that starts on", () => {
+  const model = "qwen3.5-9b-8k:latest";
+  assert.deepEqual(values("ollama", model), ["", "none", "high"]);
+  assert.deepEqual(resolveReasoningControl({ provider: "ollama", model }), {
+    kind: "toggle",
+    offValue: "none",
+    onValue: "high",
+    defaultOn: true,
+  });
+  assert.equal(
+    effectiveReasoningEffort({ provider: "ollama", model }, "none"),
+    "none",
+  );
+  for (const plain of ["llama3.2:3b", "qwen3-coder:30b", "qwen3-vl:8b-instruct"]) {
+    assert.deepEqual(
+      resolveReasoningControl({ provider: "ollama", model: plain }),
+      { kind: "none" },
+    );
+  }
+});

@@ -71,6 +71,8 @@ const DEEPSEEK_DEFAULT_ON = [
 ];
 
 const QWEN_THINKING = ["qwen3", "qwen-3", "qwq", "qwen-plus"];
+const OLLAMA_THINKING = ["qwen3", "qwen-3", "qwq", "deepseek-r1"];
+const OLLAMA_NON_THINKING_VARIANTS = ["instruct", "coder"];
 const TOGGLE_MODEL_HINTS = [
   "deepseek",
   "doubao",
@@ -141,6 +143,13 @@ function isThinkingEnabled(value: string): boolean {
 
 function includesAny(value: string, patterns: string[]): boolean {
   return patterns.some((pattern) => value.includes(pattern));
+}
+
+function isOllamaThinkingModel(modelName: string): boolean {
+  return (
+    includesAny(modelName, OLLAMA_THINKING) &&
+    !includesAny(modelName, OLLAMA_NON_THINKING_VARIANTS)
+  );
 }
 
 function options(values: string[], current: string): ReasoningEffortOption[] {
@@ -272,6 +281,13 @@ function tableReasoningEffortOptions(
     return options(STD_LEVELS, current);
   }
 
+  if (provider === "ollama") {
+    return options(
+      isOllamaThinkingModel(modelName) ? ["none", "high"] : [],
+      current,
+    );
+  }
+
   if (BINARY_THINKING_PROVIDERS.has(provider)) {
     const supported =
       provider === "minimax" ||
@@ -372,6 +388,7 @@ function deriveToggleDefaultOn(
   const configured = norm(option.reasoning_effort);
   if (configured) return isThinkingEnabled(configured);
   if (isQwenInstruct(modelName)) return false;
+  if (provider === "ollama") return true;
   if (provider === "deepseek") return includesAny(modelName, DEEPSEEK_DEFAULT_ON);
   if (provider === "dashscope") return includesAny(modelName, QWEN_THINKING);
   if (provider === "custom" || provider === "siliconflow") {

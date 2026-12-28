@@ -668,3 +668,44 @@ async def test_openai_compat_provider_e2e_maps_openrouter_reasoning_to_low_for_g
     assert len(captured) == 1
     assert "reasoning_effort" not in captured[0]
     assert captured[0].get("extra_body") == {"reasoning": {"effort": "low"}}
+
+
+@pytest.mark.parametrize(
+    "model, effort, expected",
+    [
+        ("qwen3.5-9b-8k:latest", None, {}),
+        ("qwen3.5-9b-8k:latest", "", {}),
+        ("qwen3.5-9b-8k:latest", "none", {"reasoning_effort": "none"}),
+        ("qwen3.5-9b-8k:latest", "minimal", {"reasoning_effort": "none"}),
+        ("qwen3.5-9b-8k:latest", "high", {"reasoning_effort": "high"}),
+        ("deepseek-r1:8b", "none", {"reasoning_effort": "none"}),
+        ("tutor-9b:latest", "none", {"reasoning_effort": "none"}),
+        ("qwen3-vl:8b-instruct", "high", {}),
+        ("qwen3-coder:30b", "high", {}),
+    ],
+)
+def test_ollama_uses_reasoning_effort_for_thinking(model, effort, expected) -> None:
+    from deeptutor.services.provider_registry import find_by_name
+
+    kwargs = build_openai_compatible_reasoning_kwargs(
+        spec=find_by_name("ollama"), binding="ollama", model=model, reasoning_effort=effort
+    )
+    assert kwargs == expected
+
+
+def test_ollama_thinking_models_offer_a_toggle() -> None:
+    from deeptutor.services.llm.reasoning_params import resolve_reasoning_control
+    from deeptutor.services.model_selection.reasoning import supported_reasoning_efforts
+
+    toggle = {"mode": "toggle", "off_value": "none", "on_value": "high", "default_on": True}
+    model = "qwen3.5-9b-8k:latest"
+    assert resolve_reasoning_control("ollama", model) == toggle
+    assert resolve_reasoning_control("ollama", "tutor-9b", declared_reasoning=True) == toggle
+    assert resolve_reasoning_control("ollama", model, configured_effort="none") == {
+        **toggle,
+        "default_on": False,
+    }
+    assert supported_reasoning_efforts("ollama", model) == ["none", "high"]
+    for non_thinking in ("llama3.2:3b", "qwen3-coder:30b", "qwen3-vl:8b-instruct"):
+        assert resolve_reasoning_control("ollama", non_thinking) == {"mode": "none"}
+        assert supported_reasoning_efforts("ollama", non_thinking) == []
