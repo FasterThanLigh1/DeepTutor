@@ -12,6 +12,7 @@ import {
   changeOwnPassword,
   getProfile,
   removeAvatarImage,
+  saveOwnUserInfo,
   setAvatarMarker,
   uploadAvatarImage,
   type ProfileInfo,
@@ -24,6 +25,7 @@ import {
   fallbackAvatarFor,
   UserAvatar,
 } from "@/components/UserAvatar";
+import { UserInfoForm } from "@/features/multi-user/components/UserInfoForm";
 import { parseAvatarMarker } from "@/lib/avatar";
 import { formatDate, type Language } from "@/lib/datetime";
 import { normalizeLanguage } from "@/i18n/languages";
@@ -317,6 +319,21 @@ export default function ProfilePage() {
                 {t("Public device sign-in")}
               </Link>
             </div>
+
+            {typeof profile.full_name === "string" && (
+              <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm">
+                <h2 className="mb-4 text-sm font-semibold text-[var(--foreground)]">
+                  {t("User information")}
+                </h2>
+                <UserInfoForm
+                  initial={profile}
+                  onSave={saveOwnUserInfo}
+                  onSaved={(info) =>
+                    setProfile((previous) => (previous ? { ...previous, ...info } : previous))
+                  }
+                />
+              </div>
+            )}
 
             {/* Avatar card */}
             <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm">

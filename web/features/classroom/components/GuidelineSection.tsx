@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/shared/ui/Button";
 import { classroom, type Guideline, type GuidelineStep } from "../api";
 import { readGuidelineFile } from "../guideline-file";
-import { CARD, MUTED } from "./shared";
+import { CARD, MUTED, studentLabel } from "./shared";
 
 type Props = {
   classId: string;
@@ -273,7 +273,7 @@ function StudentProgress({ guideline, total }: { guideline: Guideline; total: nu
       <ul className="space-y-1">
         {students.map((student) => (
           <li key={student.student} className="flex flex-wrap gap-x-3">
-            <span className="min-w-32">{student.username}</span>
+            <span className="min-w-32">{studentLabel(student)}</span>
             <span className="tabular-nums">
               {t("{{done}} of {{total}} steps done", { done: student.done, total })}
             </span>

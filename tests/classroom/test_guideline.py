@@ -74,6 +74,7 @@ def test_teacher_writes_students_tick_and_teacher_sees_progress(client, school):
         {
             "student": school.people["sam"],
             "username": "sam",
+            "full_name": "",
             "done": 1,
             "next": "Learn what OKR means",
         }

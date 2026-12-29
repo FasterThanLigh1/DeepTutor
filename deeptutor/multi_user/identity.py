@@ -36,6 +36,9 @@ logger = logging.getLogger(__name__)
 # (e.g. PocketBase), which is documented in the multi-user README.
 _USERS_WRITE_LOCK = threading.Lock()
 
+USER_INFO_KEYS = ("full_name", "company", "department", "job")
+USER_INFO_MAX_CHARS = 100
+
 AUTH_DIR = SYSTEM_ROOT / "auth"
 USERS_FILE = AUTH_DIR / "users.json"
 SECRET_FILE = AUTH_DIR / "auth_secret"
@@ -49,6 +52,11 @@ def new_user_id() -> str:
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _user_info_of(record: dict[str, Any]) -> dict[str, str]:
+    """The optional user-information fields a record already has."""
+    return {key: str(record[key] or "") for key in USER_INFO_KEYS if key in record}
 
 
 def _canonical_record(
@@ -90,6 +98,7 @@ def _canonical_record(
         record["book_permission"] = canonical_book_permission(value.get("book_permission"))
     if "learner_profile" in value:
         record["learner_profile"] = normalize_profile(value.get("learner_profile"))
+    record.update(_user_info_of(value))
     return record
 
 
@@ -367,6 +376,7 @@ def save_user(
             "preset": effective_preset,
             "book_permission": canonical_book_permission(existing.get("book_permission")),
             "learner_profile": normalize_profile(existing.get("learner_profile")),
+            **_user_info_of(existing),
         }
         users[username] = record
         _write_users(users)
@@ -386,6 +396,7 @@ def public_user_info(username: str, record: dict[str, Any]) -> dict[str, Any]:
         "book_permission": public_permission_dict(
             normalize_book_permission(record.get("book_permission"))
         ),
+        **{key: str(record.get(key) or "") for key in USER_INFO_KEYS},
     }
 
 
@@ -432,6 +443,28 @@ def set_learner_profile(username: str, profile: dict[str, Any] | None) -> dict[s
         record["learner_profile"] = normalize_profile(profile)
         _write_users(users)
         return record["learner_profile"]
+
+
+def set_user_info(username: str, info: dict[str, str]) -> bool:
+    """Replace all user-information fields; a missing one is cleared.
+
+    Returns False for an unknown user and raises ValueError for a field that is
+    too long.
+    """
+    values = {key: str(info.get(key) or "").strip() for key in USER_INFO_KEYS}
+    for key, value in values.items():
+        if len(value) > USER_INFO_MAX_CHARS:
+            raise ValueError(f"{key} must be at most {USER_INFO_MAX_CHARS} characters")
+    if not USERS_FILE.exists():
+        return False
+    with _USERS_WRITE_LOCK:
+        users = load_users()
+        record = users.get(username)
+        if record is None:
+            return False
+        record.update(values)
+        _write_users(users)
+    return True
 
 
 def set_book_permission(username: str, permission: BookPermission) -> bool:

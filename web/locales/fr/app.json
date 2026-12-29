@@ -7018,5 +7018,11 @@
   "Delete certificate": "Supprimer le certificat",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Le certificat de « {{name}} » sera supprimé. Cette action est irréversible.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Les notes et les certificats de « {{name}} » seront aussi supprimés. Cette action est irréversible.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Aucun certificat pour l’instant. L’enseignant de la classe ou un administrateur en délivre un une fois tous les quiz de la classe rendus et notés."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Aucun certificat pour l’instant. L’enseignant de la classe ou un administrateur en délivre un une fois tous les quiz de la classe rendus et notés.",
+  "User information": "Informations de l’utilisateur",
+  "User information of {{username}}": "Informations de {{username}}",
+  "Company": "Entreprise",
+  "Department": "Service",
+  "Job": "Poste",
+  "Failed to save user information": "Impossible d’enregistrer les informations de l’utilisateur"
 }

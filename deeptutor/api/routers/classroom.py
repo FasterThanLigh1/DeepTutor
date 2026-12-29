@@ -84,9 +84,22 @@ def _usernames() -> dict[str, str]:
     return {str(user["id"]): str(user["username"]) for user in list_user_info()}
 
 
+def _student_names() -> dict[str, dict[str, str]]:
+    """What a teacher may know about each account: username and full name only."""
+    return {
+        str(user["id"]): {"username": str(user["username"]), "full_name": str(user["full_name"])}
+        for user in list_user_info()
+    }
+
+
+def _named(student_id: str, names: dict[str, dict[str, str]]) -> dict[str, str]:
+    return names.get(student_id, {"username": student_id, "full_name": ""})
+
+
 def _accounts(role: str) -> list[dict[str, str]]:
+    names = _student_names()
     return [
-        {"id": str(user["id"]), "username": str(user["username"])}
+        {"id": str(user["id"]), **names[str(user["id"])]}
         for user in list_user_info()
         if user.get("role") == role and not user.get("disabled")
     ]
@@ -111,10 +124,8 @@ def create_class(body: NameBody) -> dict[str, Any]:
 def get_class(class_id: str) -> dict[str, Any]:
     record = _call("get_class", class_id)
     if "students" in record:
-        names = _usernames()
-        record["students"] = [
-            {"id": uid, "username": names.get(uid, uid)} for uid in record["students"]
-        ]
+        names = _student_names()
+        record["students"] = [{"id": uid, **_named(uid, names)} for uid in record["students"]]
     return record
 
 
@@ -176,9 +187,9 @@ def set_knowledge_bases(class_id: str, body: KnowledgeBasesBody) -> dict[str, bo
 def get_guideline(class_id: str) -> dict[str, Any]:
     record = _call("get_guideline", class_id)
     if "students" in record:
-        names = _usernames()
+        names = _student_names()
         for row in record["students"]:
-            row["username"] = names.get(row["student"], row["student"])
+            row.update(_named(row["student"], names))
     return record
 
 
@@ -237,11 +248,9 @@ def my_progress() -> dict[str, Any]:
 
 @router.get("/classes/{class_id}/grades")
 def class_grades(class_id: str) -> dict[str, Any]:
-    names = _usernames()
+    names = _student_names()
     rows = _call("class_grades", class_id)
-    return {
-        "students": [row | {"username": names.get(row["student"], row["student"])} for row in rows]
-    }
+    return {"students": [row | _named(row["student"], names) for row in rows]}
 
 
 def _with_usernames(record: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:

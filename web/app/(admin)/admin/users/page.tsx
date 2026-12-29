@@ -20,6 +20,7 @@ import { GrantEditor } from "@/features/multi-user/components/GrantEditor";
 import { BookPermissionEditor } from "@/features/multi-user/components/BookPermissionEditor";
 import { LearnerProfileEditor } from "@/features/multi-user/components/LearnerProfileEditor";
 import { GuardianRelationshipsEditor } from "@/features/multi-user/components/GuardianRelationshipsEditor";
+import { UserInfoDialog } from "@/features/multi-user/components/UserInfoForm";
 import { UserAvatar } from "@/components/UserAvatar";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { filterUsersByQuery } from "@/lib/admin-users";
@@ -32,6 +33,7 @@ import {
   Trash2,
   RefreshCw,
   ArrowLeft,
+  IdCard,
   SlidersHorizontal,
   Upload,
   UserPlus,
@@ -64,6 +66,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null);
+  const [infoUser, setInfoUser] = useState<UserRecord | null>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [query, setQuery] = useState("");
@@ -610,6 +613,21 @@ export default function AdminUsersPage() {
                         </td>
                         <td className="px-5 py-3.5">
                           <div className="flex items-center justify-end gap-1.5">
+                            {typeof user.full_name === "string" && (
+                              <Tooltip label={t("User information")} side="top">
+                                <button
+                                  onClick={() => setInfoUser(user)}
+                                  aria-label={t("User information of {{username}}", {
+                                    username: user.username,
+                                  })}
+                                  className="rounded-lg p-1.5 text-[var(--muted-foreground)]
+                                           hover:bg-[var(--background)] hover:text-[var(--foreground)]
+                                           transition-colors"
+                                >
+                                  <IdCard size={15} />
+                                </button>
+                              </Tooltip>
+                            )}
                             {canManageAssignments && (
                               <Tooltip label={t("Manage assignments")} side="top">
                                 <button
@@ -725,6 +743,21 @@ export default function AdminUsersPage() {
           {t("NHG Tutor Admin · User Management")}
         </p>
       </div>
+
+      {infoUser && (
+        <UserInfoDialog
+          key={infoUser.username}
+          user={infoUser}
+          onSaved={(info) =>
+            setUsers((current) =>
+              current.map((user) =>
+                user.username === infoUser.username ? { ...user, ...info } : user,
+              ),
+            )
+          }
+          onClose={() => setInfoUser(null)}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmTarget !== null}

@@ -16,12 +16,14 @@ export default function CertificateForm({
   classId,
   studentId,
   username,
+  fullName,
   className,
   onIssued,
 }: {
   classId: string;
   studentId: string;
   username: string;
+  fullName?: string;
   className: string;
   onIssued: () => Promise<unknown>;
 }) {
@@ -35,7 +37,7 @@ export default function CertificateForm({
       <Button
         variant="secondary"
         size="sm"
-        onClick={() => setFields({ full_name: username, program: className, level: "" })}
+        onClick={() => setFields({ full_name: fullName || username, program: className, level: "" })}
       >
         {t("Give certificate")}
       </Button>

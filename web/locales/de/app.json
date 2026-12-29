@@ -7000,5 +7000,11 @@
   "Delete certificate": "Zertifikat löschen",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Das Zertifikat von „{{name}}“ wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Dabei werden auch die Noten und Zertifikate von „{{name}}“ gelöscht. Dies kann nicht rückgängig gemacht werden.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Noch keine Zertifikate. Die Lehrkraft der Klasse oder ein Admin stellt eines aus, sobald alle Quizze der Klasse abgegeben und bewertet sind."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Noch keine Zertifikate. Die Lehrkraft der Klasse oder ein Admin stellt eines aus, sobald alle Quizze der Klasse abgegeben und bewertet sind.",
+  "User information": "Benutzerinformationen",
+  "User information of {{username}}": "Benutzerinformationen von {{username}}",
+  "Company": "Unternehmen",
+  "Department": "Abteilung",
+  "Job": "Position",
+  "Failed to save user information": "Benutzerinformationen konnten nicht gespeichert werden"
 }

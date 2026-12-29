@@ -7018,5 +7018,11 @@
   "Delete certificate": "Excluir certificado",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "O certificado de “{{name}}” será excluído. Não é possível desfazer.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "As notas e os certificados de “{{name}}” também serão excluídos. Não é possível desfazer.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Ainda não há certificados. O professor da turma ou um administrador emite um depois que todos os questionários da turma forem enviados e corrigidos."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Ainda não há certificados. O professor da turma ou um administrador emite um depois que todos os questionários da turma forem enviados e corrigidos.",
+  "User information": "Informações do usuário",
+  "User information of {{username}}": "Informações de {{username}}",
+  "Company": "Empresa",
+  "Department": "Departamento",
+  "Job": "Cargo",
+  "Failed to save user information": "Falha ao salvar as informações do usuário"
 }

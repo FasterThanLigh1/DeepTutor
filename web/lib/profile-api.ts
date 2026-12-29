@@ -34,7 +34,15 @@ export async function setOwnLearnerProfile(
   return data.learner_profile ?? null;
 }
 
-export interface ProfileInfo {
+/** Optional details about a person; absent when the deployment does not store them. */
+export interface UserInfoFields {
+  full_name: string;
+  company: string;
+  department: string;
+  job: string;
+}
+
+export interface ProfileInfo extends Partial<UserInfoFields> {
   id: string;
   username: string;
   role: AccountRole;
@@ -53,6 +61,27 @@ function extractDetail(data: unknown, fallback: string): string {
     if (typeof detail === "string") return detail;
   }
   return fallback;
+}
+
+async function putUserInfo(path: string, info: UserInfoFields): Promise<UserInfoFields> {
+  const res = await apiFetch(apiUrl(path), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(info),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(extractDetail(data, `HTTP ${res.status}`));
+  }
+  return data as UserInfoFields;
+}
+
+export function saveOwnUserInfo(info: UserInfoFields): Promise<UserInfoFields> {
+  return putUserInfo("/api/auth/profile/info", info);
+}
+
+export function saveUserInfo(username: string, info: UserInfoFields): Promise<UserInfoFields> {
+  return putUserInfo(`/api/auth/users/${encodeURIComponent(username)}/info`, info);
 }
 
 /** Change the signed-in user's own password (requires the current one). */

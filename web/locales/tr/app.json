@@ -7000,5 +7000,11 @@
   "Delete certificate": "Sertifikayı sil",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "“{{name}}” adlı kişinin sertifikası silinecek. Geri alınamaz.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "“{{name}}” notları ve sertifikaları da silinecek. Geri alınamaz.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Henüz sertifika yok. Sınıfın tüm sınavları teslim edilip notlandırıldıktan sonra sınıf öğretmeni veya yönetici sertifika verir."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Henüz sertifika yok. Sınıfın tüm sınavları teslim edilip notlandırıldıktan sonra sınıf öğretmeni veya yönetici sertifika verir.",
+  "User information": "Kullanıcı bilgileri",
+  "User information of {{username}}": "{{username}} kullanıcısının bilgileri",
+  "Company": "Şirket",
+  "Department": "Departman",
+  "Job": "Görev",
+  "Failed to save user information": "Kullanıcı bilgileri kaydedilemedi"
 }

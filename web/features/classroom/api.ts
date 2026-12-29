@@ -29,6 +29,9 @@ export type Grade = Result & {
   }[];
 };
 
+/** An account as a teacher or admin sees it. */
+export type Person = { id: string; username: string; full_name?: string };
+
 export type ClassDetail = {
   id: string;
   name: string;
@@ -39,7 +42,7 @@ export type ClassDetail = {
   teacher?: string | null;
   knowledge_bases: string[];
   quizzes: { id: string; title: string; submitted: boolean; submissions?: number }[];
-  students?: { id: string; username: string }[];
+  students?: Person[];
 };
 
 export type GuidelineStep = {
@@ -57,7 +60,13 @@ export type Guideline = {
   /** Ids of the steps the signed-in student ticked. */
   done: string[];
   /** Everyone's progress; only sent to whoever manages the class. */
-  students?: { student: string; username: string; done: number; next: string | null }[];
+  students?: {
+    student: string;
+    username: string;
+    full_name?: string;
+    done: number;
+    next: string | null;
+  }[];
 };
 
 export type Quiz = {
@@ -97,6 +106,7 @@ export type CertificateFields = { full_name: string; program: string; level: str
 export type StudentGrades = {
   student: string;
   username: string;
+  full_name?: string;
   completion: number;
   grades: Grade[];
   /** Has submitted every quiz of the class and all of them are graded. */
@@ -128,7 +138,7 @@ export const classroom = {
   renameClass: (classId: string, name: string) =>
     request(`/classes/${id(classId)}`, "PATCH", { name }),
   deleteClass: (classId: string) => request(`/classes/${id(classId)}`, "DELETE"),
-  students: () => request<{ students: { id: string; username: string }[] }>("/students"),
+  students: () => request<{ students: Person[] }>("/students"),
   addStudent: (classId: string, studentId: string) =>
     request(`/classes/${id(classId)}/students`, "POST", { student_id: studentId }),
   removeStudent: (classId: string, studentId: string) =>

@@ -6,11 +6,11 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/shared/ui/Button";
-import { classroom, type ClassDetail, type Grade, type Question } from "../api";
+import { classroom, type ClassDetail, type Grade, type Person, type Question } from "../api";
 import CertificateForm from "./CertificateForm";
 import GuidelineSection from "./GuidelineSection";
 import { QuestionFields, QuizEditor, emptyQuestion } from "./QuestionEditor";
-import { CARD, FIELD, MUTED, Page, Score, useLoad } from "./shared";
+import { CARD, FIELD, MUTED, Page, Score, studentLabel, useLoad } from "./shared";
 
 type Act = (action: () => Promise<unknown>) => Promise<boolean>;
 
@@ -190,7 +190,7 @@ export default function ClassPage({ classId }: { classId: string }) {
           {grades.map((row) => (
             <div key={row.student} className="space-y-1 text-sm">
               <p className="font-medium">
-                {row.username} · {t("Completion {{percent}}%", { percent: row.completion })}
+                {studentLabel(row)} · {t("Completion {{percent}}%", { percent: row.completion })}
               </p>
               {row.certificate_id ? (
                 <Link
@@ -205,6 +205,7 @@ export default function ClassPage({ classId }: { classId: string }) {
                     classId={classId}
                     studentId={row.student}
                     username={row.username}
+                    fullName={row.full_name}
                     className={detail.name}
                     onIssued={reload}
                   />
@@ -370,7 +371,7 @@ function Students({
 }: {
   classId: string;
   detail: ClassDetail;
-  accounts: { id: string; username: string }[];
+  accounts: Person[];
   act: Act;
 }) {
   const { t } = useTranslation();
@@ -382,7 +383,7 @@ function Students({
       <ul className="space-y-1 text-sm">
         {members.map((student) => (
           <li key={student.id} className="flex items-center gap-2">
-            <span className="flex-1">{student.username}</span>
+            <span className="flex-1">{studentLabel(student)}</span>
             <Button
               variant="ghost"
               size="sm"
@@ -407,7 +408,7 @@ function Students({
         </option>
         {others.map((account) => (
           <option key={account.id} value={account.id}>
-            {account.username}
+            {studentLabel(account)}
           </option>
         ))}
       </select>

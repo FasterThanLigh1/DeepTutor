@@ -48,7 +48,7 @@ from deeptutor.multi_user.device_credentials import (
     list_device_credentials,
     revoke_device_credential,
 )
-from deeptutor.multi_user.identity import get_user_by_id
+from deeptutor.multi_user.identity import USER_INFO_KEYS, get_user_by_id, set_user_info
 from deeptutor.multi_user.learning_access import learning_policy_for_user
 from deeptutor.multi_user.models import AccountPreset
 from deeptutor.multi_user.paths import local_admin_user
@@ -363,6 +363,43 @@ class UserInfo(BaseModel):
     preset: AccountPreset = "standard"
     must_change_password: bool = False
     can_change_password: bool = False
+    # None when the deployment does not store user information (PocketBase).
+    full_name: str | None = None
+    company: str | None = None
+    department: str | None = None
+    job: str | None = None
+
+
+class UserInfoFields(BaseModel):
+    """The optional user information; an omitted or empty field is cleared."""
+
+    full_name: str = ""
+    company: str = ""
+    department: str = ""
+    job: str = ""
+
+
+def _user_response(info: dict, **extra) -> UserInfo:
+    if POCKETBASE_ENABLED:
+        info = {key: value for key, value in info.items() if key not in USER_INFO_KEYS}
+    return UserInfo(**info, **extra)
+
+
+def _save_user_info(username: str, body: UserInfoFields) -> UserInfoFields:
+    if POCKETBASE_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User information is not available in PocketBase mode.",
+        )
+    try:
+        saved = set_user_info(username, body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
+    if not saved:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    return UserInfoFields(**(get_user_info(username) or {}))
 
 
 class LearnerProfileRequest(BaseModel):
@@ -1378,7 +1415,17 @@ async def get_profile(
             role=current.role,
             created_at="",
         )
-    return UserInfo(**info, can_change_password=not POCKETBASE_ENABLED)
+    return _user_response(info, can_change_password=not POCKETBASE_ENABLED)
+
+
+@router.put("/profile/info", response_model=UserInfoFields)
+async def update_profile_info(
+    body: UserInfoFields,
+    payload: TokenPayload | None = Depends(require_auth),
+) -> UserInfoFields:
+    """Replace the current user's own user information."""
+    current = _require_profile_identity(payload)
+    return _save_user_info(current.username, body)
 
 
 @router.put("/profile")
@@ -1641,7 +1688,19 @@ async def revoke_device(
 @router.get("/users", response_model=list[UserInfo])
 async def get_users(_: TokenPayload = Depends(require_admin)) -> list[UserInfo]:
     """List all registered users. Requires admin role."""
-    return [UserInfo(**u) for u in list_users()]
+    return [_user_response(u) for u in list_users()]
+
+
+@router.put("/users/{username}/info", response_model=UserInfoFields)
+async def update_user_info(
+    username: str,
+    body: UserInfoFields,
+    current: TokenPayload = Depends(require_admin),
+) -> UserInfoFields:
+    """Replace any account's user information (admin only)."""
+    saved = _save_user_info(username, body)
+    logger.info("Admin '%s' updated user information for '%s'", current.username, username)
+    return saved
 
 
 def _require_local_learner(current: TokenPayload) -> tuple[str, dict]:

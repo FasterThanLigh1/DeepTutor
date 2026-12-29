@@ -872,5 +872,14 @@
   "Delete certificate": "수료증 삭제",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "“{{name}}”의 수료증이 삭제됩니다. 되돌릴 수 없습니다.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "“{{name}}”의 성적과 수료증도 삭제됩니다. 되돌릴 수 없습니다.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "아직 수료증이 없습니다. 수업의 모든 퀴즈가 제출되고 채점되면 담당 교사나 관리자가 발급합니다."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "아직 수료증이 없습니다. 수업의 모든 퀴즈가 제출되고 채점되면 담당 교사나 관리자가 발급합니다.",
+  "User information": "사용자 정보",
+  "User information of {{username}}": "{{username}}의 사용자 정보",
+  "Company": "회사",
+  "Department": "부서",
+  "Job": "직무",
+  "Failed to save user information": "사용자 정보를 저장하지 못했습니다",
+  "Keep editing": "계속 편집",
+  "Discard your changes?": "변경 사항을 버릴까요?",
+  "Discard": "버리기"
 }

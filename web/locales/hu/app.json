@@ -7000,5 +7000,11 @@
   "Delete certificate": "Tanúsítvány törlése",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "„{{name}}” tanúsítványa törlődik. A művelet nem vonható vissza.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "„{{name}}” jegyei és tanúsítványai is törlődnek. A művelet nem vonható vissza.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Még nincs tanúsítvány. Az osztály tanára vagy egy rendszergazda adja ki, miután az osztály minden kvízét beadták és értékelték."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Még nincs tanúsítvány. Az osztály tanára vagy egy rendszergazda adja ki, miután az osztály minden kvízét beadták és értékelték.",
+  "User information": "Felhasználói adatok",
+  "User information of {{username}}": "{{username}} felhasználói adatai",
+  "Company": "Cég",
+  "Department": "Részleg",
+  "Job": "Munkakör",
+  "Failed to save user information": "Nem sikerült menteni a felhasználói adatokat"
 }

@@ -7000,5 +7000,11 @@
   "Delete certificate": "Delete certificate",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "The certificate of “{{name}}” will be deleted. It cannot be undone.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.",
+  "User information": "User information",
+  "User information of {{username}}": "User information of {{username}}",
+  "Company": "Company",
+  "Department": "Department",
+  "Job": "Job",
+  "Failed to save user information": "Failed to save user information"
 }

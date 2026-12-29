@@ -7036,5 +7036,11 @@
   "Delete certificate": "Видалити сертифікат",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Сертифікат «{{name}}» буде видалено. Це не можна скасувати.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Також буде видалено оцінки та сертифікати «{{name}}». Це не можна скасувати.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Сертифікатів ще немає. Учитель класу або адміністратор видає сертифікат, коли всі тести класу здано й оцінено."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Сертифікатів ще немає. Учитель класу або адміністратор видає сертифікат, коли всі тести класу здано й оцінено.",
+  "User information": "Відомості про користувача",
+  "User information of {{username}}": "Відомості про користувача {{username}}",
+  "Company": "Компанія",
+  "Department": "Відділ",
+  "Job": "Посада",
+  "Failed to save user information": "Не вдалося зберегти відомості про користувача"
 }

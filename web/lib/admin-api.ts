@@ -1,9 +1,11 @@
 import { apiFetch, apiUrl } from "@/lib/api";
 import type { AccountRole } from "@/lib/account-role";
 
+import type { UserInfoFields } from "@/lib/profile-api";
+
 export type AccountPreset = "standard" | "learner" | "custom";
 
-export interface UserRecord {
+export interface UserRecord extends Partial<UserInfoFields> {
   id: string;
   username: string;
   role: AccountRole;

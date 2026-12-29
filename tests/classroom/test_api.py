@@ -39,7 +39,9 @@ def test_roles(client, school):
     assert client("tina", "GET", "/knowledge-bases").json() == {"names": ["cs"]}
     assert "students" not in client("sam", "GET", f"/classes/{class_id}").json()
     teacher_view = client("tina", "GET", f"/classes/{class_id}").json()
-    assert teacher_view["students"] == [{"id": school.people["sam"], "username": "sam"}]
+    assert teacher_view["students"] == [
+        {"id": school.people["sam"], "username": "sam", "full_name": ""}
+    ]
 
 
 def test_only_admins_create_rename_or_delete_a_class(client, school):

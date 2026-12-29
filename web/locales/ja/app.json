@@ -7000,5 +7000,11 @@
   "Delete certificate": "修了証を削除",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "「{{name}}」の修了証を削除します。元に戻せません。",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "「{{name}}」の成績と修了証も削除されます。元に戻せません。",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "修了証はまだありません。クラスのすべての小テストが提出・採点された後、担当の先生か管理者が発行します。"
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "修了証はまだありません。クラスのすべての小テストが提出・採点された後、担当の先生か管理者が発行します。",
+  "User information": "ユーザー情報",
+  "User information of {{username}}": "{{username}} のユーザー情報",
+  "Company": "会社",
+  "Department": "部署",
+  "Job": "職種",
+  "Failed to save user information": "ユーザー情報を保存できませんでした"
 }

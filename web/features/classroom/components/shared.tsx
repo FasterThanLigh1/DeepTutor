@@ -59,6 +59,11 @@ export function Page({ error, children }: { error: string; children: ReactNode }
   );
 }
 
+/** The username, with the full name beside it when there is one. */
+export function studentLabel({ username, full_name }: { username: string; full_name?: string }) {
+  return full_name ? `${username} (${full_name})` : username;
+}
+
 export function Score({ result }: { result: Result }) {
   const { t } = useTranslation();
   return (

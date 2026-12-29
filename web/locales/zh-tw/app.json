@@ -7000,5 +7000,11 @@
   "Delete certificate": "刪除證書",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "「{{name}}」的證書將被刪除，且無法復原。",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "這也會刪除「{{name}}」的成績和證書，且無法復原。",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "還沒有證書。班級的所有測驗繳交並評分後，由任課教師或管理員頒發。"
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "還沒有證書。班級的所有測驗繳交並評分後，由任課教師或管理員頒發。",
+  "User information": "使用者資訊",
+  "User information of {{username}}": "{{username}} 的使用者資訊",
+  "Company": "公司",
+  "Department": "部門",
+  "Job": "職務",
+  "Failed to save user information": "無法儲存使用者資訊"
 }

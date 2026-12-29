@@ -7000,5 +7000,11 @@
   "Delete certificate": "Xóa chứng nhận",
   "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Chứng nhận của “{{name}}” sẽ bị xóa. Không thể hoàn tác.",
   "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Điểm và chứng nhận của “{{name}}” cũng sẽ bị xóa. Không thể hoàn tác.",
-  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Chưa có chứng nhận. Giáo viên của lớp hoặc quản trị viên sẽ cấp sau khi mọi bài kiểm tra của lớp đã được nộp và chấm."
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Chưa có chứng nhận. Giáo viên của lớp hoặc quản trị viên sẽ cấp sau khi mọi bài kiểm tra của lớp đã được nộp và chấm.",
+  "User information": "Thông tin người dùng",
+  "User information of {{username}}": "Thông tin của {{username}}",
+  "Company": "Công ty",
+  "Department": "Phòng ban",
+  "Job": "Công việc",
+  "Failed to save user information": "Không lưu được thông tin người dùng"
 }
