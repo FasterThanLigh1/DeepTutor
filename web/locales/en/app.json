@@ -7006,5 +7006,14 @@
   "Company": "Company",
   "Department": "Department",
   "Job": "Job",
-  "Failed to save user information": "Failed to save user information"
+  "Failed to save user information": "Failed to save user information",
+  "Notifications": "Notifications",
+  "Notifications, {{unread}} unread": "Notifications, {{unread}} unread",
+  "Mark all read": "Mark all read",
+  "You were added to {{class}}": "You were added to {{class}}",
+  "You are now the teacher of {{class}}": "You are now the teacher of {{class}}",
+  "You received a certificate for {{class}}": "You received a certificate for {{class}}",
+  "No notifications yet": "No notifications yet",
+  "Could not load notifications. Close this panel and open it again.": "Could not load notifications. Close this panel and open it again.",
+  "Could not mark as read. Try again.": "Could not mark as read. Try again."
 }

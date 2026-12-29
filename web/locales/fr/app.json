@@ -7024,5 +7024,14 @@
   "Company": "Entreprise",
   "Department": "Service",
   "Job": "Poste",
-  "Failed to save user information": "Impossible d’enregistrer les informations de l’utilisateur"
+  "Failed to save user information": "Impossible d’enregistrer les informations de l’utilisateur",
+  "Notifications": "Notifications",
+  "Notifications, {{unread}} unread": "Notifications, {{unread}} non lues",
+  "Mark all read": "Tout marquer comme lu",
+  "You were added to {{class}}": "Vous avez été ajouté à {{class}}",
+  "You are now the teacher of {{class}}": "Vous enseignez désormais {{class}}",
+  "You received a certificate for {{class}}": "Vous avez reçu un certificat pour {{class}}",
+  "No notifications yet": "Aucune notification pour le moment",
+  "Could not load notifications. Close this panel and open it again.": "Impossible de charger les notifications. Fermez ce panneau puis rouvrez-le.",
+  "Could not mark as read. Try again.": "Impossible de marquer comme lu. Réessayez."
 }

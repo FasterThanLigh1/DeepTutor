@@ -7006,5 +7006,14 @@
   "Company": "Công ty",
   "Department": "Phòng ban",
   "Job": "Công việc",
-  "Failed to save user information": "Không lưu được thông tin người dùng"
+  "Failed to save user information": "Không lưu được thông tin người dùng",
+  "Notifications": "Thông báo",
+  "Notifications, {{unread}} unread": "Thông báo, {{unread}} chưa đọc",
+  "Mark all read": "Đánh dấu tất cả đã đọc",
+  "You were added to {{class}}": "Bạn đã được thêm vào {{class}}",
+  "You are now the teacher of {{class}}": "Bạn hiện là giáo viên của {{class}}",
+  "You received a certificate for {{class}}": "Bạn đã nhận chứng chỉ cho {{class}}",
+  "No notifications yet": "Chưa có thông báo nào",
+  "Could not load notifications. Close this panel and open it again.": "Không tải được thông báo. Hãy đóng bảng này rồi mở lại.",
+  "Could not mark as read. Try again.": "Không đánh dấu được là đã đọc. Hãy thử lại."
 }

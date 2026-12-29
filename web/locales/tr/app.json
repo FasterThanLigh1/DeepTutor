@@ -7006,5 +7006,14 @@
   "Company": "Şirket",
   "Department": "Departman",
   "Job": "Görev",
-  "Failed to save user information": "Kullanıcı bilgileri kaydedilemedi"
+  "Failed to save user information": "Kullanıcı bilgileri kaydedilemedi",
+  "Notifications": "Bildirimler",
+  "Notifications, {{unread}} unread": "Bildirimler, {{unread}} okunmamış",
+  "Mark all read": "Tümünü okundu işaretle",
+  "You were added to {{class}}": "{{class}} sınıfına eklendiniz",
+  "You are now the teacher of {{class}}": "Artık {{class}} sınıfının öğretmenisiniz",
+  "You received a certificate for {{class}}": "{{class}} için bir sertifika aldınız",
+  "No notifications yet": "Henüz bildirim yok",
+  "Could not load notifications. Close this panel and open it again.": "Bildirimler yüklenemedi. Bu paneli kapatıp yeniden açın.",
+  "Could not mark as read. Try again.": "Okundu olarak işaretlenemedi. Yeniden deneyin."
 }

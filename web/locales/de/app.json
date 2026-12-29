@@ -7006,5 +7006,14 @@
   "Company": "Unternehmen",
   "Department": "Abteilung",
   "Job": "Position",
-  "Failed to save user information": "Benutzerinformationen konnten nicht gespeichert werden"
+  "Failed to save user information": "Benutzerinformationen konnten nicht gespeichert werden",
+  "Notifications": "Benachrichtigungen",
+  "Notifications, {{unread}} unread": "Benachrichtigungen, {{unread}} ungelesen",
+  "Mark all read": "Alle als gelesen markieren",
+  "You were added to {{class}}": "Du wurdest zu {{class}} hinzugefügt",
+  "You are now the teacher of {{class}}": "Du unterrichtest jetzt {{class}}",
+  "You received a certificate for {{class}}": "Du hast ein Zertifikat für {{class}} erhalten",
+  "No notifications yet": "Noch keine Benachrichtigungen",
+  "Could not load notifications. Close this panel and open it again.": "Benachrichtigungen konnten nicht geladen werden. Schließe dieses Feld und öffne es erneut.",
+  "Could not mark as read. Try again.": "Konnte nicht als gelesen markiert werden. Versuche es erneut."
 }

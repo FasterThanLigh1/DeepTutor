@@ -7006,5 +7006,14 @@
   "Company": "Cég",
   "Department": "Részleg",
   "Job": "Munkakör",
-  "Failed to save user information": "Nem sikerült menteni a felhasználói adatokat"
+  "Failed to save user information": "Nem sikerült menteni a felhasználói adatokat",
+  "Notifications": "Értesítések",
+  "Notifications, {{unread}} unread": "Értesítések, {{unread}} olvasatlan",
+  "Mark all read": "Összes megjelölése olvasottként",
+  "You were added to {{class}}": "Felvettek ide: {{class}}",
+  "You are now the teacher of {{class}}": "Mostantól Ön tanítja ezt: {{class}}",
+  "You received a certificate for {{class}}": "Tanúsítványt kapott ehhez: {{class}}",
+  "No notifications yet": "Még nincsenek értesítések",
+  "Could not load notifications. Close this panel and open it again.": "Nem sikerült betölteni az értesítéseket. Zárja be a panelt, és nyissa meg újra.",
+  "Could not mark as read. Try again.": "Nem sikerült olvasottként megjelölni. Próbálja újra."
 }

@@ -1,4 +1,4 @@
-"""Classes, quizzes, class question banks and certificates.
+"""Classes, quizzes, class question banks, certificates and notifications.
 
 Identity comes only from the session; the rules live in ``ClassroomService``.
 """
@@ -307,4 +307,21 @@ def add_bank_question(class_id: str, question: dict[str, Any]) -> dict[str, Any]
 @router.delete("/bank/{question_id}")
 def delete_bank_question(question_id: str) -> dict[str, bool]:
     _call("delete_bank_question", question_id)
+    return {"ok": True}
+
+
+@router.get("/notifications")
+def list_notifications() -> dict[str, Any]:
+    return _call("list_notifications")
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read() -> dict[str, bool]:
+    _call("mark_all_notifications_read")
+    return {"ok": True}
+
+
+@router.post("/notifications/{notification_id}/read")
+def mark_notification_read(notification_id: str) -> dict[str, bool]:
+    _call("mark_notification_read", notification_id)
     return {"ok": True}

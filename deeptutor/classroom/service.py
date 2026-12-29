@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import sqlite3
@@ -21,6 +21,7 @@ MAX_GUIDELINE_CHARACTERS = 20_000
 MAX_FULL_NAME_CHARACTERS = 100
 MAX_PROGRAM_CHARACTERS = 120
 MAX_LEVEL_CHARACTERS = 60
+LISTED_NOTIFICATIONS = 20
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS classes (
@@ -53,6 +54,12 @@ CREATE TABLE IF NOT EXISTS certificates (
     class_name TEXT NOT NULL, student TEXT NOT NULL, full_name TEXT NOT NULL,
     program TEXT NOT NULL, level TEXT NOT NULL, issued_on TEXT NOT NULL,
     issued_by TEXT NOT NULL, UNIQUE (class_id, student));
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY, user TEXT NOT NULL, kind TEXT NOT NULL,
+    class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    certificate_id TEXT REFERENCES certificates(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS notifications_by_user ON notifications (user);
 """
 
 
@@ -297,15 +304,24 @@ class ClassroomService:
         if teacher is not None and self.account_role(teacher) != "teacher":
             raise ValidationError("Choose an active teacher account")
         with self._db() as db:
-            self._class(db, class_id)
+            previous = self._class(db, class_id)["owner"]
             db.execute("UPDATE classes SET owner = ? WHERE id = ?", (teacher or "", class_id))
+            if previous == (teacher or ""):
+                return
+            self._withdraw(db, previous, "teacher_assigned", class_id)
+            if teacher:
+                self._notify(db, teacher, "teacher_assigned", class_id)
 
     def add_student(self, actor: str, class_id: str, student: str) -> None:
         with self._db() as db:
             self._managed(db, actor, class_id)
             if self.account_role(student) != "student":
                 raise AccessError(403, "Only student accounts can be added to a class")
-            db.execute("INSERT OR IGNORE INTO members VALUES (?, ?)", (class_id, student))
+            added = db.execute(
+                "INSERT OR IGNORE INTO members VALUES (?, ?)", (class_id, student)
+            ).rowcount
+            if added:
+                self._notify(db, student, "student_added", class_id)
 
     def remove_student(self, actor: str, class_id: str, student: str) -> None:
         with self._db() as db:
@@ -313,6 +329,7 @@ class ClassroomService:
             db.execute(
                 "DELETE FROM members WHERE class_id = ? AND student = ?", (class_id, student)
             )
+            self._withdraw(db, student, "student_added", class_id)
 
     # -- knowledge bases ------------------------------------------------
 
@@ -678,6 +695,7 @@ class ClassroomService:
                 )
             except sqlite3.IntegrityError as exc:
                 raise AccessError(409, "This student already has a certificate") from exc
+            self._notify(db, student, "certificate_issued", class_id, certificate_id)
             return _certificate(self._certificate_row(db, certificate_id))
 
     def _certificate_row(self, db: sqlite3.Connection, certificate_id: str) -> sqlite3.Row:
@@ -713,6 +731,63 @@ class ClassroomService:
         with self._db() as db:
             self._managed(db, actor, self._certificate_row(db, certificate_id)["class_id"])
             db.execute("DELETE FROM certificates WHERE id = ?", (certificate_id,))
+
+    # -- notifications --------------------------------------------------
+
+    def _notify(
+        self,
+        db: sqlite3.Connection,
+        user: str,
+        kind: str,
+        class_id: str,
+        certificate_id: str | None = None,
+    ) -> None:
+        db.execute(
+            "INSERT INTO notifications (id, user, kind, class_id, certificate_id, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                uuid4().hex,
+                user,
+                kind,
+                class_id,
+                certificate_id,
+                datetime.now(timezone.utc).isoformat(),
+            ),
+        )
+
+    def _withdraw(self, db: sqlite3.Connection, user: str, kind: str, class_id: str) -> None:
+        db.execute(
+            "DELETE FROM notifications WHERE user = ? AND kind = ? AND class_id = ?",
+            (user, kind, class_id),
+        )
+
+    def list_notifications(self, actor: str) -> dict[str, Any]:
+        """The latest ones, newest first; ``unread`` also counts those not listed."""
+        with self._db() as db:
+            rows = db.execute(
+                "SELECT notifications.id, kind, class_id, classes.name AS class_name, "
+                "created_at, read FROM notifications "
+                "JOIN classes ON classes.id = notifications.class_id "
+                "WHERE user = ? ORDER BY notifications.rowid DESC LIMIT ?",
+                (actor, LISTED_NOTIFICATIONS),
+            ).fetchall()
+            unread = db.execute(
+                "SELECT COUNT(*) FROM notifications WHERE user = ? AND read = 0", (actor,)
+            ).fetchone()[0]
+        return {
+            "items": [dict(row) | {"read": bool(row["read"])} for row in rows],
+            "unread": unread,
+        }
+
+    def mark_notification_read(self, actor: str, notification_id: str) -> None:
+        with self._db() as db:
+            query = "UPDATE notifications SET read = 1 WHERE id = ? AND user = ?"
+            if not db.execute(query, (notification_id, actor)).rowcount:
+                raise AccessError(404, "Notification not found")
+
+    def mark_all_notifications_read(self, actor: str) -> None:
+        with self._db() as db:
+            db.execute("UPDATE notifications SET read = 1 WHERE user = ?", (actor,))
 
     # -- question bank --------------------------------------------------
 

@@ -881,5 +881,15 @@
   "Failed to save user information": "사용자 정보를 저장하지 못했습니다",
   "Keep editing": "계속 편집",
   "Discard your changes?": "변경 사항을 버릴까요?",
-  "Discard": "버리기"
+  "Discard": "버리기",
+  "Notifications": "알림",
+  "Notifications, {{unread}} unread": "알림, 읽지 않음 {{unread}}개",
+  "Mark all read": "모두 읽음으로 표시",
+  "You were added to {{class}}": "{{class}}에 추가되었습니다",
+  "You are now the teacher of {{class}}": "이제 {{class}}의 담당 교사입니다",
+  "You received a certificate for {{class}}": "{{class}} 수료증을 받았습니다",
+  "No notifications yet": "아직 알림이 없습니다",
+  "Could not load notifications. Close this panel and open it again.": "알림을 불러오지 못했습니다. 패널을 닫았다가 다시 여세요.",
+  "Could not mark as read. Try again.": "읽음으로 표시하지 못했습니다. 다시 시도하세요.",
+  "Unread": "읽지 않음"
 }

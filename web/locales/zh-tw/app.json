@@ -7006,5 +7006,14 @@
   "Company": "公司",
   "Department": "部門",
   "Job": "職務",
-  "Failed to save user information": "無法儲存使用者資訊"
+  "Failed to save user information": "無法儲存使用者資訊",
+  "Notifications": "通知",
+  "Notifications, {{unread}} unread": "通知，{{unread}} 則未讀",
+  "Mark all read": "全部標為已讀",
+  "You were added to {{class}}": "你已被加入 {{class}}",
+  "You are now the teacher of {{class}}": "你現在是 {{class}} 的教師",
+  "You received a certificate for {{class}}": "你已獲得 {{class}} 的證書",
+  "No notifications yet": "尚無通知",
+  "Could not load notifications. Close this panel and open it again.": "無法載入通知。請關閉此面板後重新開啟。",
+  "Could not mark as read. Try again.": "無法標為已讀。請再試一次。"
 }
