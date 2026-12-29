@@ -34,6 +34,7 @@ data/
 *.out
 *.synctex.gz
 *.pdf
+!deeptutor/classroom/assets/*.pdf
 !tests/fixtures/lightrag_bridge/original.pdf
 !tests/fixtures/lightrag_bridge/mineru-v2-current/*_origin.pdf
 

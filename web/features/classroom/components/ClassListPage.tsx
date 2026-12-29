@@ -1,5 +1,6 @@
 "use client";
 
+import { Award } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +20,13 @@ export default function ClassListPage() {
 
   return (
     <Page error={error}>
-      <h1 className="text-xl font-semibold">{t("Classes")}</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="flex-1 text-xl font-semibold">{t("Classes")}</h1>
+        <Link href="/classes/certificates" className="flex items-center gap-1.5 text-sm underline">
+          <Award aria-hidden size={16} />
+          {t("Certificates")}
+        </Link>
+      </div>
       {!data && !error && <p className={MUTED}>{t("Loading...")}</p>}
       {data?.can_create && (
         <form

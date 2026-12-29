@@ -855,5 +855,22 @@
   "Proposing a class change": "수업 변경을 제안하는 중",
   "No teacher": "교사 없음",
   "No teacher accounts yet. Give an account the Teacher role in user management first.": "아직 교사 계정이 없습니다. 먼저 사용자 관리에서 계정에 교사 역할을 지정하세요.",
-  "Teacher": "교사"
+  "Teacher": "교사",
+  "Certificates": "수료증",
+  "Give certificate": "수료증 발급",
+  "View certificate": "수료증 보기",
+  "Full name": "성명",
+  "Program name": "프로그램 이름",
+  "Level (optional)": "수준(선택)",
+  "Download PDF": "PDF 다운로드",
+  "Certificate code": "수료증 번호",
+  "Student": "학생",
+  "Issued on": "발급일",
+  "Issued by": "발급자",
+  "Program": "프로그램",
+  "Level": "수준",
+  "Delete certificate": "수료증 삭제",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "“{{name}}”의 수료증이 삭제됩니다. 되돌릴 수 없습니다.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "“{{name}}”의 성적과 수료증도 삭제됩니다. 되돌릴 수 없습니다.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "아직 수료증이 없습니다. 수업의 모든 퀴즈가 제출되고 채점되면 담당 교사나 관리자가 발급합니다."
 }

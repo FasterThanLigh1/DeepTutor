@@ -7021,5 +7021,20 @@
   "Reading your class": "Читання вашого класу",
   "Proposing a class change": "Пропозиція зміни для класу",
   "No teacher": "Без вчителя",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Облікових записів учителів ще немає. Спочатку надайте обліковому запису роль «Вчитель» у керуванні користувачами."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Облікових записів учителів ще немає. Спочатку надайте обліковому запису роль «Вчитель» у керуванні користувачами.",
+  "Certificates": "Сертифікати",
+  "Give certificate": "Видати сертифікат",
+  "View certificate": "Переглянути сертифікат",
+  "Full name": "Повне ім’я",
+  "Program name": "Назва програми",
+  "Level (optional)": "Рівень (необов’язково)",
+  "Download PDF": "Завантажити PDF",
+  "Certificate code": "Код сертифіката",
+  "Issued on": "Дата видачі",
+  "Issued by": "Видав",
+  "Program": "Програма",
+  "Delete certificate": "Видалити сертифікат",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Сертифікат «{{name}}» буде видалено. Це не можна скасувати.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Також буде видалено оцінки та сертифікати «{{name}}». Це не можна скасувати.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Сертифікатів ще немає. Учитель класу або адміністратор видає сертифікат, коли всі тести класу здано й оцінено."
 }

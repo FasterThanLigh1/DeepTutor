@@ -7021,5 +7021,20 @@
   "Reading your class": "Odczytywanie klasy",
   "Proposing a class change": "Proponowanie zmiany w klasie",
   "No teacher": "Brak nauczyciela",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Nie ma jeszcze kont nauczycieli. Najpierw nadaj kontu rolę Nauczyciel w zarządzaniu użytkownikami."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Nie ma jeszcze kont nauczycieli. Najpierw nadaj kontu rolę Nauczyciel w zarządzaniu użytkownikami.",
+  "Certificates": "Certyfikaty",
+  "Give certificate": "Wystaw certyfikat",
+  "View certificate": "Zobacz certyfikat",
+  "Full name": "Imię i nazwisko",
+  "Program name": "Nazwa programu",
+  "Level (optional)": "Poziom (opcjonalnie)",
+  "Download PDF": "Pobierz PDF",
+  "Certificate code": "Kod certyfikatu",
+  "Issued on": "Data wystawienia",
+  "Issued by": "Wystawił",
+  "Program": "Program",
+  "Delete certificate": "Usuń certyfikat",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Certyfikat „{{name}}” zostanie usunięty. Tej operacji nie można cofnąć.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Usunie to także oceny i certyfikaty „{{name}}”. Tej operacji nie można cofnąć.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Brak certyfikatów. Nauczyciel klasy lub administrator wystawia certyfikat, gdy wszystkie quizy klasy są oddane i ocenione."
 }

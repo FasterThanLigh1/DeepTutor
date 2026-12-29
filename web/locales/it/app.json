@@ -7003,5 +7003,20 @@
   "Reading your class": "Lettura della classe",
   "Proposing a class change": "Proposta di modifica per la classe",
   "No teacher": "Nessun insegnante",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Ancora nessun account insegnante. Assegna prima il ruolo Insegnante a un account nella gestione utenti."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Ancora nessun account insegnante. Assegna prima il ruolo Insegnante a un account nella gestione utenti.",
+  "Certificates": "Certificati",
+  "Give certificate": "Rilascia certificato",
+  "View certificate": "Vedi certificato",
+  "Full name": "Nome completo",
+  "Program name": "Nome del programma",
+  "Level (optional)": "Livello (facoltativo)",
+  "Download PDF": "Scarica PDF",
+  "Certificate code": "Codice certificato",
+  "Issued on": "Rilasciato il",
+  "Issued by": "Rilasciato da",
+  "Program": "Programma",
+  "Delete certificate": "Elimina certificato",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Il certificato di “{{name}}” verrà eliminato. L’operazione non si può annullare.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Verranno eliminati anche i voti e i certificati di “{{name}}”. L’operazione non si può annullare.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Ancora nessun certificato. Il docente della classe o un amministratore lo rilascia quando tutti i quiz della classe sono stati consegnati e valutati."
 }

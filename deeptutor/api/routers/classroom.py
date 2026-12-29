@@ -1,4 +1,4 @@
-"""Classes, quizzes and class question banks.
+"""Classes, quizzes, class question banks and certificates.
 
 Identity comes only from the session; the rules live in ``ClassroomService``.
 """
@@ -7,9 +7,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 
+from deeptutor.api.utils.http_headers import content_disposition
 from deeptutor.classroom import get_classroom_service, shareable_kb_names
 from deeptutor.core.errors import ValidationError
 from deeptutor.multi_user.context import get_current_user
@@ -62,6 +63,13 @@ class SubmissionBody(BaseModel):
 
 class GradesBody(BaseModel):
     grades: dict[str, Any]
+
+
+class CertificateBody(BaseModel):
+    student_id: str
+    full_name: str
+    program: str | None = None
+    level: str = ""
 
 
 def _call(method: str, *args: Any) -> Any:
@@ -232,10 +240,49 @@ def class_grades(class_id: str) -> dict[str, Any]:
     names = _usernames()
     rows = _call("class_grades", class_id)
     return {
-        "students": [
-            row | {"username": names.get(row["student"], row["student"])} for row in rows
-        ]
+        "students": [row | {"username": names.get(row["student"], row["student"])} for row in rows]
     }
+
+
+def _with_usernames(record: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    return record | {key: names.get(record[key], record[key]) for key in ("student", "issued_by")}
+
+
+@router.get("/certificates")
+def list_certificates() -> dict[str, Any]:
+    names = _usernames()
+    records = _call("list_certificates")
+    return {"certificates": [_with_usernames(record, names) for record in records]}
+
+
+@router.post("/classes/{class_id}/certificates")
+def issue_certificate(class_id: str, body: CertificateBody) -> dict[str, Any]:
+    record = _call(
+        "issue_certificate",
+        class_id,
+        body.student_id,
+        body.full_name,
+        body.program,
+        body.level,
+    )
+    return _with_usernames(record, _usernames())
+
+
+@router.get("/certificates/{certificate_id}/pdf")
+def certificate_pdf(certificate_id: str) -> Response:
+    return Response(
+        _call("certificate_pdf", certificate_id),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": content_disposition("certificate.pdf", disposition="attachment")
+        },
+    )
+
+
+@router.delete("/certificates/{certificate_id}")
+def delete_certificate(certificate_id: str) -> dict[str, bool]:
+    _call("delete_certificate", certificate_id)
+    return {"ok": True}
 
 
 @router.get("/classes/{class_id}/bank")

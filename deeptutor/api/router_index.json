@@ -1,5 +1,5 @@
 {
-  "fingerprint": "0b4216423ca37a9d4fab0dadd8d4d369c20507ced714a1b544d63bf65df5af77",
+  "fingerprint": "7f067928a1f099baa375da09f511ad786c3610f79f3b3ba917bdfeb5319ed4ea",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3069,6 +3069,38 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "path": "/certificates",
+        "name": "list_certificates",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/certificates",
+        "name": "issue_certificate",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/certificates/{certificate_id}/pdf",
+        "name": "certificate_pdf",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/certificates/{certificate_id}",
+        "name": "delete_certificate",
+        "kind": "http",
+        "methods": [
+          "DELETE"
         ]
       },
       {

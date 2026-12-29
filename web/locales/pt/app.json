@@ -7003,5 +7003,20 @@
   "Reading your class": "Lendo sua turma",
   "Proposing a class change": "Propondo uma alteração na turma",
   "No teacher": "Sem professor",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Ainda não há contas de professor. Primeiro, atribua a função Professor a uma conta no gerenciamento de usuários."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Ainda não há contas de professor. Primeiro, atribua a função Professor a uma conta no gerenciamento de usuários.",
+  "Certificates": "Certificados",
+  "Give certificate": "Emitir certificado",
+  "View certificate": "Ver certificado",
+  "Full name": "Nome completo",
+  "Program name": "Nome do programa",
+  "Level (optional)": "Nível (opcional)",
+  "Download PDF": "Baixar PDF",
+  "Certificate code": "Código do certificado",
+  "Issued on": "Emitido em",
+  "Issued by": "Emitido por",
+  "Program": "Programa",
+  "Delete certificate": "Excluir certificado",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "O certificado de “{{name}}” será excluído. Não é possível desfazer.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "As notas e os certificados de “{{name}}” também serão excluídos. Não é possível desfazer.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Ainda não há certificados. O professor da turma ou um administrador emite um depois que todos os questionários da turma forem enviados e corrigidos."
 }

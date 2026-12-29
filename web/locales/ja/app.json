@@ -6985,5 +6985,20 @@
   "Reading your class": "クラスを読み込み中",
   "Proposing a class change": "クラスの変更を提案中",
   "No teacher": "教師なし",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "教師アカウントはまだありません。先にユーザー管理でアカウントに教師の役割を設定してください。"
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "教師アカウントはまだありません。先にユーザー管理でアカウントに教師の役割を設定してください。",
+  "Certificates": "修了証",
+  "Give certificate": "修了証を発行",
+  "View certificate": "修了証を表示",
+  "Full name": "氏名",
+  "Program name": "プログラム名",
+  "Level (optional)": "レベル（任意）",
+  "Download PDF": "PDF をダウンロード",
+  "Certificate code": "修了証番号",
+  "Issued on": "発行日",
+  "Issued by": "発行者",
+  "Program": "プログラム",
+  "Delete certificate": "修了証を削除",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "「{{name}}」の修了証を削除します。元に戻せません。",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "「{{name}}」の成績と修了証も削除されます。元に戻せません。",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "修了証はまだありません。クラスのすべての小テストが提出・採点された後、担当の先生か管理者が発行します。"
 }

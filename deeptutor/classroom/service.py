@@ -4,17 +4,23 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import date
 import json
 from pathlib import Path
 import sqlite3
 from typing import Any
+import unicodedata
 from uuid import uuid4
 
 from deeptutor.core.errors import AccessError, ValidationError
 
+from .certificate import render_certificate
 from .guideline import next_step, parse_guideline, steps_of
 
 MAX_GUIDELINE_CHARACTERS = 20_000
+MAX_FULL_NAME_CHARACTERS = 100
+MAX_PROGRAM_CHARACTERS = 120
+MAX_LEVEL_CHARACTERS = 60
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS classes (
@@ -40,6 +46,13 @@ CREATE TABLE IF NOT EXISTS guideline_ticks (
     class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
     student TEXT NOT NULL, step TEXT NOT NULL,
     PRIMARY KEY (class_id, student, step));
+-- AUTOINCREMENT: a certificate number is never reused, even after deletion.
+CREATE TABLE IF NOT EXISTS certificates (
+    number INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE,
+    class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    class_name TEXT NOT NULL, student TEXT NOT NULL, full_name TEXT NOT NULL,
+    program TEXT NOT NULL, level TEXT NOT NULL, issued_on TEXT NOT NULL,
+    issued_by TEXT NOT NULL, UNIQUE (class_id, student));
 """
 
 
@@ -47,6 +60,19 @@ def _text(value: Any, label: str, limit: int = 10_000) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
         raise ValidationError(f"{label} must be a non-empty text of at most {limit} characters")
     return value.strip()
+
+
+def _printed_text(value: Any, label: str, limit: int) -> str:
+    """One line with composed accents, so the certificate font draws it correctly."""
+    if isinstance(value, str):
+        value = " ".join(unicodedata.normalize("NFC", value).split())
+    return _text(value, label, limit)
+
+
+def _certificate(row: sqlite3.Row) -> dict[str, Any]:
+    record = {key: row[key] for key in row.keys() if key != "number"}
+    year = row["issued_on"][:4]
+    return record | {"code": f"NHG-{year}-{row['number']:06d}"}
 
 
 def _is_int(value: Any, low: int, high: int) -> bool:
@@ -580,11 +606,113 @@ class ClassroomService:
         with self._db() as db:
             self._managed(db, actor, class_id)
             query = "SELECT student FROM members WHERE class_id = ? ORDER BY rowid"
+            issued = dict(
+                db.execute(
+                    "SELECT student, id FROM certificates WHERE class_id = ?", (class_id,)
+                ).fetchall()
+            )
             return [
-                {"student": row["student"]}
+                {
+                    "student": row["student"],
+                    "eligible": self._eligible(db, class_id, row["student"]),
+                    "certificate_id": issued.get(row["student"]),
+                }
                 | self._progress(db, class_id, row["student"], detail=True)
                 for row in db.execute(query, (class_id,)).fetchall()
             ]
+
+    # -- certificates ---------------------------------------------------
+
+    def _eligible(self, db: sqlite3.Connection, class_id: str, student: str) -> bool:
+        """In the class, which has quizzes, and every one is submitted and graded."""
+        rows = self._student_rows(db, class_id, student)
+        return (
+            self._is_member(db, student, class_id)
+            and bool(rows)
+            and all(
+                row["submission_id"] is not None
+                and len(json.loads(row["points"])) == len(json.loads(row["questions"]))
+                for row in rows
+            )
+        )
+
+    def issue_certificate(
+        self,
+        actor: str,
+        class_id: str,
+        student: str,
+        full_name: str,
+        program: str | None = None,
+        level: str = "",
+    ) -> dict[str, Any]:
+        certificate_id = uuid4().hex
+        with self._db() as db:
+            klass = self._managed(db, actor, class_id)
+            full_name = _printed_text(full_name, "Full name", MAX_FULL_NAME_CHARACTERS)
+            program = _printed_text(
+                klass["name"] if program is None else program,
+                "Program name",
+                MAX_PROGRAM_CHARACTERS,
+            )
+            if level.strip():
+                level = _printed_text(level, "Level", MAX_LEVEL_CHARACTERS)
+            else:
+                level = ""
+            if not self._eligible(db, class_id, student):
+                raise AccessError(409, "This student has not finished every quiz of the class")
+            try:
+                db.execute(
+                    "INSERT INTO certificates (id, class_id, class_name, student, full_name, "
+                    "program, level, issued_on, issued_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        certificate_id,
+                        class_id,
+                        klass["name"],
+                        student,
+                        full_name,
+                        program,
+                        level,
+                        date.today().isoformat(),
+                        actor,
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise AccessError(409, "This student already has a certificate") from exc
+            return _certificate(self._certificate_row(db, certificate_id))
+
+    def _certificate_row(self, db: sqlite3.Connection, certificate_id: str) -> sqlite3.Row:
+        query = "SELECT * FROM certificates WHERE id = ?"
+        row = db.execute(query, (certificate_id,)).fetchone()
+        if row is None:
+            raise AccessError(404, "Certificate not found")
+        return row
+
+    def list_certificates(self, actor: str) -> list[dict[str, Any]]:
+        """Newest first: your own, plus those of the classes you manage."""
+        with self._db() as db:
+            managed = {
+                klass["id"]
+                for klass in db.execute("SELECT * FROM classes").fetchall()
+                if self._manages(actor, klass)
+            }
+            rows = db.execute("SELECT * FROM certificates ORDER BY number DESC").fetchall()
+        return [
+            _certificate(row) | {"can_delete": row["class_id"] in managed}
+            for row in rows
+            if row["student"] == actor or row["class_id"] in managed
+        ]
+
+    def certificate_pdf(self, actor: str, certificate_id: str) -> bytes:
+        with self._db() as db:
+            row = self._certificate_row(db, certificate_id)
+            if row["student"] != actor:
+                self._managed(db, actor, row["class_id"])
+        return render_certificate(_certificate(row))
+
+    def delete_certificate(self, actor: str, certificate_id: str) -> None:
+        with self._db() as db:
+            self._managed(db, actor, self._certificate_row(db, certificate_id)["class_id"])
+            db.execute("DELETE FROM certificates WHERE id = ?", (certificate_id,))
 
     # -- question bank --------------------------------------------------
 
@@ -604,9 +732,7 @@ class ClassroomService:
             )
         return added
 
-    def update_bank_question(
-        self, actor: str, question_id: str, question: dict
-    ) -> dict[str, Any]:
+    def update_bank_question(self, actor: str, question_id: str, question: dict) -> dict[str, Any]:
         with self._db() as db:
             self._managed(db, actor, self._bank_class_id(db, question_id))
             question = validate_question(question)

@@ -6985,5 +6985,20 @@
   "Reading your class": "Sınıfınız okunuyor",
   "Proposing a class change": "Sınıf için değişiklik öneriliyor",
   "No teacher": "Öğretmen yok",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Henüz öğretmen hesabı yok. Önce kullanıcı yönetiminde bir hesaba Öğretmen rolü verin."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Henüz öğretmen hesabı yok. Önce kullanıcı yönetiminde bir hesaba Öğretmen rolü verin.",
+  "Certificates": "Sertifikalar",
+  "Give certificate": "Sertifika ver",
+  "View certificate": "Sertifikayı görüntüle",
+  "Full name": "Ad soyad",
+  "Program name": "Program adı",
+  "Level (optional)": "Seviye (isteğe bağlı)",
+  "Download PDF": "PDF indir",
+  "Certificate code": "Sertifika kodu",
+  "Issued on": "Veriliş tarihi",
+  "Issued by": "Veren",
+  "Program": "Program",
+  "Delete certificate": "Sertifikayı sil",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "“{{name}}” adlı kişinin sertifikası silinecek. Geri alınamaz.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "“{{name}}” notları ve sertifikaları da silinecek. Geri alınamaz.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Henüz sertifika yok. Sınıfın tüm sınavları teslim edilip notlandırıldıktan sonra sınıf öğretmeni veya yönetici sertifika verir."
 }

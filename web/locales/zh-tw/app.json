@@ -6985,5 +6985,20 @@
   "Reading your class": "正在讀取你的班級",
   "Proposing a class change": "正在提議班級變更",
   "No teacher": "尚無教師",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "還沒有教師帳號。請先在使用者管理中將某個帳號的角色設為教師。"
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "還沒有教師帳號。請先在使用者管理中將某個帳號的角色設為教師。",
+  "Certificates": "證書",
+  "Give certificate": "頒發證書",
+  "View certificate": "查看證書",
+  "Full name": "姓名",
+  "Program name": "課程名稱",
+  "Level (optional)": "級別（選填）",
+  "Download PDF": "下載 PDF",
+  "Certificate code": "證書編號",
+  "Issued on": "頒發日期",
+  "Issued by": "頒發人",
+  "Program": "課程",
+  "Delete certificate": "刪除證書",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "「{{name}}」的證書將被刪除，且無法復原。",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "這也會刪除「{{name}}」的成績和證書，且無法復原。",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "還沒有證書。班級的所有測驗繳交並評分後，由任課教師或管理員頒發。"
 }

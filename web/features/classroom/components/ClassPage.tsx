@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/shared/ui/Button";
 import { classroom, type ClassDetail, type Grade, type Question } from "../api";
+import CertificateForm from "./CertificateForm";
 import GuidelineSection from "./GuidelineSection";
 import { QuestionFields, QuizEditor, emptyQuestion } from "./QuestionEditor";
 import { CARD, FIELD, MUTED, Page, Score, useLoad } from "./shared";
@@ -191,6 +192,24 @@ export default function ClassPage({ classId }: { classId: string }) {
               <p className="font-medium">
                 {row.username} · {t("Completion {{percent}}%", { percent: row.completion })}
               </p>
+              {row.certificate_id ? (
+                <Link
+                  href={`/classes/certificates#${row.certificate_id}`}
+                  className="inline-block underline"
+                >
+                  {t("View certificate")}
+                </Link>
+              ) : (
+                row.eligible && (
+                  <CertificateForm
+                    classId={classId}
+                    studentId={row.student}
+                    username={row.username}
+                    className={detail.name}
+                    onIssued={reload}
+                  />
+                )
+              )}
               {row.grades.map((grade) => (
                 <Grading key={grade.id} grade={grade} act={act} />
               ))}
@@ -207,9 +226,13 @@ export default function ClassPage({ classId }: { classId: string }) {
         onConfirm={confirmDelete}
         onCancel={() => setDoomed(null)}
       >
-        {t("This also deletes the grades of “{{name}}”. It cannot be undone.", {
-          name: doomed?.title,
-        })}
+        {doomed?.quizId
+          ? t("This also deletes the grades of “{{name}}”. It cannot be undone.", {
+              name: doomed.title,
+            })
+          : t("This also deletes the grades and certificates of “{{name}}”. It cannot be undone.", {
+              name: doomed?.title,
+            })}
       </ConfirmDialog>
     </Page>
   );

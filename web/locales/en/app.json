@@ -6985,5 +6985,20 @@
   "Reading your class": "Reading your class",
   "Proposing a class change": "Proposing a class change",
   "No teacher": "No teacher",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "No teacher accounts yet. Give an account the Teacher role in user management first."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "No teacher accounts yet. Give an account the Teacher role in user management first.",
+  "Certificates": "Certificates",
+  "Give certificate": "Give certificate",
+  "View certificate": "View certificate",
+  "Full name": "Full name",
+  "Program name": "Program name",
+  "Level (optional)": "Level (optional)",
+  "Download PDF": "Download PDF",
+  "Certificate code": "Certificate code",
+  "Issued on": "Issued on",
+  "Issued by": "Issued by",
+  "Program": "Program",
+  "Delete certificate": "Delete certificate",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "The certificate of “{{name}}” will be deleted. It cannot be undone.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded."
 }

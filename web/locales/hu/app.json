@@ -6985,5 +6985,20 @@
   "Reading your class": "Az osztály beolvasása",
   "Proposing a class change": "Módosítás javaslása az osztályhoz",
   "No teacher": "Nincs tanár",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Még nincs tanári fiók. Először adjon Tanár szerepkört egy fióknak a felhasználókezelésben."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Még nincs tanári fiók. Először adjon Tanár szerepkört egy fióknak a felhasználókezelésben.",
+  "Certificates": "Tanúsítványok",
+  "Give certificate": "Tanúsítvány kiadása",
+  "View certificate": "Tanúsítvány megtekintése",
+  "Full name": "Teljes név",
+  "Program name": "Program neve",
+  "Level (optional)": "Szint (nem kötelező)",
+  "Download PDF": "PDF letöltése",
+  "Certificate code": "Tanúsítvány kódja",
+  "Issued on": "Kiadás dátuma",
+  "Issued by": "Kiadta",
+  "Program": "Program",
+  "Delete certificate": "Tanúsítvány törlése",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "„{{name}}” tanúsítványa törlődik. A művelet nem vonható vissza.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "„{{name}}” jegyei és tanúsítványai is törlődnek. A művelet nem vonható vissza.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Még nincs tanúsítvány. Az osztály tanára vagy egy rendszergazda adja ki, miután az osztály minden kvízét beadták és értékelték."
 }

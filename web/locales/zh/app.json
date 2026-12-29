@@ -6985,5 +6985,20 @@
   "Reading your class": "正在读取你的班级",
   "Proposing a class change": "正在提议班级更改",
   "No teacher": "暂无教师",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "还没有教师账号。请先在用户管理中将某个账号的角色设为教师。"
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "还没有教师账号。请先在用户管理中将某个账号的角色设为教师。",
+  "Certificates": "证书",
+  "Give certificate": "颁发证书",
+  "View certificate": "查看证书",
+  "Full name": "姓名",
+  "Program name": "课程项目名称",
+  "Level (optional)": "级别（选填）",
+  "Download PDF": "下载 PDF",
+  "Certificate code": "证书编号",
+  "Issued on": "颁发日期",
+  "Issued by": "颁发人",
+  "Program": "课程项目",
+  "Delete certificate": "删除证书",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "“{{name}}”的证书将被删除，且无法撤销。",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "这也会删除“{{name}}”的成绩和证书，且无法撤销。",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "还没有证书。班级的所有测验提交并评分后，由任课教师或管理员颁发。"
 }

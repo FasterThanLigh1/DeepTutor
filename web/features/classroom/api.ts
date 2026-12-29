@@ -77,6 +77,33 @@ export type Progress = {
   grades: Grade[];
 };
 
+export type Certificate = {
+  id: string;
+  code: string;
+  class_id: string;
+  class_name: string;
+  student: string;
+  full_name: string;
+  program: string;
+  level: string;
+  /** YYYY-MM-DD */
+  issued_on: string;
+  issued_by: string;
+  can_delete: boolean;
+};
+
+export type CertificateFields = { full_name: string; program: string; level: string };
+
+export type StudentGrades = {
+  student: string;
+  username: string;
+  completion: number;
+  grades: Grade[];
+  /** Has submitted every quiz of the class and all of them are graded. */
+  eligible: boolean;
+  certificate_id: string | null;
+};
+
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await apiFetch(apiUrl(`/api/classroom${path}`), {
     method,
@@ -129,9 +156,25 @@ export const classroom = {
     request(`/submissions/${id(submissionId)}/grades`, "PUT", { grades }),
   progress: () => request<{ classes: Progress[] }>("/my/progress"),
   grades: (classId: string) =>
-    request<{
-      students: { student: string; username: string; completion: number; grades: Grade[] }[];
-    }>(`/classes/${id(classId)}/grades`),
+    request<{ students: StudentGrades[] }>(`/classes/${id(classId)}/grades`),
+  certificates: () => request<{ certificates: Certificate[] }>("/certificates"),
+  issueCertificate: (classId: string, studentId: string, fields: CertificateFields) =>
+    request(`/classes/${id(classId)}/certificates`, "POST", { student_id: studentId, ...fields }),
+  deleteCertificate: (certificateId: string) =>
+    request(`/certificates/${id(certificateId)}`, "DELETE"),
+  downloadCertificate: async (certificateId: string, code: string) => {
+    const res = await apiFetch(apiUrl(`/api/classroom/certificates/${id(certificateId)}/pdf`));
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${code}.pdf`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   bank: (classId: string) => request<{ questions: Question[] }>(`/classes/${id(classId)}/bank`),
   addBankQuestion: (classId: string, question: Question) =>
     request(`/classes/${id(classId)}/bank`, "POST", question),

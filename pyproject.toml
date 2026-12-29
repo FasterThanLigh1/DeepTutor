@@ -121,6 +121,7 @@ deeptutor = [
     "**/*.ts",
     "**/*.tsx",
     "**/*.mjs",
+    "classroom/assets/*",
 ]
 deeptutor_cli = ["**/*.md"]
 deeptutor_web = ["**/*", ".next/**/*"]

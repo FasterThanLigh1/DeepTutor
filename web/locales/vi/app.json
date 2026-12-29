@@ -6985,5 +6985,20 @@
   "Reading your class": "Đang đọc lớp của bạn",
   "Proposing a class change": "Đang đề xuất thay đổi cho lớp",
   "No teacher": "Chưa có giáo viên",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Chưa có tài khoản giáo viên. Trước tiên, hãy đặt vai trò Giáo viên cho một tài khoản trong phần quản lý người dùng."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Chưa có tài khoản giáo viên. Trước tiên, hãy đặt vai trò Giáo viên cho một tài khoản trong phần quản lý người dùng.",
+  "Certificates": "Chứng nhận",
+  "Give certificate": "Cấp chứng nhận",
+  "View certificate": "Xem chứng nhận",
+  "Full name": "Họ và tên",
+  "Program name": "Tên chương trình",
+  "Level (optional)": "Cấp độ (không bắt buộc)",
+  "Download PDF": "Tải PDF",
+  "Certificate code": "Mã tra cứu",
+  "Issued on": "Ngày cấp",
+  "Issued by": "Người cấp",
+  "Program": "Chương trình",
+  "Delete certificate": "Xóa chứng nhận",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Chứng nhận của “{{name}}” sẽ bị xóa. Không thể hoàn tác.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Điểm và chứng nhận của “{{name}}” cũng sẽ bị xóa. Không thể hoàn tác.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Chưa có chứng nhận. Giáo viên của lớp hoặc quản trị viên sẽ cấp sau khi mọi bài kiểm tra của lớp đã được nộp và chấm."
 }

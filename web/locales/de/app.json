@@ -6985,5 +6985,20 @@
   "Reading your class": "Liest deine Klasse",
   "Proposing a class change": "Schlägt eine Änderung für die Klasse vor",
   "No teacher": "Keine Lehrkraft",
-  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Noch keine Lehrkraft-Konten. Gib zuerst einem Konto in der Benutzerverwaltung die Rolle Lehrkraft."
+  "No teacher accounts yet. Give an account the Teacher role in user management first.": "Noch keine Lehrkraft-Konten. Gib zuerst einem Konto in der Benutzerverwaltung die Rolle Lehrkraft.",
+  "Certificates": "Zertifikate",
+  "Give certificate": "Zertifikat ausstellen",
+  "View certificate": "Zertifikat ansehen",
+  "Full name": "Vollständiger Name",
+  "Program name": "Programmname",
+  "Level (optional)": "Stufe (optional)",
+  "Download PDF": "PDF herunterladen",
+  "Certificate code": "Zertifikatsnummer",
+  "Issued on": "Ausgestellt am",
+  "Issued by": "Ausgestellt von",
+  "Program": "Programm",
+  "Delete certificate": "Zertifikat löschen",
+  "The certificate of “{{name}}” will be deleted. It cannot be undone.": "Das Zertifikat von „{{name}}“ wird gelöscht. Dies kann nicht rückgängig gemacht werden.",
+  "This also deletes the grades and certificates of “{{name}}”. It cannot be undone.": "Dabei werden auch die Noten und Zertifikate von „{{name}}“ gelöscht. Dies kann nicht rückgängig gemacht werden.",
+  "No certificates yet. A class teacher or admin gives one after every quiz of the class is submitted and graded.": "Noch keine Zertifikate. Die Lehrkraft der Klasse oder ein Admin stellt eines aus, sobald alle Quizze der Klasse abgegeben und bewertet sind."
 }
