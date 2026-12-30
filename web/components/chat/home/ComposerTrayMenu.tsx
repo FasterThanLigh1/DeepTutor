@@ -1,11 +1,9 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -72,11 +70,8 @@ function roomFor(
   };
 }
 
-/** Set by a flat tray, whose buttons stay icons and are named by a tooltip. */
-export const FlatTrayContext = createContext(false);
-
 /**
- * One control in the layer under the composer: a quiet button that opens a
+ * One control in the row under the composer: a labelled button that opens a
  * short list beside the box.
  *
  * The list grows out of its button toward the page's free space and folds
@@ -88,11 +83,10 @@ export const FlatTrayContext = createContext(false);
 export function TrayMenu({
   icon,
   label,
+  caption = label,
   value,
   active = false,
-  dots,
   valueIcon,
-  fold,
   placement,
   align = "start",
   open: openProp,
@@ -101,19 +95,14 @@ export function TrayMenu({
 }: {
   icon: ReactNode;
   label: string;
-  /** What is chosen now, read after the label. */
+  /** The word shown with the icon, when the label is too long for it. */
+  caption?: string;
+  /** What is chosen now, read after the label and shown in the tooltip. */
   value?: string;
-  /** The choice differs from the default, so the value takes the accent. */
+  /** The choice differs from the default, so the icon takes the accent. */
   active?: boolean;
-  dots?: ReactNode;
-  /** Shown after the label, and kept when the button folds: what is chosen, as a mark. */
+  /** What is chosen, as a mark beside the icon. */
   valueIcon?: ReactNode;
-  /**
-   * Rest as marks only, unfolding while pointed at, focused or open. `false`
-   * shows the words for now, built the same way, so a button that starts
-   * folding mid-session — a mode just chosen — folds in place.
-   */
-  fold?: boolean;
   placement: TrayPlacement;
   /** Which edge of the button the list lines up with. */
   align?: "start" | "end";
@@ -122,7 +111,6 @@ export function TrayMenu({
   onOpenChange?: (open: boolean) => void;
   children: (close: () => void) => ReactNode;
 }) {
-  const flat = useContext(FlatTrayContext);
   const [openState, setOpenState] = useState(false);
   const [room, setRoom] = useState<Room | null>(null);
   const open = openProp ?? openState;
@@ -162,7 +150,7 @@ export function TrayMenu({
           setRoom(roomFor(trigger, placement, align));
         }
       }
-      // The tray can move while unfolding for a controlled /persona command.
+      // The composer grows as the draft does, and moves the button.
       frame = requestAnimationFrame(place);
     };
     place();
@@ -222,13 +210,11 @@ export function TrayMenu({
       className={`dt-tray-menu is-${align}`}
       onKeyDown={open ? onKeyDown : undefined}
     >
-      {/* Named on hover too: in a narrow column the tray keeps only icons.
-          A folding button names itself by unfolding instead. */}
       <Tooltip
         label={label}
         description={value}
         side={placement === "up" ? "top" : "bottom"}
-        suppressed={open || (fold !== undefined && !flat)}
+        suppressed={open}
         className="min-w-0"
       >
       <button
@@ -239,30 +225,18 @@ export function TrayMenu({
         aria-controls={open ? id : undefined}
         data-active={active || undefined}
         onClick={() => setOpen(!open)}
-        data-fold={fold || undefined}
         className="dt-tray-button"
       >
-        {icon}
-        {fold === undefined ? (
-          <>
-            <span className="dt-tray-label">{label}</span>
-            {dots}
-            {value && <span className="dt-tray-value">{value}</span>}
-            <ChevronDown size={12} strokeWidth={2} aria-hidden className="dt-tray-chevron" />
-          </>
-        ) : (
-          <>
-            <TrayReveal>
-              <span className="dt-tray-label">{label}</span>
-              {dots}
-            </TrayReveal>
-            {valueIcon && <span className="dt-tray-value-icon">{valueIcon}</span>}
-            <TrayReveal>
-              {value && <span className="dt-tray-value">{value}</span>}
-              <ChevronDown size={12} strokeWidth={2} aria-hidden className="dt-tray-chevron" />
-            </TrayReveal>
-          </>
-        )}
+        <span className="dt-tray-icons">
+          {icon}
+          {valueIcon && <span className="dt-tray-value-icon">{valueIcon}</span>}
+        </span>
+        <span aria-hidden className="dt-tray-label">
+          {caption}
+        </span>
+        <span className="sr-only">
+          {label} {value}
+        </span>
       </button>
       </Tooltip>
       {/* Escape the tray's container-query stacking context in older browsers. */}
@@ -306,21 +280,6 @@ export function TrayMenu({
         document.body,
       )}
     </div>
-  );
-}
-
-/**
- * Words a folding tray button can put away. The outer span animates its one
- * grid column between nothing and its content's width; the middle one clips;
- * the inner one carries the spacing, so a folded run leaves no gap behind.
- */
-function TrayReveal({ children }: { children: ReactNode }) {
-  return (
-    <span className="dt-tray-reveal">
-      <span>
-        <span className="dt-tray-reveal-run">{children}</span>
-      </span>
-    </span>
   );
 }
 

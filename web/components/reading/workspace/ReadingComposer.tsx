@@ -145,7 +145,6 @@ export function ReadingComposer({
     <StandaloneComposer
       focusOnOpen={false}
       docked
-      flatTray
       capabilities={capabilities}
       activeCapValue={activeCapabilityValue}
       onSelectCapability={selectCapability}

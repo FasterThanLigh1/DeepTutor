@@ -225,8 +225,6 @@ interface StandaloneComposerProps {
   docked?: boolean;
   /** A surface's own control at the far end of the tray (who answers). */
   trayEnd?: React.ReactNode;
-  /** Show the tray as a plain row under the box. See ``ComposerTray``. */
-  flatTray?: boolean;
   /**
    * Offer the partner controls (ask a partner, convene a group, consult an
    * agent). Off where who answers is already the surface's own choice.
@@ -263,7 +261,6 @@ function StandaloneComposerImpl({
   contextBudget = null,
   docked = false,
   trayEnd,
-  flatTray = false,
   partnerControls = true,
 }: StandaloneComposerProps) {
   const { t } = useTranslation();
@@ -987,7 +984,6 @@ function StandaloneComposerImpl({
         showCapabilityChip={showCapabilityChip}
         docked={docked}
         trayEnd={trayEnd}
-        flatTray={flatTray}
         onCancelStreaming={onCancelStreaming}
         prefillInputRef={prefillInputRef}
         focusInputRef={focusInputRef}

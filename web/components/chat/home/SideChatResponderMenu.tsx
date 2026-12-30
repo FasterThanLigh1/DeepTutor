@@ -71,6 +71,7 @@ export default function SideChatResponderMenu({
     <TrayMenu
       icon={<ResponderFace responder={value} agents={agents} size={14} />}
       label={t("Answered by")}
+      caption={name}
       value={name}
       active={value.kind !== "dito"}
       placement={placement}

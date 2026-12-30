@@ -325,7 +325,6 @@ export default memo(function ChatComposer({
   showCapabilityChip = true,
   docked = false,
   trayEnd,
-  flatTray = false,
   modelSelectorInTray = false,
 }: {
   taskSessionId?: string | null;
@@ -515,8 +514,6 @@ export default memo(function ChatComposer({
   docked?: boolean;
   /** A surface's own control at the far end of the tray (who answers). */
   trayEnd?: ReactNode;
-  /** Show the tray as a plain row under the box. See ``ComposerTray``. */
-  flatTray?: boolean;
   /** Move the model and reasoning pickers into the tray bar. */
   modelSelectorInTray?: boolean;
 }) {
@@ -1880,7 +1877,6 @@ export default memo(function ChatComposer({
             partners={partnerLinks}
             answer={answerMode}
             end={trayEndContent}
-            flat={flatTray}
           />
         ) : null}
       </div>

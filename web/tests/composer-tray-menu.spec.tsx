@@ -55,20 +55,23 @@ it('navigates the options and returns focus to the trigger with Escape', async (
   expect(trigger).toHaveAttribute('aria-expanded', 'false')
 })
 
-it('does not start folding the tray when dragging inside an open menu', () => {
-  const view = render(
-    <ComposerTray
-      placement="up"
-      mode={{ capabilities: CHAT_CAPABILITIES, value: '', onChange: vi.fn() }}
-    />
-  )
-  const tray = view.container.querySelector('.dt-composer-tray')!
+it('shows the name of each button and tells screen readers what is chosen', () => {
+  const props = { capabilities: CHAT_CAPABILITIES, onChange: vi.fn() }
+  const view = render(<ComposerTray placement="up" mode={{ ...props, value: '' }} />)
+  expect(screen.getByRole('button', { name: 'Mode' })).not.toHaveAttribute('data-active')
+  view.rerender(<ComposerTray placement="up" mode={{ ...props, value: 'visualize' }} />)
+  const chosen = screen.getByRole('button', { name: 'Mode Visualize' })
+  expect(chosen).toHaveAttribute('data-active')
+  expect(screen.getByText('Mode')).toBeVisible()
+  expect(screen.getByText('Mode Visualize')).toHaveClass('sr-only')
+})
+
+it('offers Visualize once even when the full catalog includes the legacy animator', () => {
+  const onChange = vi.fn()
+  render(<ComposerTray placement="down" mode={{ capabilities: CHAT_CAPABILITIES, value: '', onChange }} />)
   fireEvent.click(screen.getByRole('button', { name: 'Mode' }))
-  const option = screen.getAllByRole('option')[0]
-  fireEvent.pointerDown(option, { button: 0, pointerId: 1, clientY: 300 })
-  fireEvent.pointerMove(document.body, { pointerId: 1, clientY: 294 })
-  fireEvent.pointerMove(document.body, { pointerId: 1, clientY: 260 })
-  expect(tray).not.toHaveAttribute('data-dragging')
-  fireEvent.pointerUp(document.body, { pointerId: 1, clientY: 260 })
-  expect(tray).not.toHaveAttribute('data-folded')
+  expect(screen.getAllByText('Visualize')).toHaveLength(1)
+  expect(screen.queryByText('Math Animator')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByText('Visualize'))
+  expect(onChange).toHaveBeenCalledWith('visualize')
 })
