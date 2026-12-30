@@ -117,7 +117,7 @@ export interface ComposerInputHandle {
    * the composer, leaves it to the user to edit/send rather than
    * auto-firing the message).
    */
-  setValue: (value: string) => void;
+  setValue: (value: string, options?: { focus?: boolean }) => void;
 }
 
 export function shouldOpenAtPopup(value: string, cursorPos: number): boolean {
@@ -259,10 +259,11 @@ export const ComposerInput = memo(
           onInputChange("");
         },
         getValue: () => inputRef.current,
-        setValue: (value: string) => {
+        setValue: (value: string, { focus = true } = {}) => {
           const text = value ?? "";
           setInputBoth(text);
           onInputChange(text);
+          if (!focus) return;
           // Focus + move caret to the end so the user can immediately
           // edit or press Enter to send.
           const el = textareaRef.current;

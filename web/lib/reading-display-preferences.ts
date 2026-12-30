@@ -2,6 +2,8 @@ import { browserStorage } from "@/shared/storage";
 
 export type ReaderTheme = "auto" | "sepia" | "night";
 export type EpubSpreadMode = "none" | "auto";
+/** Turn one page at a time, or scroll down through the whole book. */
+export type EpubFlow = "paged" | "scrolled";
 
 export interface ReaderDisplayPreferences {
   fontSize: number;
@@ -9,6 +11,7 @@ export interface ReaderDisplayPreferences {
   serif: boolean;
   readerTheme: ReaderTheme;
   spreadMode: EpubSpreadMode;
+  epubFlow: EpubFlow;
 }
 
 export const DEFAULT_FONT_SIZE = 17;
@@ -24,6 +27,7 @@ export const DEFAULT_READER_DISPLAY_PREFERENCES: ReaderDisplayPreferences = {
   serif: true,
   readerTheme: "auto",
   spreadMode: "none",
+  epubFlow: "paged",
 };
 
 function bounded(
@@ -69,6 +73,7 @@ export function normaliseReaderDisplayPreferences(
         : DEFAULT_READER_DISPLAY_PREFERENCES.serif,
     readerTheme,
     spreadMode,
+    epubFlow: row.epubFlow === "scrolled" ? "scrolled" : "paged",
   };
 }
 

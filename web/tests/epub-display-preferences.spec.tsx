@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => {
     prev: vi.fn(async () => undefined),
     resize: vi.fn(),
     spread: vi.fn(),
+    getContents: vi.fn(() => []),
     destroy: vi.fn(),
     on: vi.fn(),
     off: vi.fn(),
@@ -44,7 +45,7 @@ vi.mock("epubjs", () => ({
     open: async () => undefined,
     ready: Promise.resolve(),
     renderTo: fixture.renderTo,
-    spine: { get: () => ({ href: "one.xhtml" }) },
+    spine: { spineItems: [], get: () => ({ href: "one.xhtml" }) },
     locations: fixture.locations,
     destroy: vi.fn(),
   }),
@@ -257,4 +258,70 @@ it("reports CFI progress inside the final chapter, including one-chapter books (
   expect(progress).toHaveBeenLastCalledWith(null);
   relocated({ start: { href: "one.xhtml", cfi: "epubcfi(/6/2)" }, atEnd: true });
   expect(progress).toHaveBeenLastCalledWith(1);
+});
+
+it("keeps turning pages with the arrow keys after an on-screen arrow is clicked", async () => {
+  render(
+    <EpubDocumentView
+      materialId="book"
+      unitCount={1}
+      unitRefs={[]}
+      annotations={[]}
+      jump={null}
+      onSelection={() => undefined}
+    />,
+  );
+  await waitFor(() => expect(fixture.renderTo).toHaveBeenCalled());
+  const nextButton = screen.getByRole("button", { name: "Next" });
+  await waitFor(() => {
+    fixture.rendition.next.mockClear();
+    fireEvent.click(nextButton);
+    expect(fixture.rendition.next).toHaveBeenCalled();
+  });
+
+  fixture.rendition.next.mockClear();
+  fireEvent.keyDown(nextButton, { key: "ArrowRight" });
+  expect(fixture.rendition.next).toHaveBeenCalledTimes(1);
+
+  fireEvent.keyDown(
+    screen.getByRole("button", { name: "Switch to two-page spread" }),
+    { key: "ArrowRight" },
+  );
+  expect(fixture.rendition.next).toHaveBeenCalledTimes(2);
+});
+
+it("rebuilds the book at the same place when switching to continuous scrolling", async () => {
+  fixture.renderTo.mockClear();
+  localStorage.removeItem("dt.reader.textPreferences");
+  render(
+    <EpubDocumentView
+      materialId="book"
+      unitCount={1}
+      unitRefs={[]}
+      annotations={[]}
+      jump={null}
+      onSelection={() => undefined}
+    />,
+  );
+  await waitFor(() => expect(fixture.renderTo).toHaveBeenCalledTimes(1));
+  const relocated = fixture.rendition.on.mock.calls
+    .filter(([name]) => name === "relocated")
+    .at(-1)![1] as (location: unknown) => void;
+  fireEvent.wheel(screen.getByLabelText("Immersive reading"));
+  relocated({ start: { cfi: "epubcfi(/6/8)", href: "one.xhtml" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "Switch to continuous scrolling" }));
+
+  await waitFor(() =>
+    expect(fixture.renderTo).toHaveBeenLastCalledWith(
+      expect.any(Element),
+      expect.objectContaining({ manager: "continuous", flow: "scrolled" }),
+    ),
+  );
+  await waitFor(() =>
+    expect(fixture.rendition.display).toHaveBeenLastCalledWith("epubcfi(/6/8)"),
+  );
+  expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Switch to page turning" })).toBeInTheDocument();
+  localStorage.removeItem("dt.reader.textPreferences");
 });

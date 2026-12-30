@@ -7060,5 +7060,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} agora está na Biblioteca compartilhada.",
   "{{title}} was rejected.": "{{title}} foi rejeitado.",
   "Choose from Shared Library": "Escolher da biblioteca compartilhada",
-  "This index engine cannot use this file type.": "Este mecanismo de indexação não pode usar este tipo de arquivo."
+  "This index engine cannot use this file type.": "Este mecanismo de indexação não pode usar este tipo de arquivo.",
+  "Switch to continuous scrolling": "Mudar para rolagem contínua",
+  "Switch to page turning": "Mudar para virar páginas",
+  "Go to page": "Ir para a página"
 }

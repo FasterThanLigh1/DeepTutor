@@ -7042,5 +7042,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} 已加入共享圖書館。",
   "{{title}} was rejected.": "{{title}} 已被拒絕。",
   "Choose from Shared Library": "從共享圖書館選擇",
-  "This index engine cannot use this file type.": "此索引引擎無法使用這種檔案類型。"
+  "This index engine cannot use this file type.": "此索引引擎無法使用這種檔案類型。",
+  "Switch to continuous scrolling": "切換到連續捲動",
+  "Switch to page turning": "切換到翻頁",
+  "Go to page": "跳至頁面"
 }

@@ -40,6 +40,7 @@ import {
   type MaterialDetail,
   type ReadingBookmark,
 } from "@/lib/reading-api";
+import { ReaderPageField } from "./ReaderPageField";
 import { AnnotationList } from "./AnnotationList";
 import { AnnotationPopover, type PopoverAiAction } from "./AnnotationPopover";
 import { passagePrompts } from "@/lib/reading-passage-prompts";
@@ -903,6 +904,7 @@ export function ReaderPane({
   const showAnnotations = annotationPanel ?? annotations.length > 0;
   const unitWord = material ? t(unitLabel(material.unit)) : "";
   const isEpub = material?.render_mode === "epub";
+  const showsPdf = Boolean(material?.has_raw_view) && !isEpub;
   const currentUnitTitle = isEpub
     ? material?.unit_refs.find((row) => row.locator === currentLocator)?.title
     : undefined;
@@ -1051,6 +1053,16 @@ export function ReaderPane({
                 "chapter" half of the converged title — title and indicator each
                 truncate inside their own share of the row, so together they
                 can never push the buttons past the edge. */}
+            {showsPdf ? (
+              <ReaderPageField
+                page={currentLocator}
+                total={material.unit_count}
+                onGoTo={(page) => {
+                  rememberExplicitLocation(page);
+                  requestJump(page);
+                }}
+              />
+            ) : (
             <span className="min-w-0 max-w-[45%] shrink truncate whitespace-nowrap px-1 text-[11.5px] tabular-nums text-[var(--muted-foreground)] md:max-w-none md:shrink-0">
               {isEpub ? (
                 <>
@@ -1067,6 +1079,7 @@ export function ReaderPane({
                 })
               )}
             </span>
+            )}
             {onToggleBookmark && (
               <HeaderButton
                 icon={bookmarkedHere ? BookmarkCheck : Bookmark}

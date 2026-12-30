@@ -14,6 +14,7 @@ import type { WorkspaceResourceOption } from "@/lib/workspaces-api";
 import type { CapabilityDef } from "@/features/capabilities/presentation";
 import { useCapabilityLabel } from "@/features/ui-layout/tokens";
 import {
+  FlatTrayContext,
   TrayFoot,
   TrayList,
   TrayMenu,
@@ -136,6 +137,7 @@ export function ComposerTray({
   partners,
   answer,
   end,
+  flat = false,
 }: {
   /** Lists open toward the page's free space: below on the home screen, above in a conversation. */
   placement: TrayPlacement;
@@ -147,10 +149,32 @@ export function ComposerTray({
   answer?: AnswerModeProps;
   /** A surface's own control for the far end, where who answers sits. */
   end?: ReactNode;
+  /** A plain row under the box, for narrow panes. It never folds away. */
+  flat?: boolean;
 }) {
   const { t } = useTranslation();
   const rowId = useId();
   const fold = useTrayFold(Boolean(answer?.open));
+  const menus = (
+    <>
+      {mode && <ModeMenu {...mode} placement={placement} />}
+      {resources && controls?.skills !== false && <SkillsMenu {...resources} placement={placement} />}
+      {resources && controls?.mcp !== false && <ConnectorsMenu {...resources} placement={placement} />}
+      {create && controls?.create !== false && <CreateMenu {...create} placement={placement} />}
+      {partners && controls?.partners !== false && <PartnerLinkMenu {...partners} placement={placement} />}
+      {answer && controls?.preferences !== false && <AnswerModeMenu {...answer} placement={placement} />}
+      {end}
+    </>
+  );
+  if (flat) {
+    return (
+      <FlatTrayContext.Provider value={true}>
+        <div className="dt-composer-tray" data-flat="" data-placement={placement}>
+          <div className="dt-tray-bar">{menus}</div>
+        </div>
+      </FlatTrayContext.Provider>
+    );
+  }
   const gripLabel = fold.away ? t("Expand") : t("Collapse");
   return (
     <m.div
@@ -177,13 +201,7 @@ export function ComposerTray({
         />
       </Tooltip>
       <div id={rowId} className="dt-tray-bar" inert={fold.away}>
-        {mode && <ModeMenu {...mode} placement={placement} />}
-        {resources && controls?.skills !== false && <SkillsMenu {...resources} placement={placement} />}
-        {resources && controls?.mcp !== false && <ConnectorsMenu {...resources} placement={placement} />}
-        {create && controls?.create !== false && <CreateMenu {...create} placement={placement} />}
-        {partners && controls?.partners !== false && <PartnerLinkMenu {...partners} placement={placement} />}
-        {answer && controls?.preferences !== false && <AnswerModeMenu {...answer} placement={placement} />}
-        {end}
+        {menus}
       </div>
     </m.div>
   );

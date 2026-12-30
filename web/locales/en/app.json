@@ -7042,5 +7042,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} is now in the Shared Library.",
   "{{title}} was rejected.": "{{title}} was rejected.",
   "Choose from Shared Library": "Choose from Shared Library",
-  "This index engine cannot use this file type.": "This index engine cannot use this file type."
+  "This index engine cannot use this file type.": "This index engine cannot use this file type.",
+  "Switch to continuous scrolling": "Switch to continuous scrolling",
+  "Switch to page turning": "Switch to page turning",
+  "Go to page": "Go to page"
 }

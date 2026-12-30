@@ -7042,5 +7042,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} bekerült a Közös könyvtárba.",
   "{{title}} was rejected.": "{{title}} el lett utasítva.",
   "Choose from Shared Library": "Választás a közös könyvtárból",
-  "This index engine cannot use this file type.": "Ez az indexelőmotor nem tudja használni ezt a fájltípust."
+  "This index engine cannot use this file type.": "Ez az indexelőmotor nem tudja használni ezt a fájltípust.",
+  "Switch to continuous scrolling": "Váltás folyamatos görgetésre",
+  "Switch to page turning": "Váltás lapozásra",
+  "Go to page": "Ugrás oldalra"
 }

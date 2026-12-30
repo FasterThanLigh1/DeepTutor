@@ -7042,5 +7042,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} が共有ライブラリに追加されました。",
   "{{title}} was rejected.": "{{title}} を却下しました。",
   "Choose from Shared Library": "共有ライブラリから選ぶ",
-  "This index engine cannot use this file type.": "このインデックスエンジンでは、このファイル形式を使用できません。"
+  "This index engine cannot use this file type.": "このインデックスエンジンでは、このファイル形式を使用できません。",
+  "Switch to continuous scrolling": "連続スクロールに切り替える",
+  "Switch to page turning": "ページめくりに切り替える",
+  "Go to page": "ページへ移動"
 }

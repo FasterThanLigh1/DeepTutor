@@ -34,6 +34,7 @@ import {
   loadReaderDisplayPreferences,
   readerDisplayShortcut,
   saveReaderDisplayPreferences,
+  type EpubFlow,
   type EpubSpreadMode,
   type ReaderDisplayPreferences,
   type ReaderTheme,
@@ -136,6 +137,7 @@ export function TextUnitView({
   const [serif, setSerif] = useState(true);
   const [readerTheme, setReaderTheme] = useState<ReaderTheme>("auto");
   const [spreadMode, setSpreadMode] = useState<EpubSpreadMode>("none");
+  const [epubFlow, setEpubFlow] = useState<EpubFlow>("paged");
   const isWebMarkdown = contentFormat === "web_markdown";
   const [lightbox, setLightbox] = useState<{
     images: LightboxImage[];
@@ -184,21 +186,23 @@ export function TextUnitView({
     setSerif(value.serif);
     setReaderTheme(value.readerTheme);
     setSpreadMode(value.spreadMode);
+    setEpubFlow(value.epubFlow);
   }, []);
 
   const updatePreferences = useCallback(
     (
       next: Partial<ReaderDisplayPreferences>,
     ) => {
-      const merged = { fontSize, lineWidth, serif, readerTheme, spreadMode, ...next };
+      const merged = { fontSize, lineWidth, serif, readerTheme, spreadMode, epubFlow, ...next };
       setFontSize(merged.fontSize);
       setLineWidth(merged.lineWidth);
       setSerif(merged.serif);
       setReaderTheme(merged.readerTheme);
       setSpreadMode(merged.spreadMode);
+      setEpubFlow(merged.epubFlow);
       saveReaderDisplayPreferences(merged);
     },
-    [fontSize, lineWidth, readerTheme, serif, spreadMode],
+    [epubFlow, fontSize, lineWidth, readerTheme, serif, spreadMode],
   );
 
   const changeFontSize = useCallback(
@@ -524,7 +528,7 @@ export function TextUnitView({
           root.focus({ preventScroll: true });
         }
       }}
-      className="flex h-full flex-col"
+      className={`flex h-full flex-col ${paperSheet ? "" : "dt-reading-paper"}`}
       style={
         readerTheme === "sepia"
           ? { background: "#f4ecd8", color: "#473c2c" }
@@ -533,7 +537,7 @@ export function TextUnitView({
             // A desk, not a page — the page is the article below, the same
             // relationship a scrolled PDF already has between its grey field
             // and the white sheets on it. Sepia and Night are whole-surface
-            // paper by design, so they keep painting edge to edge.
+            // paper by design, so they fill the reader's sheet.
             : { background: "var(--secondary)" }
       }
     >
@@ -555,7 +559,7 @@ export function TextUnitView({
             never hides the only way to reach the next section. */}
         <div className="min-w-0 flex-1 overflow-x-auto">
           <ReaderDisplayControls
-            preferences={{ fontSize, lineWidth, serif, readerTheme, spreadMode }}
+            preferences={{ fontSize, lineWidth, serif, readerTheme, spreadMode, epubFlow }}
             onChange={updatePreferences}
           />
         </div>

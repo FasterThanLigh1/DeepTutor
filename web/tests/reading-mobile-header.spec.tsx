@@ -110,13 +110,10 @@ describe("reader header below 768px", () => {
     expect(title.className).toContain("flex-1");
     expect(title.className).toContain("truncate");
 
-    const position = screen.getByText(/1\s*\/\s*10/);
-    expect(position.className).toContain("min-w-0");
-    expect(position.className).toContain("truncate");
-    expect(position.className).toContain("max-w-[45%]");
-    // Desktop keeps the indicator unconstrained — the bound is mobile-only.
-    expect(position.className).toContain("md:max-w-none");
-    expect(position.className).toContain("md:shrink-0");
+    const position = screen.getByRole("textbox", { name: "Go to page" }).parentElement!;
+    expect(position).toHaveTextContent("/ 10");
+    // Only as wide as its digits, so it keeps its size and the title gives way.
+    expect(position.className).toContain("shrink-0");
 
     // The four controls that stay: back, bookmark, more — all fixed-width.
     for (const name of ["Back", /Bookmark this page/, "More"]) {

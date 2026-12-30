@@ -918,5 +918,8 @@
   "{{title}} was rejected.": "{{title}}: 거절되었습니다.",
   "Choose from Shared Library": "공유 도서관에서 선택",
   "This index engine cannot use this file type.": "이 인덱스 엔진은 이 파일 형식을 사용할 수 없습니다.",
-  "{{count}} selected": "{{count}}개 선택됨"
+  "{{count}} selected": "{{count}}개 선택됨",
+  "Switch to continuous scrolling": "연속 스크롤로 전환",
+  "Switch to page turning": "페이지 넘기기로 전환",
+  "Go to page": "페이지로 이동"
 }

@@ -315,6 +315,7 @@ export default memo(function ChatComposer({
   onCancelStreaming,
   prefillInputRef,
   focusInputRef,
+  focusOnOpen = true,
   queueWhileStreaming = false,
   inputDisabled = false,
   inputFooter,
@@ -324,6 +325,7 @@ export default memo(function ChatComposer({
   showCapabilityChip = true,
   docked = false,
   trayEnd,
+  flatTray = false,
   modelSelectorInTray = false,
 }: {
   taskSessionId?: string | null;
@@ -481,6 +483,8 @@ export default memo(function ChatComposer({
   prefillInputRef?: React.MutableRefObject<((text: string) => void) | null>;
   /** Receives a function that puts the caret in the textarea. */
   focusInputRef?: React.MutableRefObject<(() => void) | null>;
+  /** Whether the box takes the cursor when the conversation opens. */
+  focusOnOpen?: boolean;
   /** Let a message be sent while a turn runs; the surface queues it. */
   queueWhileStreaming?: boolean;
   /** Block admission while the target session is loading or failed to load. */
@@ -511,6 +515,8 @@ export default memo(function ChatComposer({
   docked?: boolean;
   /** A surface's own control at the far end of the tray (who answers). */
   trayEnd?: ReactNode;
+  /** Show the tray as a plain row under the box. See ``ComposerTray``. */
+  flatTray?: boolean;
   /** Move the model and reasoning pickers into the tray bar. */
   modelSelectorInTray?: boolean;
 }) {
@@ -546,6 +552,7 @@ export default memo(function ChatComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const restoreFocusOnReturnRef = useRef(false);
   const inputHandleRef = useRef<ComposerInputHandle>(null);
+  const focusOnOpenRef = useRef(focusOnOpen);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const draftAttachmentsRef = useRef(attachments);
@@ -659,7 +666,9 @@ export default memo(function ChatComposer({
           // Restoring is not user input; don't queue a save that would write
           // the draft straight back to storage.
           suppressDraftSaveRef.current = true;
-          inputHandleRef.current?.setValue(restoredText);
+          inputHandleRef.current?.setValue(restoredText, {
+            focus: focusOnOpenRef.current,
+          });
           queueMicrotask(() => {
             suppressDraftSaveRef.current = false;
           });
@@ -857,8 +866,8 @@ export default memo(function ChatComposer({
   }, [focusTextarea]);
 
   useEffect(() => {
-    if (!hasMessages) focusTextarea();
-  }, [hasMessages, focusTextarea]);
+    if (focusOnOpen && !hasMessages) focusTextarea();
+  }, [focusOnOpen, hasMessages, focusTextarea]);
 
   const handleSelectCapability = useCallback(
     (value: string) => {
@@ -1871,6 +1880,7 @@ export default memo(function ChatComposer({
             partners={partnerLinks}
             answer={answerMode}
             end={trayEndContent}
+            flat={flatTray}
           />
         ) : null}
       </div>

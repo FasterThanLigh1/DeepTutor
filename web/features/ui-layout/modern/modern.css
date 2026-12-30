@@ -368,6 +368,7 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
 :root[data-ui-layout="modern"] .dt-composer-surface textarea,
 :root[data-ui-layout="modern"] .dt-composer-surface .dt-composer-lead { font-size: 15.5px; line-height: 1.6; letter-spacing: -0.003em; }
 :root[data-ui-layout="modern"] .dt-composer-surface textarea::placeholder { color: rgb(var(--dt-ink) / 0.4); }
+:root[data-ui-layout="modern"] [data-reading-composer] .dt-composer-surface textarea::placeholder { color: var(--muted-foreground); }
 /* Glass --card is translucent; keep the surface opaque so the tucked tray
    does not show through the composer (#2329). */
 :root[data-ui-layout="modern"].theme-glass .dt-composer-surface {
@@ -586,6 +587,18 @@ button.dt-record-toggle:focus-visible { outline: 2px solid var(--ring); outline-
   .dt-tray-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .dt-tray-button { padding: 0 8px; }
 }
+/* Flat: a plain row of tools under the box, for panes too narrow for the
+   tucked sheet to read as one. Buttons stay icons; a tooltip names them. */
+.dt-composer-tray[data-flat] {
+  top: 0; margin-top: 4px; padding: 0 12px; border-radius: 0;
+  background: transparent; box-shadow: none;
+}
+.dt-composer-tray[data-flat] .dt-tray-button,
+.dt-composer-tray[data-flat] .dt-tray-button:has(.dt-tray-reveal) { justify-content: center; gap: 4px; min-width: 32px; height: 32px; padding: 0 8px; }
+.dt-composer-tray[data-flat] .dt-tray-button > svg:first-child { width: 16px; height: 16px; }
+.dt-composer-tray[data-flat] .dt-tray-button { position: relative; }
+.dt-composer-tray[data-flat] .dt-tray-chevron { display: none; }
+.dt-composer-tray[data-flat] :is(.dt-tray-reveal, .dt-tray-label, .dt-tray-value) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) {
   .dt-lead-token, .dt-lead-more, .dt-tray-budget { animation: none; }
   .dt-tray-check, .dt-tray-chevron, .dt-lead-icon > svg, .dt-tray-grip::before,
@@ -843,6 +856,13 @@ a.dt-panel-row:hover, button.dt-panel-row:hover, .dt-panel-row[aria-pressed="tru
     margin: 10px 10px 10px 0; overflow: hidden; border-radius: 16px;
     background: var(--background); box-shadow: var(--dt-shadow-sm);
   }
+  /* A book that paints its own page is a sheet too, framed like the companion. */
+  :root[data-ui-layout="modern"] .dt-reading-desk .dt-reading-canvas:has(.dt-reading-paper) {
+    margin: 0 10px 10px; border-radius: 16px;
+    background: var(--background); box-shadow: var(--dt-shadow-sm);
+  }
+  /* The resize handle between the sheets already takes 5px of the gap. */
+  :root[data-ui-layout="modern"] .dt-reading-desk .dt-reading-canvas:has(.dt-reading-paper):has(~ .dt-reading-companion) { margin-right: 5px; }
 }
 /* The bar names the document only when one is open. */
 .dt-reading-bar:has(.dt-reader-head-slot:empty) .dt-reading-crumb-sep { display: none; }

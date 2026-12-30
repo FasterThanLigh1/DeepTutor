@@ -42,7 +42,13 @@ beforeEach(() => {
   draftLocation.current = { workspaceId: "ws_test", pathname: "/chat" };
 });
 
-function Harness({ onSend = () => {} }: { onSend?: (content: string) => void }) {
+function Harness({
+  onSend = () => {},
+  focusOnOpen,
+}: {
+  onSend?: (content: string) => void;
+  focusOnOpen?: boolean;
+}) {
   const composerRef = useRef<HTMLDivElement>(null);
   const capMenuRef = useRef<HTMLDivElement>(null);
   const capBtnRef = useRef<HTMLButtonElement>(null);
@@ -51,6 +57,7 @@ function Harness({ onSend = () => {} }: { onSend?: (content: string) => void }) 
   const dragCounter = useRef(0);
   return (
     <ChatComposer
+      focusOnOpen={focusOnOpen}
       composerRef={composerRef}
       capMenuRef={capMenuRef}
       capBtnRef={capBtnRef}
@@ -510,4 +517,20 @@ it("keeps input typed while a workspace-switch save is pending", async () => {
     await act(async () => {});
     expect(stored).toBe("typed during save");
   } finally {vi.useRealTimers();}
+});
+
+it.each([
+  { focusOnOpen: undefined, focused: true },
+  { focusOnOpen: false, focused: false },
+])("restores a draft with focusOnOpen=$focusOnOpen", async ({ focusOnOpen, focused }) => {
+  drafts.read.mockResolvedValue({ text: "stored", attachments: [] });
+  drafts.save.mockResolvedValue(undefined);
+  render(<Harness focusOnOpen={focusOnOpen} />);
+  await act(async () => {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  });
+
+  const input = screen.getByRole("textbox");
+  expect(input).toHaveValue("stored");
+  expect(document.activeElement === input).toBe(focused);
 });

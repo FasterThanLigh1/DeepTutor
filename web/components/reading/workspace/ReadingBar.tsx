@@ -35,6 +35,7 @@ function BarButton({
   disabled = false,
   pressed,
   expanded,
+  readerControl = false,
   children,
 }: {
   label: string;
@@ -43,6 +44,8 @@ function BarButton({
   disabled?: boolean;
   pressed?: boolean;
   expanded?: boolean;
+  /** Arrow keys still move the book while this button has the focus. */
+  readerControl?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -54,6 +57,7 @@ function BarButton({
         aria-label={label}
         aria-pressed={pressed}
         aria-expanded={expanded}
+        data-epub-reader-controls={readerControl || undefined}
         className={`${ICON_BUTTON} ${
           active
             ? "text-[var(--primary)]"
@@ -153,6 +157,7 @@ export function ReadingBar({
         onClick={onToggleNavigator}
         active={navigatorOpen}
         expanded={navigatorOpen}
+        readerControl
       >
         {navigatorOpen ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
       </BarButton>
@@ -199,6 +204,7 @@ export function ReadingBar({
           onClick={onToggleLearning}
           active={learning}
           pressed={learning}
+          readerControl
         >
           {learning ? <Minimize2 size={14} /> : <Expand size={14} />}
         </BarButton>

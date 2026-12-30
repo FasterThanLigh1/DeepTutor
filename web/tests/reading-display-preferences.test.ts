@@ -40,6 +40,7 @@ test("reset includes typography and theme preferences", () => {
     serif: true,
     readerTheme: "auto",
     spreadMode: "none",
+    epubFlow: "paged",
   });
   assert.match(
     reader,
@@ -55,6 +56,7 @@ test("stored preferences are bounded and malformed values fall back", () => {
       serif: false,
       readerTheme: "night",
       spreadMode: "auto",
+      epubFlow: "scrolled",
     }),
     {
       fontSize: 28,
@@ -62,6 +64,7 @@ test("stored preferences are bounded and malformed values fall back", () => {
       serif: false,
       readerTheme: "night",
       spreadMode: "auto",
+      epubFlow: "scrolled",
     },
   );
   assert.deepEqual(
@@ -72,6 +75,7 @@ test("stored preferences are bounded and malformed values fall back", () => {
       serif: true,
       readerTheme: "auto",
       spreadMode: "none",
+      epubFlow: "paged",
     },
   );
 });
@@ -117,6 +121,8 @@ test("reader display copy is translated", () => {
     "Change reading theme",
     "Switch to two-page spread",
     "Switch to single-page view",
+    "Switch to continuous scrolling",
+    "Switch to page turning",
   ]) {
     const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     assert.match(en, new RegExp(`"${escaped}": "`));

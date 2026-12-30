@@ -124,3 +124,14 @@ it('comes out for a list opened from elsewhere, without unfolding for good', () 
   act(() => view.rerender(<ComposerTray placement="down" answer={{ open: false, onOpenChange }} />))
   expect(view.tray).toHaveAttribute('data-folded')
 })
+
+it('stays open as a plain row in a narrow pane, even when folded elsewhere', () => {
+  localStorage.setItem(KEY, 'folded')
+  const { container } = render(
+    <ComposerTray flat placement="up" mode={{ capabilities: CHAT_CAPABILITIES, value: '', onChange: vi.fn() }} />,
+  )
+  expect(container.querySelector('.dt-composer-tray')).toHaveAttribute('data-flat')
+  expect(container.querySelector('[inert]')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Expand' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Mode' })).toBeInTheDocument()
+})

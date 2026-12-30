@@ -7078,5 +7078,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} – dodano do Wspólnej biblioteki.",
   "{{title}} was rejected.": "{{title}} – odrzucono.",
   "Choose from Shared Library": "Wybierz ze wspólnej biblioteki",
-  "This index engine cannot use this file type.": "Ten silnik indeksowania nie obsługuje tego typu pliku."
+  "This index engine cannot use this file type.": "Ten silnik indeksowania nie obsługuje tego typu pliku.",
+  "Switch to continuous scrolling": "Przełącz na ciągłe przewijanie",
+  "Switch to page turning": "Przełącz na przewracanie stron",
+  "Go to page": "Przejdź do strony"
 }

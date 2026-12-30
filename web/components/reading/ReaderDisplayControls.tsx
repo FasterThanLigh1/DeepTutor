@@ -3,6 +3,7 @@
 import {
   ALargeSmall,
   Columns2,
+  GalleryVertical,
   Minus,
   Plus,
   RotateCcw,
@@ -58,14 +59,14 @@ export function PreferenceButton({
 export function ReaderDisplayControls({
   preferences,
   onChange,
-  showSpread = false,
+  showEpubLayout = false,
 }: {
   preferences: ReaderDisplayPreferences;
   onChange: (next: Partial<ReaderDisplayPreferences>) => void;
-  showSpread?: boolean;
+  showEpubLayout?: boolean;
 }) {
   const { t } = useTranslation();
-  const { fontSize, lineWidth, serif, readerTheme, spreadMode } = preferences;
+  const { fontSize, lineWidth, serif, readerTheme, spreadMode, epubFlow } = preferences;
 
   return (
     <div className="flex shrink-0 items-center gap-0.5">
@@ -117,19 +118,34 @@ export function ReaderDisplayControls({
           })
         }
       />
-      {showSpread && (
-        <PreferenceButton
-          label={
-            spreadMode === "none"
-              ? t("Switch to two-page spread")
-              : t("Switch to single-page view")
-          }
-          icon={Columns2}
-          active={spreadMode === "auto"}
-          onClick={() =>
-            onChange({ spreadMode: spreadMode === "none" ? "auto" : "none" })
-          }
-        />
+      {showEpubLayout && (
+        <>
+          <PreferenceButton
+            label={
+              spreadMode === "none"
+                ? t("Switch to two-page spread")
+                : t("Switch to single-page view")
+            }
+            icon={Columns2}
+            active={spreadMode === "auto"}
+            disabled={epubFlow === "scrolled"}
+            onClick={() =>
+              onChange({ spreadMode: spreadMode === "none" ? "auto" : "none" })
+            }
+          />
+          <PreferenceButton
+            label={
+              epubFlow === "paged"
+                ? t("Switch to continuous scrolling")
+                : t("Switch to page turning")
+            }
+            icon={GalleryVertical}
+            active={epubFlow === "scrolled"}
+            onClick={() =>
+              onChange({ epubFlow: epubFlow === "paged" ? "scrolled" : "paged" })
+            }
+          />
+        </>
       )}
       <PreferenceButton
         label={t("Reset reading display")}

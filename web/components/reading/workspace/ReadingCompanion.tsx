@@ -465,7 +465,7 @@ export function ReadingCompanion({
       <div
         ref={composerBoxRef}
         data-reading-composer=""
-        className="shrink-0 pt-1"
+        className="mx-auto w-full max-w-[960px] shrink-0 pt-1"
       >
         {!!linkedSessionIds.length && (
           <div className="mx-4 mb-2 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">

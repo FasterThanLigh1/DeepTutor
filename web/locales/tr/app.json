@@ -7042,5 +7042,8 @@
   "{{title}} is now in the Shared Library.": "{{title}} artık Ortak Kütüphane'de.",
   "{{title}} was rejected.": "{{title}} reddedildi.",
   "Choose from Shared Library": "Ortak Kütüphaneden seç",
-  "This index engine cannot use this file type.": "Bu dizin motoru bu dosya türünü kullanamaz."
+  "This index engine cannot use this file type.": "Bu dizin motoru bu dosya türünü kullanamaz.",
+  "Switch to continuous scrolling": "Sürekli kaydırmaya geç",
+  "Switch to page turning": "Sayfa çevirmeye geç",
+  "Go to page": "Sayfaya git"
 }

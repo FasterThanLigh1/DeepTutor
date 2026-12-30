@@ -3,7 +3,9 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown, Search } from "lucide-react";
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -70,6 +72,9 @@ function roomFor(
   };
 }
 
+/** Set by a flat tray, whose buttons stay icons and are named by a tooltip. */
+export const FlatTrayContext = createContext(false);
+
 /**
  * One control in the layer under the composer: a quiet button that opens a
  * short list beside the box.
@@ -117,6 +122,7 @@ export function TrayMenu({
   onOpenChange?: (open: boolean) => void;
   children: (close: () => void) => ReactNode;
 }) {
+  const flat = useContext(FlatTrayContext);
   const [openState, setOpenState] = useState(false);
   const [room, setRoom] = useState<Room | null>(null);
   const open = openProp ?? openState;
@@ -222,7 +228,7 @@ export function TrayMenu({
         label={label}
         description={value}
         side={placement === "up" ? "top" : "bottom"}
-        suppressed={open || fold !== undefined}
+        suppressed={open || (fold !== undefined && !flat)}
         className="min-w-0"
       >
       <button

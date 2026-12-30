@@ -210,6 +210,8 @@ interface StandaloneComposerProps {
   agentsAvailable?: boolean;
   /** Receives a function that drops text into the textarea (ask_user chips). */
   prefillInputRef?: React.MutableRefObject<((text: string) => void) | null>;
+  /** Whether the box takes the cursor when the conversation opens. */
+  focusOnOpen?: boolean;
   /** Attachments handed in from outside (a quoted selection), added once per
    *  ``id`` — the composer then owns them like any it picked itself. */
   seedAttachments?: { id: number; attachments: PendingAttachment[] } | null;
@@ -223,6 +225,8 @@ interface StandaloneComposerProps {
   docked?: boolean;
   /** A surface's own control at the far end of the tray (who answers). */
   trayEnd?: React.ReactNode;
+  /** Show the tray as a plain row under the box. See ``ComposerTray``. */
+  flatTray?: boolean;
   /**
    * Offer the partner controls (ask a partner, convene a group, consult an
    * agent). Off where who answers is already the surface's own choice.
@@ -254,10 +258,12 @@ function StandaloneComposerImpl({
   onResourceSelectionChange,
   agentsAvailable = false,
   prefillInputRef,
+  focusOnOpen,
   seedAttachments = null,
   contextBudget = null,
   docked = false,
   trayEnd,
+  flatTray = false,
   partnerControls = true,
 }: StandaloneComposerProps) {
   const { t } = useTranslation();
@@ -981,9 +987,11 @@ function StandaloneComposerImpl({
         showCapabilityChip={showCapabilityChip}
         docked={docked}
         trayEnd={trayEnd}
+        flatTray={flatTray}
         onCancelStreaming={onCancelStreaming}
         prefillInputRef={prefillInputRef}
         focusInputRef={focusInputRef}
+        focusOnOpen={focusOnOpen}
         inputPlaceholder={inputPlaceholder}
         inputPlaceholderCompletion={inputPlaceholderCompletion}
         inputHeader={inputHeader}
