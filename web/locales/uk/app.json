@@ -7112,5 +7112,15 @@
   "Show work for": "Показати роботу для",
   "New answers to mark in {{quiz}}": "Нові відповіді на перевірку: {{quiz}}",
   "{{quiz}} has been graded": "Оцінено: {{quiz}}",
-  "Choose a teacher": "Виберіть учителя"
+  "Choose a teacher": "Виберіть учителя",
+  "Priority": "Пріоритет",
+  "Required class": "Обовʼязковий клас",
+  "Recommended class": "Рекомендований клас",
+  "Who is it for?": "Для кого?",
+  "All students": "Усі учні",
+  "Students with these jobs": "Учні з цими посадами",
+  "No account has a job yet. Add jobs in user management first.": "У жодному обліковому записі ще немає посади. Спершу додайте посади в керуванні користувачами.",
+  "Saving adds these students to the class.": "Після збереження цих учнів буде додано до класу.",
+  "Finished": "Завершено",
+  "Ask an admin to add you to this class.": "Попросіть адміністратора додати вас до цього класу."
 }

@@ -7094,5 +7094,15 @@
   "Show work for": "Mostrar trabalho de",
   "New answers to mark in {{quiz}}": "Novas respostas para corrigir em {{quiz}}",
   "{{quiz}} has been graded": "{{quiz}} foi corrigido",
-  "Choose a teacher": "Escolha um professor"
+  "Choose a teacher": "Escolha um professor",
+  "Priority": "Prioridade",
+  "Required class": "Turma obrigatória",
+  "Recommended class": "Turma recomendada",
+  "Who is it for?": "Para quem é?",
+  "All students": "Todos os alunos",
+  "Students with these jobs": "Alunos com estes cargos",
+  "No account has a job yet. Add jobs in user management first.": "Nenhuma conta tem um cargo ainda. Adicione cargos primeiro na gestão de usuários.",
+  "Saving adds these students to the class.": "Ao salvar, estes alunos são adicionados à turma.",
+  "Finished": "Concluída",
+  "Ask an admin to add you to this class.": "Peça a um administrador para adicionar você a esta turma."
 }

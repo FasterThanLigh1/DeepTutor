@@ -79,6 +79,28 @@ class MyGradesTool(_PromptHintsMixin, BaseTool):
         return ToolResult(content="\n".join(lines) or "You are not in any class.")
 
 
+def _priority_lines(classes: list[dict[str, Any]]) -> list[str]:
+    """Unfinished required classes, then recommended ones."""
+    headings = {
+        "required": (
+            "Required and not finished. Tell the user to finish these first, "
+            "because they are required:"
+        ),
+        "recommended": "Recommended for the user's role, after any required ones:",
+    }
+    lines: list[str] = []
+    for priority, heading in headings.items():
+        rows = [row for row in classes if row["priority"] == priority and not row["finished"]]
+        if rows:
+            lines.append(heading)
+        for row in rows:
+            if row["member"]:
+                lines.append(f"- [{row['name']}](/classes/{row['id']})")
+            else:
+                lines.append(f"- {row['name']} (not in it yet: they must ask an admin to add them)")
+    return lines
+
+
 def _guideline_lines(row: dict[str, Any]) -> list[str]:
     from deeptutor.classroom.guideline import next_step, steps_of
 
@@ -107,10 +129,12 @@ class StudyGuidelineTool(_PromptHintsMixin, BaseTool):
         return ToolDefinition(
             name="study_guideline",
             description=(
-                "Read the study guideline the teacher wrote for each of the user's classes: "
-                "the ordered steps, which ones the user ticked as done, and the next step. "
-                "Call it whenever the user asks what to learn, where to start or what comes "
-                "next in a class or course, and guide them in the teacher's order."
+                "Read which classes the user must finish first because they are required, which "
+                "are recommended for their role, and the study guideline of each class: the "
+                "ordered steps, which ones the user ticked as done, and the next step. "
+                "Always call it when the user asks what to learn or study, where to start or "
+                "what comes next, even if they name no class. Put unfinished required classes "
+                "first, and guide them in the teacher's order."
             ),
             parameters=[],
         )
@@ -118,8 +142,13 @@ class StudyGuidelineTool(_PromptHintsMixin, BaseTool):
     async def execute(self, **kwargs: Any) -> ToolResult:
         from deeptutor.classroom import get_classroom_service
 
-        rows = get_classroom_service().my_guidelines(_session_user())
-        sections = ["\n".join(_guideline_lines(row)) for row in rows]
+        user, service = _session_user(), get_classroom_service()
+        classes = service.my_classes(user)
+        guidelines = {row["class_id"]: row for row in service.my_guidelines(user)}
+        rows = [guidelines[row["id"]] for row in classes if row["id"] in guidelines]
+        priorities = _priority_lines(classes)
+        sections = ["\n".join(priorities)] if priorities else []
+        sections += ["\n".join(_guideline_lines(row)) for row in rows]
         return ToolResult(content="\n\n".join(sections) or "You are not in any class.")
 
 

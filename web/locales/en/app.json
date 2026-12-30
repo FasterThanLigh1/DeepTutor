@@ -7076,5 +7076,15 @@
   "Show work for": "Show work for",
   "New answers to mark in {{quiz}}": "New answers to mark in {{quiz}}",
   "{{quiz}} has been graded": "{{quiz}} has been graded",
-  "Choose a teacher": "Choose a teacher"
+  "Choose a teacher": "Choose a teacher",
+  "Priority": "Priority",
+  "Required class": "Required class",
+  "Recommended class": "Recommended class",
+  "Who is it for?": "Who is it for?",
+  "All students": "All students",
+  "Students with these jobs": "Students with these jobs",
+  "No account has a job yet. Add jobs in user management first.": "No account has a job yet. Add jobs in user management first.",
+  "Saving adds these students to the class.": "Saving adds these students to the class.",
+  "Finished": "Finished",
+  "Ask an admin to add you to this class.": "Ask an admin to add you to this class."
 }

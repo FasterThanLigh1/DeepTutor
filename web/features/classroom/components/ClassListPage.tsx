@@ -3,21 +3,28 @@
 import { Award } from "lucide-react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { classroom, type Progress } from "../api";
+import { StatusChip } from "@/shared/ui/StatusChip";
+import { classroom, type MyClass, type Progress } from "../api";
 import AdminOverview from "./AdminOverview";
 import CreateClassForm from "./CreateClassForm";
-import { CARD, MUTED, Page, Score, useLoad } from "./shared";
+import { CARD, MUTED, PRIORITY_LABELS, Page, Score, useLoad } from "./shared";
 import TeacherDashboard from "./TeacherDashboard";
 
 async function load() {
   const list = await classroom.classes();
   const isAdmin = list.dashboard === "admin";
   const isTeacher = list.dashboard === "teacher";
+  const isStudent = !list.dashboard;
+  const [mine, progress] = await Promise.all([
+    isStudent ? classroom.myClasses() : null,
+    isStudent ? classroom.progress() : null,
+  ]);
   return {
     ...list,
+    mine: mine?.classes ?? [],
     overview: isAdmin ? await classroom.schoolOverview() : null,
     board: isTeacher ? await classroom.teacherBoard() : null,
-    progress: list.dashboard ? [] : (await classroom.progress()).classes,
+    progress: progress?.classes ?? [],
   };
 }
 
@@ -42,7 +49,7 @@ export default function ClassListPage() {
         />
       )}
       {data &&
-        (data.classes.length === 0 ? (
+        ((data.dashboard ? data.classes : data.mine).length === 0 ? (
           <p className={MUTED}>{t(emptyMessage(data))}</p>
         ) : data.overview ? (
           <AdminOverview
@@ -53,7 +60,7 @@ export default function ClassListPage() {
         ) : data.board ? (
           <TeacherDashboard board={data.board} />
         ) : (
-          <StudentClasses classes={data.classes} progress={data.progress} />
+          <StudentClasses classes={data.mine} progress={data.progress} />
         ))}
     </Page>
   );
@@ -70,7 +77,7 @@ function StudentClasses({
   classes,
   progress,
 }: {
-  classes: { id: string; name: string }[];
+  classes: MyClass[];
   progress: Progress[];
 }) {
   const { t } = useTranslation();
@@ -78,9 +85,24 @@ function StudentClasses({
     const mine = progress.find((row) => row.class_id === item.id);
     return (
       <section key={item.id} className={CARD}>
-        <Link href={`/classes/${item.id}`} className="font-medium hover:underline">
-          {item.name}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {item.member ? (
+            <Link href={`/classes/${item.id}`} className="font-medium hover:underline">
+              {item.name}
+            </Link>
+          ) : (
+            <span className="font-medium">{item.name}</span>
+          )}
+          {item.priority !== "none" && (
+            <StatusChip tone={item.priority === "required" ? "info" : "neutral"}>
+              {t(PRIORITY_LABELS[item.priority])}
+            </StatusChip>
+          )}
+          {item.priority !== "none" && item.finished && (
+            <StatusChip tone="success">{t("Finished")}</StatusChip>
+          )}
+        </div>
+        {!item.member && <p className={MUTED}>{t("Ask an admin to add you to this class.")}</p>}
         {mine && (
           <>
             <p className={MUTED}>{t("Completion {{percent}}%", { percent: mine.completion })}</p>

@@ -7076,5 +7076,15 @@
   "Show work for": "表示するクラス",
   "New answers to mark in {{quiz}}": "{{quiz}} に採点待ちの新しい回答があります",
   "{{quiz}} has been graded": "{{quiz}} が採点されました",
-  "Choose a teacher": "教師を選択"
+  "Choose a teacher": "教師を選択",
+  "Priority": "優先度",
+  "Required class": "必修クラス",
+  "Recommended class": "おすすめのクラス",
+  "Who is it for?": "対象者",
+  "All students": "すべての生徒",
+  "Students with these jobs": "次の職種の生徒",
+  "No account has a job yet. Add jobs in user management first.": "職種が登録されたアカウントがまだありません。先にユーザー管理で職種を追加してください。",
+  "Saving adds these students to the class.": "保存すると、対象の生徒がクラスに追加されます。",
+  "Finished": "修了",
+  "Ask an admin to add you to this class.": "このクラスへの追加を管理者に依頼してください。"
 }

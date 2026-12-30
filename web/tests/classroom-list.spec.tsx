@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import {
   classroom,
   type ClassSummary,
+  type MyClass,
   type SchoolOverview,
   type TeacherBoard,
 } from "@/features/classroom/api";
@@ -38,6 +39,7 @@ function mockList(dashboard: "admin" | "teacher" | null, classes: ClassSummary[]
     can_create: dashboard === "admin",
     dashboard,
   });
+  vi.spyOn(classroom, "myClasses").mockResolvedValue({ classes: [] });
   vi.spyOn(classroom, "progress").mockResolvedValue({ classes: [] });
 }
 
@@ -165,4 +167,25 @@ it("sorts classes by a figure, keeping classes without one last", async () => {
     "aria-sort",
     "ascending",
   );
+});
+
+it("labels a student's classes and keeps those they are not in closed", async () => {
+  mockList(null);
+  const mine: MyClass[] = [
+    { id: "c1", name: "Safety", priority: "required", member: true, finished: true },
+    { id: "c2", name: "Python", priority: "recommended", member: false, finished: false },
+    { id: "c3", name: "Art", priority: "none", member: true, finished: true },
+  ];
+  vi.spyOn(classroom, "myClasses").mockResolvedValue({ classes: mine });
+  render(<ClassListPage />);
+  expect(await screen.findByRole("link", { name: "Safety" })).toHaveAttribute(
+    "href",
+    "/classes/c1",
+  );
+  expect(screen.getByText("Required class")).toBeVisible();
+  expect(screen.getAllByText("Finished")).toHaveLength(1);
+  expect(screen.getByText("Recommended class")).toBeVisible();
+  expect(screen.getByText("Python")).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Python" })).toBeNull();
+  expect(screen.getAllByText("Ask an admin to add you to this class.")).toHaveLength(1);
 });

@@ -30,6 +30,11 @@ MAX_FULL_NAME_CHARACTERS = 100
 MAX_PROGRAM_CHARACTERS = 120
 MAX_LEVEL_CHARACTERS = 60
 LISTED_NOTIFICATIONS = 20
+MAX_JOB_CHARACTERS = 100
+MAX_JOBS = 100
+
+# In the order a student should take the classes.
+PRIORITIES = ("required", "recommended", "none")
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS classes (
@@ -72,6 +77,10 @@ CREATE INDEX IF NOT EXISTS notifications_by_user ON notifications (user);
 
 # Columns newer than the first release of their table.
 _ADDED_COLUMNS = {
+    "classes": {
+        "priority": "TEXT NOT NULL DEFAULT 'none'",
+        "jobs": "TEXT NOT NULL DEFAULT '[]'",
+    },
     "quizzes": {"due_on": "TEXT"},
     "notifications": {
         "submission_id": "TEXT REFERENCES submissions(id) ON DELETE CASCADE",
@@ -163,6 +172,27 @@ def validate_guideline(content: str) -> str:
     return content
 
 
+def _job_key(job: str) -> str:
+    """Jobs are typed by hand, so letter case and spacing do not matter."""
+    return " ".join(unicodedata.normalize("NFC", job).split()).casefold()
+
+
+def unique_jobs(jobs: list[str]) -> list[str]:
+    return list({_job_key(job): job for job in jobs}.values())
+
+
+def validate_jobs(raw: list[str]) -> list[str]:
+    if len(raw) > MAX_JOBS:
+        raise ValidationError(f"Choose at most {MAX_JOBS} jobs")
+    return unique_jobs([_text(job, "Job", MAX_JOB_CHARACTERS) for job in raw])
+
+
+def _priority_for(klass: sqlite3.Row, job: str) -> str:
+    """The class's priority for someone with ``job``; no listed jobs means everyone."""
+    keys = [_job_key(listed) for listed in json.loads(klass["jobs"])]
+    return klass["priority"] if not keys or _job_key(job) in keys else "none"
+
+
 def _without_answer(question: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in question.items() if key != "answer"}
 
@@ -191,10 +221,13 @@ class ClassroomService:
         db_path: Path,
         account_role: Callable[[str], str | None],
         kb_allowed: Callable[[str, str], bool],
+        student_jobs: Callable[[], dict[str, str]] = dict,
     ) -> None:
+        """``student_jobs`` maps every active student account to its job, or to ""."""
         self.db_path = Path(db_path)
         self.account_role = account_role
         self.kb_allowed = kb_allowed
+        self.student_jobs = student_jobs
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -325,6 +358,9 @@ class ClassroomService:
         if can_manage:
             record["students"] = students
             record["teacher"] = self._teacher(klass)
+        if record["can_administer"]:
+            record["priority"] = klass["priority"]
+            record["jobs"] = json.loads(klass["jobs"])
         return record
 
     def rename_class(self, actor: str, class_id: str, name: str) -> dict[str, Any]:
@@ -360,11 +396,14 @@ class ClassroomService:
             self._managed(db, actor, class_id)
             if self.account_role(student) != "student":
                 raise AccessError(403, "Only student accounts can be added to a class")
-            added = db.execute(
-                "INSERT OR IGNORE INTO members VALUES (?, ?)", (class_id, student)
-            ).rowcount
-            if added:
-                self._notify(db, student, "student_added", class_id)
+            self._add_member(db, class_id, student)
+
+    def _add_member(self, db: sqlite3.Connection, class_id: str, student: str) -> None:
+        added = db.execute(
+            "INSERT OR IGNORE INTO members VALUES (?, ?)", (class_id, student)
+        ).rowcount
+        if added:
+            self._notify(db, student, "student_added", class_id)
 
     def remove_student(self, actor: str, class_id: str, student: str) -> None:
         with self._db() as db:
@@ -373,6 +412,69 @@ class ClassroomService:
                 "DELETE FROM members WHERE class_id = ? AND student = ?", (class_id, student)
             )
             self._withdraw(db, student, ("student_added", "quiz_graded"), class_id)
+
+    # -- priority -------------------------------------------------------
+
+    def set_priority(self, actor: str, class_id: str, priority: str, jobs: list[str]) -> None:
+        """Mark the class for some jobs, or for everyone without ``jobs``.
+
+        A required class takes in every matching student. Nobody is ever removed.
+        """
+        self._require_admin(actor)
+        if priority not in PRIORITIES:
+            raise ValidationError("Choose required, recommended or none")
+        jobs = validate_jobs(jobs) if priority != "none" else []
+        with self._db() as db:
+            self._class(db, class_id)
+            db.execute(
+                "UPDATE classes SET priority = ?, jobs = ? WHERE id = ?",
+                (priority, json.dumps(jobs, ensure_ascii=False), class_id),
+            )
+            klass = self._class(db, class_id)
+            for student, job in self.student_jobs().items():
+                if _priority_for(klass, job) == "required":
+                    self._add_member(db, class_id, student)
+
+    def join_required_classes(self, student: str, previous_job: str | None = None) -> None:
+        """Add a student whose account changed to the classes it now requires.
+
+        Classes ``previous_job`` already required are skipped, so someone removed
+        from one is not put back. ``None`` means the account just became a student.
+        """
+        job = self.student_jobs().get(student)
+        if job is None:
+            return
+        with self._db() as db:
+            rows = db.execute("SELECT * FROM classes WHERE priority = 'required'").fetchall()
+            for klass in rows:
+                already = (
+                    previous_job is not None and _priority_for(klass, previous_job) == "required"
+                )
+                if not already and _priority_for(klass, job) == "required":
+                    self._add_member(db, klass["id"], student)
+
+    def my_classes(self, student: str) -> list[dict[str, Any]]:
+        """The student's classes and those marked for their job, required ones first.
+
+        Of a class they are not in, only the name and the priority are given.
+        """
+        job = self.student_jobs().get(student)
+        if job is None:
+            return []
+        with self._db() as db:
+            joined = {klass["id"] for klass in self._member_classes(db, student)}
+            classes = [
+                {
+                    "id": klass["id"],
+                    "name": klass["name"],
+                    "priority": _priority_for(klass, job),
+                    "member": klass["id"] in joined,
+                    "finished": self._eligible(db, klass["id"], student),
+                }
+                for klass in db.execute("SELECT * FROM classes ORDER BY name").fetchall()
+            ]
+        listed = [row for row in classes if row["member"] or row["priority"] != "none"]
+        return sorted(listed, key=lambda row: PRIORITIES.index(row["priority"]))
 
     # -- knowledge bases ------------------------------------------------
 

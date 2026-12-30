@@ -7076,5 +7076,15 @@
   "Show work for": "显示班级",
   "New answers to mark in {{quiz}}": "{{quiz}} 有新的答案待批改",
   "{{quiz}} has been graded": "{{quiz}} 已评分",
-  "Choose a teacher": "选择教师"
+  "Choose a teacher": "选择教师",
+  "Priority": "优先级",
+  "Required class": "必修课程",
+  "Recommended class": "推荐课程",
+  "Who is it for?": "适用对象",
+  "All students": "所有学生",
+  "Students with these jobs": "担任以下职务的学生",
+  "No account has a job yet. Add jobs in user management first.": "目前没有账号填写职务。请先在用户管理中添加职务。",
+  "Saving adds these students to the class.": "保存后，这些学生会加入班级。",
+  "Finished": "已完成",
+  "Ask an admin to add you to this class.": "请联系管理员将你加入此班级。"
 }

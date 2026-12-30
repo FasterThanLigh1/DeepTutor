@@ -7076,5 +7076,15 @@
   "Show work for": "Feladatok megjelenítése:",
   "New answers to mark in {{quiz}}": "Új értékelendő válaszok: {{quiz}}",
   "{{quiz}} has been graded": "{{quiz}} értékelve",
-  "Choose a teacher": "Válassz tanárt"
+  "Choose a teacher": "Válassz tanárt",
+  "Priority": "Prioritás",
+  "Required class": "Kötelező osztály",
+  "Recommended class": "Ajánlott osztály",
+  "Who is it for?": "Kinek szól?",
+  "All students": "Minden diák",
+  "Students with these jobs": "Ezekkel a munkakörökkel rendelkező diákok",
+  "No account has a job yet. Add jobs in user management first.": "Még egyik fiókhoz sincs munkakör megadva. Előbb adj meg munkaköröket a felhasználókezelésben.",
+  "Saving adds these students to the class.": "Mentéskor ezek a diákok bekerülnek az osztályba.",
+  "Finished": "Befejezve",
+  "Ask an admin to add you to this class.": "Kérj meg egy adminisztrátort, hogy adjon hozzá ehhez az osztályhoz."
 }

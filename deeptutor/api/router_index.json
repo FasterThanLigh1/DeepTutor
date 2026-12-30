@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a6436973bfc04346d80fb1ca1698842ddf5cfbd964f709e4c6cfe8c9306f81a5",
+  "fingerprint": "590ca0d26d76e588eaa1148b4a87d4b92d4d0ea439ed43a691d342249421151b",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2976,6 +2976,22 @@
         ]
       },
       {
+        "path": "/jobs",
+        "name": "list_jobs",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/classes/{class_id}/priority",
+        "name": "set_priority",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
         "path": "/knowledge-bases",
         "name": "list_shareable_knowledge_bases",
         "kind": "http",
@@ -3085,6 +3101,14 @@
         "kind": "http",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "path": "/my/classes",
+        "name": "my_classes",
+        "kind": "http",
+        "methods": [
+          "GET"
         ]
       },
       {

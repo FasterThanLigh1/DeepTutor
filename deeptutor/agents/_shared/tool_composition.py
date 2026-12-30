@@ -472,15 +472,15 @@ def user_has_question_bank() -> bool:
 
 
 def user_has_classes() -> bool:
-    """Whether the signed-in user is a student in a class.
+    """Whether the signed-in user is a student with a class to take.
 
     Auto-mount gate for the class tools; fails closed.
     """
     try:
-        from deeptutor.classroom import is_class_member
+        from deeptutor.classroom import has_classes
         from deeptutor.multi_user.context import get_current_user
 
-        return is_class_member(get_current_user().id)
+        return has_classes(get_current_user().id)
     except Exception:
         return False
 

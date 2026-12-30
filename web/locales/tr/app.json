@@ -7076,5 +7076,15 @@
   "Show work for": "İşleri göster:",
   "New answers to mark in {{quiz}}": "{{quiz}} için notlandırılacak yeni yanıtlar var",
   "{{quiz}} has been graded": "{{quiz}} notlandırıldı",
-  "Choose a teacher": "Öğretmen seçin"
+  "Choose a teacher": "Öğretmen seçin",
+  "Priority": "Öncelik",
+  "Required class": "Zorunlu sınıf",
+  "Recommended class": "Önerilen sınıf",
+  "Who is it for?": "Kimler için?",
+  "All students": "Tüm öğrenciler",
+  "Students with these jobs": "Bu görevlerdeki öğrenciler",
+  "No account has a job yet. Add jobs in user management first.": "Henüz hiçbir hesapta görev yok. Önce kullanıcı yönetiminde görev ekleyin.",
+  "Saving adds these students to the class.": "Kaydettiğinizde bu öğrenciler sınıfa eklenir.",
+  "Finished": "Tamamlandı",
+  "Ask an admin to add you to this class.": "Bir yöneticiden sizi bu sınıfa eklemesini isteyin."
 }

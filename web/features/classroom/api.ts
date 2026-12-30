@@ -32,6 +32,8 @@ export type Grade = Result & {
 /** An account as a teacher or admin sees it. */
 export type Person = { id: string; username: string; full_name?: string };
 
+export type Priority = "none" | "recommended" | "required";
+
 export type ClassDetail = {
   id: string;
   name: string;
@@ -40,6 +42,10 @@ export type ClassDetail = {
   can_administer: boolean;
   /** Account id of the assigned teacher; only sent to whoever manages the class. */
   teacher?: string | null;
+  /** Only sent to admins. */
+  priority?: Priority;
+  /** The jobs the priority applies to; empty means every student. Only sent to admins. */
+  jobs?: string[];
   knowledge_bases: string[];
   quizzes: {
     id: string;
@@ -90,6 +96,16 @@ export type Quiz = {
   question_averages?: (number | null)[];
   questions: Question[];
   submission: (Result & { answers: (number | string)[] }) | null;
+};
+
+/** A class the student is in, or one marked for their job. */
+export type MyClass = {
+  id: string;
+  name: string;
+  priority: Priority;
+  member: boolean;
+  /** Every quiz is submitted and graded. */
+  finished: boolean;
 };
 
 export type Progress = {
@@ -231,6 +247,9 @@ export const classroom = {
   teachers: () => request<{ teachers: { id: string; username: string }[] }>("/teachers"),
   setTeacher: (classId: string, teacherId: string | null) =>
     request(`/classes/${id(classId)}/teacher`, "PUT", { teacher_id: teacherId }),
+  jobs: () => request<{ jobs: string[] }>("/jobs"),
+  setPriority: (classId: string, priority: Priority, jobs: string[]) =>
+    request(`/classes/${id(classId)}/priority`, "PUT", { priority, jobs }),
   shareableKbs: () => request<{ names: string[] }>("/knowledge-bases"),
   setKbs: (classId: string, names: string[]) =>
     request(`/classes/${id(classId)}/knowledge-bases`, "PUT", { names }),
@@ -251,6 +270,8 @@ export const classroom = {
     request<Result>(`/quizzes/${id(quizId)}/submission`, "POST", { answers }),
   grade: (submissionId: string, grades: Record<number, number>) =>
     request(`/submissions/${id(submissionId)}/grades`, "PUT", { grades }),
+  /** Required classes first, then recommended ones. */
+  myClasses: () => request<{ classes: MyClass[] }>("/my/classes"),
   progress: () => request<{ classes: Progress[] }>("/my/progress"),
   grades: (classId: string) =>
     request<{ students: StudentGrades[] }>(`/classes/${id(classId)}/grades`),

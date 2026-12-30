@@ -391,6 +391,7 @@ def _save_user_info(username: str, body: UserInfoFields) -> UserInfoFields:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="User information is not available in PocketBase mode.",
         )
+    before = get_user_info(username) or {}
     try:
         saved = set_user_info(username, body.model_dump())
     except ValueError as exc:
@@ -399,7 +400,24 @@ def _save_user_info(username: str, body: UserInfoFields) -> UserInfoFields:
         ) from exc
     if not saved:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return UserInfoFields(**(get_user_info(username) or {}))
+    after = get_user_info(username) or {}
+    previous_job = str(before.get("job") or "")
+    if after.get("job") != previous_job:
+        _join_required_classes(username, previous_job)
+    return UserInfoFields(**after)
+
+
+def _join_required_classes(username: str, previous_job: str | None = None) -> None:
+    """The account change is already saved, so a failure here is logged, not raised."""
+    from deeptutor.classroom import join_required_classes
+
+    account = get_user_info(username)
+    if POCKETBASE_ENABLED or account is None:
+        return
+    try:
+        join_required_classes(str(account["id"]), previous_job)
+    except Exception:
+        logger.exception("Could not add '%s' to their required classes", username)
 
 
 class LearnerProfileRequest(BaseModel):
@@ -2110,9 +2128,12 @@ async def update_user_role(
             detail="You cannot change your own role",
         )
 
+    before = get_user_info(username) or {}
     updated = set_role(username, body.role)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+    if before.get("role") != body.role:
+        _join_required_classes(username)
 
     logger.info(
         f"Admin '{current.username if current else 'local'}' set '{username}' role to {body.role!r}"

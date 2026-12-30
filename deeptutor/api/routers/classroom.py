@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from deeptutor.api.utils.http_headers import content_disposition
 from deeptutor.classroom import get_classroom_service, shareable_kb_names
+from deeptutor.classroom.service import unique_jobs
 from deeptutor.core.errors import ValidationError
 from deeptutor.multi_user.context import get_current_user
 from deeptutor.multi_user.identity import list_user_info
@@ -37,6 +38,11 @@ class StudentBody(BaseModel):
 
 class TeacherBody(BaseModel):
     teacher_id: str | None
+
+
+class PriorityBody(BaseModel):
+    priority: str
+    jobs: list[str] = []
 
 
 class KnowledgeBasesBody(BaseModel):
@@ -194,6 +200,21 @@ def set_teacher(class_id: str, body: TeacherBody) -> dict[str, bool]:
     return {"ok": True}
 
 
+@router.get("/jobs")
+def list_jobs() -> dict[str, list[str]]:
+    """The jobs written on active accounts, for marking a class."""
+    if get_current_user().role != "admin":
+        raise HTTPException(403, "Only admins can do this")
+    jobs = [str(user["job"]) for user in list_user_info() if user["job"] and not user["disabled"]]
+    return {"jobs": sorted(unique_jobs(jobs), key=str.casefold)}
+
+
+@router.put("/classes/{class_id}/priority")
+def set_priority(class_id: str, body: PriorityBody) -> dict[str, bool]:
+    _call("set_priority", class_id, body.priority, body.jobs)
+    return {"ok": True}
+
+
 @router.get("/knowledge-bases")
 def list_shareable_knowledge_bases() -> dict[str, list[str]]:
     _require_teacher()
@@ -275,6 +296,11 @@ def submit_quiz(quiz_id: str, body: SubmissionBody) -> dict[str, Any]:
 @router.put("/submissions/{submission_id}/grades")
 def grade_submission(submission_id: str, body: GradesBody) -> dict[str, Any]:
     return _call("grade_submission", submission_id, body.grades)
+
+
+@router.get("/my/classes")
+def my_classes() -> dict[str, Any]:
+    return {"classes": _call("my_classes")}
 
 
 @router.get("/my/quizzes")

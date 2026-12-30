@@ -7076,5 +7076,15 @@
   "Show work for": "顯示班級",
   "New answers to mark in {{quiz}}": "{{quiz}} 有新的答案待批改",
   "{{quiz}} has been graded": "{{quiz}} 已評分",
-  "Choose a teacher": "選擇教師"
+  "Choose a teacher": "選擇教師",
+  "Priority": "優先級",
+  "Required class": "必修課程",
+  "Recommended class": "推薦課程",
+  "Who is it for?": "適用對象",
+  "All students": "所有學生",
+  "Students with these jobs": "擔任以下職務的學生",
+  "No account has a job yet. Add jobs in user management first.": "目前沒有帳號填寫職務。請先在使用者管理中新增職務。",
+  "Saving adds these students to the class.": "儲存後，這些學生會加入班級。",
+  "Finished": "已完成",
+  "Ask an admin to add you to this class.": "請聯絡管理員將你加入此班級。"
 }

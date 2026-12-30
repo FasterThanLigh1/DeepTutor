@@ -9,6 +9,7 @@ import Button from "@/shared/ui/Button";
 import { classroom, type ClassDetail, type Grade, type Person, type Question } from "../api";
 import CertificateForm from "./CertificateForm";
 import GuidelineSection from "./GuidelineSection";
+import PrioritySection from "./PrioritySection";
 import { QuestionFields, QuizEditor, emptyQuestion } from "./QuestionEditor";
 import {
   CARD,
@@ -29,13 +30,14 @@ type Act = (action: () => Promise<unknown>) => Promise<boolean>;
 async function fetchClass(classId: string) {
   const detail = await classroom.getClass(classId);
   const manage = detail.can_manage;
-  const [guideline, bank, grades, accounts, kbs, teachers] = await Promise.all([
+  const [guideline, bank, grades, accounts, kbs, teachers, jobs] = await Promise.all([
     classroom.guideline(classId),
     classroom.bank(classId),
     manage ? classroom.grades(classId) : null,
     manage ? classroom.students() : null,
     manage ? classroom.shareableKbs() : null,
     detail.can_administer ? classroom.teachers() : null,
+    detail.can_administer ? classroom.jobs() : null,
   ]);
   return {
     detail,
@@ -45,6 +47,7 @@ async function fetchClass(classId: string) {
     accounts: accounts?.students ?? [],
     shareable: kbs?.names ?? [],
     teachers: teachers?.teachers ?? [],
+    jobs: jobs?.jobs ?? [],
   };
 }
 
@@ -62,7 +65,7 @@ export default function ClassPage({ classId }: { classId: string }) {
       <Page error={error}>{!error && <p className={MUTED}>{t("Loading...")}</p>}</Page>
     );
   }
-  const { detail, guideline, bank, grades, accounts, shareable, teachers } = data;
+  const { detail, guideline, bank, grades, accounts, shareable, teachers, jobs } = data;
   const manage = detail.can_manage;
 
   const confirmDelete = async () => {
@@ -183,7 +186,10 @@ export default function ClassPage({ classId }: { classId: string }) {
       <QuestionBank classId={classId} manage={manage} bank={bank} busy={busy} act={act} />
 
       {detail.can_administer && (
-        <Teacher classId={classId} detail={detail} teachers={teachers} busy={busy} act={act} />
+        <>
+          <PrioritySection classId={classId} detail={detail} jobs={jobs} busy={busy} act={act} />
+          <Teacher classId={classId} detail={detail} teachers={teachers} busy={busy} act={act} />
+        </>
       )}
 
       {manage && (

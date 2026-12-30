@@ -7076,5 +7076,15 @@
   "Show work for": "Hiện công việc của",
   "New answers to mark in {{quiz}}": "Có câu trả lời mới cần chấm trong {{quiz}}",
   "{{quiz}} has been graded": "{{quiz}} đã được chấm",
-  "Choose a teacher": "Chọn giáo viên"
+  "Choose a teacher": "Chọn giáo viên",
+  "Priority": "Mức ưu tiên",
+  "Required class": "Lớp bắt buộc",
+  "Recommended class": "Lớp được đề xuất",
+  "Who is it for?": "Dành cho ai?",
+  "All students": "Tất cả học sinh",
+  "Students with these jobs": "Học sinh có các công việc này",
+  "No account has a job yet. Add jobs in user management first.": "Chưa có tài khoản nào có công việc. Hãy thêm công việc trong phần quản lý người dùng trước.",
+  "Saving adds these students to the class.": "Khi lưu, các học sinh này sẽ được thêm vào lớp.",
+  "Finished": "Đã hoàn thành",
+  "Ask an admin to add you to this class.": "Hãy nhờ quản trị viên thêm bạn vào lớp này."
 }

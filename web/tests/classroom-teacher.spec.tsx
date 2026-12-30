@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { classroom, type ClassDetail } from "@/features/classroom/api";
@@ -30,11 +30,15 @@ function mockClass(overrides: Partial<ClassDetail> = {}, accounts = teachers) {
   vi.spyOn(classroom, "grades").mockResolvedValue({ students: [] });
   vi.spyOn(classroom, "students").mockResolvedValue({ students: [] });
   vi.spyOn(classroom, "shareableKbs").mockResolvedValue({ names: [] });
+  vi.spyOn(classroom, "jobs").mockResolvedValue({ jobs: ["Chef", "dev"] });
+  const mark = vi
+    .spyOn(classroom, "setPriority")
+    .mockImplementation(async (_, priority, jobs) => Object.assign(current, { priority, jobs }));
   const list = vi.spyOn(classroom, "teachers").mockResolvedValue({ teachers: accounts });
   const assign = vi.spyOn(classroom, "setTeacher").mockImplementation(async (_, teacherId) => {
     current.teacher = teacherId;
   });
-  return { list, assign };
+  return { list, assign, mark };
 }
 
 beforeEach(() => {
@@ -62,6 +66,7 @@ it("keeps rename, delete and the teacher choice away from teachers", async () =>
   render(<ClassPage classId="c1" />);
   expect(await screen.findByRole("combobox", { name: "Add student" })).toBeInTheDocument();
   expect(screen.queryByRole("combobox", { name: "Teacher" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Priority" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Rename" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete class" })).toBeNull();
   expect(list).not.toHaveBeenCalled();
@@ -99,4 +104,34 @@ it("opens the answer a dashboard link points at", async () => {
   await waitFor(() => expect(target).toHaveAttribute("open"));
   expect(screen.getByText("Other").closest("details")).not.toHaveAttribute("open");
   window.location.hash = "";
+});
+
+it("lets an admin require a class for chosen jobs, never for none by mistake", async () => {
+  const { mark } = mockClass({ priority: "none", jobs: [] });
+  const user = userEvent.setup();
+  render(<ClassPage classId="c1" />);
+  const select = await screen.findByRole("combobox", { name: "Priority" });
+  const form = within(select.closest("form")!);
+  const save = form.getByRole("button", { name: "Save" });
+  expect(save).toBeDisabled();
+
+  await user.selectOptions(select, "Required class");
+  await user.click(form.getByRole("radio", { name: "Students with these jobs" }));
+  expect(save).toBeDisabled();
+  await user.click(form.getByRole("checkbox", { name: "dev" }));
+  await user.click(save);
+  expect(mark).toHaveBeenCalledWith("c1", "required", ["dev"]);
+  expect(await form.findByText("Saved")).toBeVisible();
+  expect(save).toBeDisabled();
+
+  await user.selectOptions(select, "None");
+  await user.click(save);
+  expect(mark).toHaveBeenLastCalledWith("c1", "none", []);
+});
+
+it("offers a marked job once, whatever its letter case on accounts", async () => {
+  mockClass({ priority: "recommended", jobs: ["Dev"] });
+  render(<ClassPage classId="c1" />);
+  expect(await screen.findByRole("checkbox", { name: "Dev" })).toBeChecked();
+  expect(screen.queryByRole("checkbox", { name: "dev" })).toBeNull();
 });

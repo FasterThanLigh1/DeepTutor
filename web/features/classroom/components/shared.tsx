@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { Result } from "../api";
+import type { Priority, Result } from "../api";
 
 export const FIELD =
   "rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-sm";
@@ -55,6 +55,11 @@ export function useLinkTarget<T extends HTMLElement>(id: string) {
   }, [id]);
   return ref;
 }
+
+export const PRIORITY_LABELS: Record<Exclude<Priority, "none">, string> = {
+  required: "Required class",
+  recommended: "Recommended class",
+};
 
 export const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]";
