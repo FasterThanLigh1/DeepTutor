@@ -7081,5 +7081,14 @@
   "This index engine cannot use this file type.": "Цей рушій індексування не підтримує цей тип файлу.",
   "Switch to continuous scrolling": "Перейти до безперервного прокручування",
   "Switch to page turning": "Перейти до гортання сторінок",
-  "Go to page": "Перейти до сторінки"
+  "Go to page": "Перейти до сторінки",
+  "Notifications": "Сповіщення",
+  "Notifications, {{unread}} unread": "Сповіщення, непрочитаних: {{unread}}",
+  "Mark all read": "Позначити все прочитаним",
+  "You were added to {{class}}": "Вас додано до класу {{class}}",
+  "You are now the teacher of {{class}}": "Тепер ви викладач класу {{class}}",
+  "You received a certificate for {{class}}": "Ви отримали сертифікат за клас {{class}}",
+  "No notifications yet": "Сповіщень поки немає",
+  "Could not load notifications. Close this panel and open it again.": "Не вдалося завантажити сповіщення. Закрийте цю панель і відкрийте знову.",
+  "Could not mark as read. Try again.": "Не вдалося позначити прочитаним. Спробуйте ще раз."
 }

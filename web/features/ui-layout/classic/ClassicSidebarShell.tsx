@@ -28,6 +28,7 @@ import { useSidebarDrawer } from "@/components/layout/AppShell";
 import { useDevice } from "@/hooks/useDevice";
 import { ClassesLink } from "@/features/classroom/components/ClassesLink";
 import { LibraryLink } from "@/features/library/components/LibraryLink";
+import { NotificationBell } from "@/features/classroom/components/NotificationBell";
 import { VersionBadge } from "@/components/sidebar/VersionBadge";
 import type {
   SessionOrganizationPatch,
@@ -246,6 +247,7 @@ export function ClassicSidebarShell({
           })}
           <ClassesLink collapsed />
           <LibraryLink collapsed />
+          <NotificationBell className="h-9 w-9" />
           {renderedFooter}
           <VersionBadge onNavigate={closeDrawerOnNav} />
         </div>
@@ -265,6 +267,7 @@ export function ClassicSidebarShell({
         <Link href="/" prefetch={false} className="dt-brand-link">
           <BrandLogo className="h-7" />
         </Link>
+        <NotificationBell className="ml-auto mr-1" />
         {/* The rail is a desktop affordance; in the drawer the scrim and the
             top-bar toggle already own "make this go away". */}
         <button

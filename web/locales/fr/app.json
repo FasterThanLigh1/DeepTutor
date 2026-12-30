@@ -7063,5 +7063,14 @@
   "This index engine cannot use this file type.": "Ce moteur d’indexation ne peut pas utiliser ce type de fichier.",
   "Switch to continuous scrolling": "Passer au défilement continu",
   "Switch to page turning": "Passer au mode page par page",
-  "Go to page": "Aller à la page"
+  "Go to page": "Aller à la page",
+  "Notifications": "Notifications",
+  "Notifications, {{unread}} unread": "Notifications, {{unread}} non lues",
+  "Mark all read": "Tout marquer comme lu",
+  "You were added to {{class}}": "Vous avez été ajouté à {{class}}",
+  "You are now the teacher of {{class}}": "Vous enseignez désormais {{class}}",
+  "You received a certificate for {{class}}": "Vous avez reçu un certificat pour {{class}}",
+  "No notifications yet": "Aucune notification pour le moment",
+  "Could not load notifications. Close this panel and open it again.": "Impossible de charger les notifications. Fermez ce panneau puis rouvrez-le.",
+  "Could not mark as read. Try again.": "Impossible de marquer comme lu. Réessayez."
 }

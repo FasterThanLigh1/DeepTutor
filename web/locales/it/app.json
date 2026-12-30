@@ -7063,5 +7063,14 @@
   "This index engine cannot use this file type.": "Questo motore di indicizzazione non può usare questo tipo di file.",
   "Switch to continuous scrolling": "Passa allo scorrimento continuo",
   "Switch to page turning": "Passa alla lettura a pagine",
-  "Go to page": "Vai alla pagina"
+  "Go to page": "Vai alla pagina",
+  "Notifications": "Notifiche",
+  "Notifications, {{unread}} unread": "Notifiche, {{unread}} non lette",
+  "Mark all read": "Segna tutte come lette",
+  "You were added to {{class}}": "Sei stato aggiunto a {{class}}",
+  "You are now the teacher of {{class}}": "Ora sei l'insegnante di {{class}}",
+  "You received a certificate for {{class}}": "Hai ricevuto un certificato per {{class}}",
+  "No notifications yet": "Ancora nessuna notifica",
+  "Could not load notifications. Close this panel and open it again.": "Impossibile caricare le notifiche. Chiudi questo pannello e riaprilo.",
+  "Could not mark as read. Try again.": "Impossibile segnare come letta. Riprova."
 }

@@ -921,5 +921,15 @@
   "{{count}} selected": "{{count}}개 선택됨",
   "Switch to continuous scrolling": "연속 스크롤로 전환",
   "Switch to page turning": "페이지 넘기기로 전환",
-  "Go to page": "페이지로 이동"
+  "Go to page": "페이지로 이동",
+  "Notifications": "알림",
+  "Notifications, {{unread}} unread": "알림, 읽지 않음 {{unread}}개",
+  "Mark all read": "모두 읽음으로 표시",
+  "You were added to {{class}}": "{{class}}에 추가되었습니다",
+  "You are now the teacher of {{class}}": "이제 {{class}}의 담당 교사입니다",
+  "You received a certificate for {{class}}": "{{class}} 수료증을 받았습니다",
+  "No notifications yet": "아직 알림이 없습니다",
+  "Could not load notifications. Close this panel and open it again.": "알림을 불러오지 못했습니다. 패널을 닫았다가 다시 여세요.",
+  "Could not mark as read. Try again.": "읽음으로 표시하지 못했습니다. 다시 시도하세요.",
+  "Unread": "읽지 않음"
 }

@@ -7045,5 +7045,14 @@
   "This index engine cannot use this file type.": "Công cụ lập chỉ mục này không dùng được loại tệp này.",
   "Switch to continuous scrolling": "Chuyển sang cuộn liên tục",
   "Switch to page turning": "Chuyển sang lật trang",
-  "Go to page": "Đến trang"
+  "Go to page": "Đến trang",
+  "Notifications": "Thông báo",
+  "Notifications, {{unread}} unread": "Thông báo, {{unread}} chưa đọc",
+  "Mark all read": "Đánh dấu tất cả đã đọc",
+  "You were added to {{class}}": "Bạn đã được thêm vào {{class}}",
+  "You are now the teacher of {{class}}": "Bạn hiện là giáo viên của {{class}}",
+  "You received a certificate for {{class}}": "Bạn đã nhận chứng chỉ cho {{class}}",
+  "No notifications yet": "Chưa có thông báo nào",
+  "Could not load notifications. Close this panel and open it again.": "Không tải được thông báo. Hãy đóng bảng này rồi mở lại.",
+  "Could not mark as read. Try again.": "Không đánh dấu được là đã đọc. Hãy thử lại."
 }

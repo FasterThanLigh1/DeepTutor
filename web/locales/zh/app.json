@@ -7045,5 +7045,14 @@
   "This index engine cannot use this file type.": "此索引引擎无法使用这种文件类型。",
   "Switch to continuous scrolling": "切换到连续滚动",
   "Switch to page turning": "切换到翻页",
-  "Go to page": "跳转到页面"
+  "Go to page": "跳转到页面",
+  "Notifications": "通知",
+  "Notifications, {{unread}} unread": "通知，{{unread}} 条未读",
+  "Mark all read": "全部标为已读",
+  "You were added to {{class}}": "你已被加入 {{class}}",
+  "You are now the teacher of {{class}}": "你现在是 {{class}} 的教师",
+  "You received a certificate for {{class}}": "你已获得 {{class}} 的证书",
+  "No notifications yet": "暂无通知",
+  "Could not load notifications. Close this panel and open it again.": "无法加载通知。请关闭此面板后重新打开。",
+  "Could not mark as read. Try again.": "无法标为已读。请重试。"
 }

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "d64c84bc59abc4c80cd4573ace48612517ad14ad255416ef40a7aa7561d9ded7",
+  "fingerprint": "7b1093968e24a7feb3379560ebaf318a56b467be0f2eb7f178135e4f6689617d",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3141,6 +3141,30 @@
         "kind": "http",
         "methods": [
           "DELETE"
+        ]
+      },
+      {
+        "path": "/notifications",
+        "name": "list_notifications",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/notifications/read-all",
+        "name": "mark_all_notifications_read",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/notifications/{notification_id}/read",
+        "name": "mark_notification_read",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

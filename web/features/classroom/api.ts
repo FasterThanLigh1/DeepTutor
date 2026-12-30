@@ -114,6 +114,16 @@ export type StudentGrades = {
   certificate_id: string | null;
 };
 
+export type Notification = {
+  id: string;
+  kind: "student_added" | "teacher_assigned" | "certificate_issued";
+  class_id: string;
+  class_name: string;
+  /** ISO 8601, UTC */
+  created_at: string;
+  read: boolean;
+};
+
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await apiFetch(apiUrl(`/api/classroom${path}`), {
     method,
@@ -185,6 +195,10 @@ export const classroom = {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
+  notifications: () => request<{ items: Notification[]; unread: number }>("/notifications"),
+  markNotificationRead: (notificationId: string) =>
+    request(`/notifications/${id(notificationId)}/read`, "POST"),
+  markAllNotificationsRead: () => request("/notifications/read-all", "POST"),
   bank: (classId: string) => request<{ questions: Question[] }>(`/classes/${id(classId)}/bank`),
   addBankQuestion: (classId: string, question: Question) =>
     request(`/classes/${id(classId)}/bank`, "POST", question),

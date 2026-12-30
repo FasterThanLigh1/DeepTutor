@@ -21,6 +21,7 @@ import { useAppShell } from "@/context/AppShellContext";
 import { ChevronsLeft, ChevronsRight, PanelLeftClose, Search, Settings, SquarePen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useChatWorkspaces } from "@/hooks/useChatWorkspaces";
+import { NotificationBell } from "@/features/classroom/components/NotificationBell";
 
 import { useSidebarDrawer } from "@/components/layout/AppShell";
 import { useDevice } from "@/hooks/useDevice";
@@ -324,6 +325,7 @@ export function SidebarShell({
           </button>
         </Tooltip>
         <div aria-hidden className="dt-rail-divider" />
+        {!bodySlot && <NotificationBell />}
         {!bodySlot && (
           <Tooltip label={t("navigation.search")} side="right" shortcut={SHORTCUTS.search}>
             <button
@@ -390,6 +392,7 @@ export function SidebarShell({
             <Link href={brandHref} prefetch={false} onClick={() => drawer?.close()} className="dt-brand-link mr-auto">
               <BrandLogo className="h-7" />
             </Link>
+            <NotificationBell />
             <Tooltip label={t("navigation.search")} side="bottom" shortcut={SHORTCUTS.search}>
               <button
                 type="button"

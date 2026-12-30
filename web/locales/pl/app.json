@@ -7081,5 +7081,14 @@
   "This index engine cannot use this file type.": "Ten silnik indeksowania nie obsługuje tego typu pliku.",
   "Switch to continuous scrolling": "Przełącz na ciągłe przewijanie",
   "Switch to page turning": "Przełącz na przewracanie stron",
-  "Go to page": "Przejdź do strony"
+  "Go to page": "Przejdź do strony",
+  "Notifications": "Powiadomienia",
+  "Notifications, {{unread}} unread": "Powiadomienia, nieprzeczytane: {{unread}}",
+  "Mark all read": "Oznacz wszystkie jako przeczytane",
+  "You were added to {{class}}": "Dodano Cię do klasy {{class}}",
+  "You are now the teacher of {{class}}": "Jesteś teraz nauczycielem klasy {{class}}",
+  "You received a certificate for {{class}}": "Otrzymano certyfikat za klasę {{class}}",
+  "No notifications yet": "Nie ma jeszcze powiadomień",
+  "Could not load notifications. Close this panel and open it again.": "Nie udało się wczytać powiadomień. Zamknij ten panel i otwórz go ponownie.",
+  "Could not mark as read. Try again.": "Nie udało się oznaczyć jako przeczytane. Spróbuj ponownie."
 }

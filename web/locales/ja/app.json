@@ -7045,5 +7045,14 @@
   "This index engine cannot use this file type.": "このインデックスエンジンでは、このファイル形式を使用できません。",
   "Switch to continuous scrolling": "連続スクロールに切り替える",
   "Switch to page turning": "ページめくりに切り替える",
-  "Go to page": "ページへ移動"
+  "Go to page": "ページへ移動",
+  "Notifications": "通知",
+  "Notifications, {{unread}} unread": "通知、未読{{unread}}件",
+  "Mark all read": "すべて既読にする",
+  "You were added to {{class}}": "{{class}}に追加されました",
+  "You are now the teacher of {{class}}": "{{class}}の担当教師になりました",
+  "You received a certificate for {{class}}": "{{class}}の修了証を受け取りました",
+  "No notifications yet": "通知はまだありません",
+  "Could not load notifications. Close this panel and open it again.": "通知を読み込めませんでした。このパネルを閉じて開き直してください。",
+  "Could not mark as read. Try again.": "既読にできませんでした。もう一度お試しください。"
 }
