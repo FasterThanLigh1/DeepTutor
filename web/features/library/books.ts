@@ -24,6 +24,18 @@ export function filterBooks(books: LibraryBook[], query: string, subject: string
   });
 }
 
+/** Whether a knowledge base with this upload policy can index the book. */
+export function isFormatAccepted(
+  book: LibraryBook,
+  policy: { extensions: string[]; allow_any_extension?: boolean },
+): boolean {
+  return (
+    Boolean(policy.allow_any_extension) ||
+    policy.extensions.length === 0 ||
+    policy.extensions.some((extension) => extension.toLowerCase() === `.${book.format}`)
+  );
+}
+
 export function subjectsOf(books: LibraryBook[]): string[] {
   return [...new Set(books.map((book) => book.subject))].sort((a, b) => a.localeCompare(b));
 }

@@ -915,5 +915,8 @@
   "Your book was sent for review.": "책을 검토 요청했습니다.",
   "Your uploads": "내 업로드",
   "{{title}} is now in the Shared Library.": "{{title}}: 이제 공유 도서관에서 볼 수 있습니다.",
-  "{{title}} was rejected.": "{{title}}: 거절되었습니다."
+  "{{title}} was rejected.": "{{title}}: 거절되었습니다.",
+  "Choose from Shared Library": "공유 도서관에서 선택",
+  "This index engine cannot use this file type.": "이 인덱스 엔진은 이 파일 형식을 사용할 수 없습니다.",
+  "{{count}} selected": "{{count}}개 선택됨"
 }

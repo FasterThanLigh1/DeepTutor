@@ -57,6 +57,7 @@ def client(people, monkeypatch):
             headers = {"Authorization": f"Bearer {user}"} if user else {}
             return test_client.request(method, f"/api{path}", headers=headers, **kwargs)
 
+        call.app = app
         yield call
 
 

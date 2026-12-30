@@ -51,6 +51,9 @@ import {
 } from "@/lib/knowledge-helpers";
 import { forbiddenKbNameChars, isValidKbName, normalizeKbName } from "@/lib/kb-name";
 import { activeWorkspaceId } from "@/lib/workspace-scope";
+import type { LibraryBook } from "@/features/library/api";
+import { isFormatAccepted } from "@/features/library/books";
+import { LibraryBookPicker } from "@/features/library/components/LibraryBookPicker";
 import FileDropZone from "./FileDropZone";
 import ImaConnectionFields from "./ImaConnectionFields";
 import KnowledgeEngineIcon from "./KnowledgeEngineIcon";
@@ -79,6 +82,7 @@ interface CreateKbModalProps {
     name: string;
     provider: string;
     files: File[];
+    libraryBookIds?: string[];
     storageWorkspaceId?: string;
     pageindexMode?: "flash" | "standard";
     searchMode?: string;
@@ -147,6 +151,7 @@ export default function CreateKbModal({
   const [name, setName] = useState("");
   const [provider, setProvider] = useState("llamaindex");
   const [files, setFiles] = useState<File[]>([]);
+  const [libraryBooks, setLibraryBooks] = useState<LibraryBook[]>([]);
   const [pageIndexMode, setPageIndexMode] = useState<"" | "flash" | "standard">(
     "",
   );
@@ -273,6 +278,7 @@ export default function CreateKbModal({
     setMode(initialMode);
     setName("");
     setFiles([]);
+    setLibraryBooks([]);
     setPageIndexMode("");
     setError(null);
     const initialProvider = createProviders(providers).find(
@@ -557,6 +563,9 @@ export default function CreateKbModal({
             name: trimmed,
             provider,
             files: selection.validFiles,
+            libraryBookIds: libraryBooks
+              .filter((book) => isFormatAccepted(book, policyForProvider))
+              .map((book) => book.id),
             // A new base is stored in the workspace the library is opened in.
             storageWorkspaceId: activeWorkspaceId(),
             pageindexMode:
@@ -693,6 +702,8 @@ export default function CreateKbModal({
             setPageIndexMode={setPageIndexMode}
             files={files}
             setFiles={setFiles}
+            libraryBooks={libraryBooks}
+            setLibraryBooks={setLibraryBooks}
             policyForProvider={policyForProvider}
             indexingModelField={
               <div className="space-y-4">
@@ -878,6 +889,8 @@ function NewModeFields({
   setPageIndexMode,
   files,
   setFiles,
+  libraryBooks,
+  setLibraryBooks,
   policyForProvider,
   indexingModelField,
   connectionForm,
@@ -901,6 +914,8 @@ function NewModeFields({
   setPageIndexMode: (mode: "" | "flash" | "standard") => void;
   files: File[];
   setFiles: (files: File[]) => void;
+  libraryBooks: LibraryBook[];
+  setLibraryBooks: (books: LibraryBook[]) => void;
   policyForProvider: KnowledgeUploadPolicy;
   indexingModelField?: ReactNode;
   /** When set, replaces the upload step (e.g. a server connection form). */
@@ -1123,6 +1138,14 @@ function NewModeFields({
             uploadPolicy={policyForProvider}
             disabled={submitting}
           />
+          <div className="mt-3">
+            <LibraryBookPicker
+              selected={libraryBooks}
+              onChange={setLibraryBooks}
+              uploadPolicy={policyForProvider}
+              disabled={submitting}
+            />
+          </div>
           <p className="mt-1.5 text-[11px] text-[var(--muted-foreground)]">
             {t(
               "Skip for now — you can add GitHub sources or upload documents after creation.",

@@ -7076,5 +7076,7 @@
   "Your book was sent for review.": "Twoja książka została wysłana do sprawdzenia.",
   "Your uploads": "Twoje książki",
   "{{title}} is now in the Shared Library.": "{{title}} – dodano do Wspólnej biblioteki.",
-  "{{title}} was rejected.": "{{title}} – odrzucono."
+  "{{title}} was rejected.": "{{title}} – odrzucono.",
+  "Choose from Shared Library": "Wybierz ze wspólnej biblioteki",
+  "This index engine cannot use this file type.": "Ten silnik indeksowania nie obsługuje tego typu pliku."
 }

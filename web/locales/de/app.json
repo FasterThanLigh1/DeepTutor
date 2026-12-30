@@ -7040,5 +7040,7 @@
   "Your book was sent for review.": "Dein Buch wurde zur Prüfung gesendet.",
   "Your uploads": "Deine Uploads",
   "{{title}} is now in the Shared Library.": "{{title}} ist jetzt in der gemeinsamen Bibliothek.",
-  "{{title}} was rejected.": "{{title}} wurde abgelehnt."
+  "{{title}} was rejected.": "{{title}} wurde abgelehnt.",
+  "Choose from Shared Library": "Aus der gemeinsamen Bibliothek wählen",
+  "This index engine cannot use this file type.": "Diese Index-Engine kann diesen Dateityp nicht verwenden."
 }

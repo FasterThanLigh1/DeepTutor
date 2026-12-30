@@ -7040,5 +7040,7 @@
   "Your book was sent for review.": "A könyvedet elküldtük elbírálásra.",
   "Your uploads": "Feltöltéseid",
   "{{title}} is now in the Shared Library.": "{{title}} bekerült a Közös könyvtárba.",
-  "{{title}} was rejected.": "{{title}} el lett utasítva."
+  "{{title}} was rejected.": "{{title}} el lett utasítva.",
+  "Choose from Shared Library": "Választás a közös könyvtárból",
+  "This index engine cannot use this file type.": "Ez az indexelőmotor nem tudja használni ezt a fájltípust."
 }

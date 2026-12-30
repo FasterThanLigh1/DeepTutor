@@ -19,6 +19,9 @@ import {
 } from "@/lib/knowledge-helpers";
 import type { TaskState } from "@/hooks/useKnowledgeProgress";
 import type { HistoryEntry } from "@/hooks/useKnowledgeHistory";
+import type { LibraryBook } from "@/features/library/api";
+import { isFormatAccepted } from "@/features/library/books";
+import { LibraryBookPicker } from "@/features/library/components/LibraryBookPicker";
 import FileDropZone from "./FileDropZone";
 import KbIndexFailureBanner from "./KbIndexFailureBanner";
 import KbUpdateHistory from "./KbUpdateHistory";
@@ -31,7 +34,11 @@ interface KbDocumentsSectionProps {
   history: HistoryEntry[];
   onClearHistory: () => void;
   onRetry?: () => Promise<void>;
-  onUpload: (files: File[], destSubdir?: string) => Promise<void>;
+  onUpload: (
+    files: File[],
+    destSubdir?: string,
+    libraryBookIds?: string[],
+  ) => Promise<void>;
 }
 
 /**
@@ -51,6 +58,7 @@ export default function KbDocumentsSection({
 }: KbDocumentsSectionProps) {
   const { t } = useTranslation();
   const [files, setFiles] = useState<File[]>([]);
+  const [libraryBooks, setLibraryBooks] = useState<LibraryBook[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [retrySubmitting, setRetrySubmitting] = useState(false);
   // Existing folders in this KB, offered as a destination for the batch.
@@ -137,12 +145,15 @@ export default function KbDocumentsSection({
             : null;
 
   const selection = validateFiles(files, policyForProvider, t);
+  const libraryBookIds = libraryBooks
+    .filter((book) => isFormatAccepted(book, policyForProvider))
+    .map((book) => book.id);
   const canRetry = Boolean(onRetry) && isError && !isIndexingHere;
   // Unsupported files are skipped (shown in the drop zone), not blocking, so a
   // picked folder with mixed content still uploads its supported members.
   const canSubmit =
     canUpload &&
-    selection.validFiles.length > 0 &&
+    selection.validFiles.length + libraryBookIds.length > 0 &&
     !submitting &&
     !isUploadingHere;
 
@@ -150,8 +161,13 @@ export default function KbDocumentsSection({
     if (!canSubmit) return;
     setSubmitting(true);
     try {
-      await onUpload(selection.validFiles, destSubdir || undefined);
+      await onUpload(
+        selection.validFiles,
+        destSubdir || undefined,
+        libraryBookIds,
+      );
       setFiles([]);
+      setLibraryBooks([]);
     } finally {
       setSubmitting(false);
     }
@@ -236,8 +252,14 @@ export default function KbDocumentsSection({
         uploadPolicy={policyForProvider}
         disabled={!canUpload || isUploadingHere}
       />
+      <LibraryBookPicker
+        selected={libraryBooks}
+        onChange={setLibraryBooks}
+        uploadPolicy={policyForProvider}
+        disabled={!canUpload || isUploadingHere || submitting}
+      />
 
-      {folders.length > 0 && files.length > 0 && (
+      {folders.length > 0 && files.length + libraryBooks.length > 0 && (
         <label className="flex items-center gap-2 text-[12px] text-[var(--muted-foreground)]">
           <FolderInput size={13} strokeWidth={1.7} />
           <span>{t("Add to folder")}</span>

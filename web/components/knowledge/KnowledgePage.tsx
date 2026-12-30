@@ -238,6 +238,7 @@ export default function KnowledgePage() {
       name: string;
       provider: string;
       files: File[];
+      libraryBookIds?: string[];
       storageWorkspaceId?: string;
       pageindexMode?: "flash" | "standard";
       searchMode?: string;
@@ -305,9 +306,20 @@ export default function KnowledgePage() {
   );
 
   const handleUpload = useCallback(
-    async (kbName: string, files: File[], destSubdir?: string) => {
+    async (
+      kbName: string,
+      files: File[],
+      destSubdir?: string,
+      libraryBookIds?: string[],
+    ) => {
       try {
-        await uploadFiles(kbName, files, undefined, destSubdir);
+        await uploadFiles(
+          kbName,
+          files,
+          undefined,
+          destSubdir,
+          libraryBookIds,
+        );
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
         throw err;

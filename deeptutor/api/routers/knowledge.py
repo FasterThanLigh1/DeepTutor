@@ -54,6 +54,7 @@ from deeptutor.knowledge.kb_types import IMA_KB_TYPE, is_connected_kb, supports_
 from deeptutor.knowledge.manager import KnowledgeBaseManager
 from deeptutor.knowledge.naming import validate_knowledge_base_name
 from deeptutor.knowledge.progress_tracker import ProgressStage, ProgressTracker
+from deeptutor.library import current_actor, get_library_service
 from deeptutor.logging import PROCESS_LOG_PRIVATE_ATTR
 from deeptutor.multi_user.context import (
     get_current_user,
@@ -629,6 +630,35 @@ async def _save_uploaded_files_off_loop(
         rel_paths=rel_paths,
         dest_subdir=dest_subdir,
     )
+
+
+def _open_library_books(book_ids: list[str] | None, taken_names: set[str]) -> list[UploadFile]:
+    """Open approved Shared Library books as uploads. The caller closes them."""
+    library = get_library_service()
+    actor = current_actor()
+    books: list[UploadFile] = []
+    try:
+        for book_id in dict.fromkeys(book_ids or []):
+            path, filename = library.copy_source(actor, book_id)
+            if filename in taken_names:
+                filename = f"{Path(filename).stem} {book_id[:8]}{Path(filename).suffix}"
+            taken_names = taken_names | {filename}
+            books.append(UploadFile(path.open("rb"), filename=filename))
+    except AccessError as exc:
+        _close_uploads(books)
+        raise AccessError(
+            exc.status_code,
+            "A book you chose is no longer in the Shared Library. Remove it and try again.",
+        ) from exc
+    except OSError:
+        _close_uploads(books)
+        raise
+    return books
+
+
+def _close_uploads(uploads: list[UploadFile]) -> None:
+    for upload in uploads:
+        upload.file.close()
 
 
 def _get_upload_file_size(file: UploadFile) -> int | None:
@@ -3557,10 +3587,11 @@ async def stream_task_logs(task_id: str):
 async def upload_files(
     kb_name: str,
     background_tasks: BackgroundTasks,
-    files: list[UploadFile] = File(...),
+    files: list[UploadFile] = File(default=[]),
     rag_provider: str = Form(None),
     rel_paths: list[str] = Form(None),
     dest_subdir: str = Form(None),
+    library_book_ids: Annotated[list[str] | None, Form()] = None,
     image_analysis: bool | None = Form(
         None,
         description="Require image analysis with the pinned VLM; false skips images, omitted follows the pinned policy.",
@@ -3573,7 +3604,13 @@ async def upload_files(
     directory, so the directory's own ancestors never reach the server; this
     is how a caller adding one subtree at a time re-attaches it where it
     belongs instead of piling every batch at the root (#866).
+
+    ``library_book_ids`` copies approved Shared Library books in alongside the
+    uploaded files; the copies stay when a book is later removed there.
     """
+    if not files and not library_book_ids:
+        raise HTTPException(status_code=400, detail="Choose at least one file or book to add.")
+    library_books: list[UploadFile] = []
     try:
         manager, kb_name, kb_base_dir = _writable_kb(kb_name)
         # Resolve the storage scope before copying anything or marking the KB
@@ -3617,6 +3654,10 @@ async def upload_files(
             accepted_snapshot = _freeze_append_indexing(
                 kb_name, kb_base_dir, kb_provider, image_analysis
             )
+        library_books = _open_library_books(
+            library_book_ids, {file.filename or "" for file in files}
+        )
+        files = [*files, *library_books]
         _enforce_provider_formats(kb_provider, files)
         allowed_extensions = FileTypeRouter.accepted_upload_extensions()
         # ``.zip`` is accepted as an upload container; its members are
@@ -3671,6 +3712,8 @@ async def upload_files(
         # Unexpected failure (Server error)
         formatted_error = format_exception_message(e)
         raise HTTPException(status_code=500, detail=formatted_error) from e
+    finally:
+        _close_uploads(library_books)
 
 
 @router.post("/knowledge-bases")
@@ -3685,6 +3728,7 @@ async def create_knowledge_base(
     indexing_llm: str = Form(""),
     embedding_model: str = Form(""),
     storage_workspace_id: str | None = Form(None),
+    library_book_ids: Annotated[list[str] | None, Form()] = None,
 ):
     from contextlib import nullcontext
 
@@ -3706,6 +3750,7 @@ async def create_knowledge_base(
         valid_name = validate_knowledge_base_name(name)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    library_books = _open_library_books(library_book_ids, {file.filename or "" for file in files})
     try:
         scope_manager = (
             workspace_context(storage_workspace_id)
@@ -3733,7 +3778,7 @@ async def create_knowledge_base(
                     result = await _create_knowledge_base_owned(
                         background_tasks,
                         name,
-                        files,
+                        [*files, *library_books],
                         rag_provider,
                         pageindex_mode,
                         search_mode,
@@ -3750,6 +3795,8 @@ async def create_knowledge_base(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except WorkspaceError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    finally:
+        _close_uploads(library_books)
 
 
 async def _create_knowledge_base_owned(

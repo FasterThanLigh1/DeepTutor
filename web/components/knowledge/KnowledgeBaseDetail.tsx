@@ -69,6 +69,7 @@ interface KnowledgeBaseDetailProps {
     kbName: string,
     files: File[],
     destSubdir?: string,
+    libraryBookIds?: string[],
   ) => Promise<void>;
   onLinkFolder: (
     kbName: string,
@@ -356,10 +357,15 @@ export default function KnowledgeBaseDetail({
                   history={history}
                   onClearHistory={() => onClearHistory(knowledgeBaseRef(kb))}
                   onRetry={handleRetry}
-                  onUpload={(files, destSubdir) =>
+                  onUpload={(files, destSubdir, libraryBookIds) =>
                     kb.read_only
                       ? Promise.resolve()
-                      : onUpload(knowledgeBaseRef(kb), files, destSubdir)
+                      : onUpload(
+                          knowledgeBaseRef(kb),
+                          files,
+                          destSubdir,
+                          libraryBookIds,
+                        )
                   }
                 />
               )}

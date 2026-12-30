@@ -196,6 +196,7 @@ export function useKnowledgeBases() {
       name: string;
       provider: string;
       files: File[];
+      libraryBookIds?: string[];
       storageWorkspaceId?: string;
       pageindexMode?: "flash" | "standard";
       searchMode?: string;
@@ -203,7 +204,8 @@ export function useKnowledgeBases() {
     }): Promise<KnowledgeTaskResponse> => {
       const result = await createKbApi(params);
       invalidateKnowledgeCaches();
-      const fileCount = params.files.length;
+      const fileCount =
+        params.files.length + (params.libraryBookIds?.length ?? 0);
       if (result.task_id) {
         progress.startTask({
           kbName: result.id || params.name,
@@ -235,10 +237,15 @@ export function useKnowledgeBases() {
       files: File[],
       provider?: string,
       destSubdir?: string,
+      libraryBookIds: string[] = [],
     ): Promise<KnowledgeTaskResponse> => {
-      const result = await uploadKbApi(kbName, files, { provider, destSubdir });
+      const result = await uploadKbApi(kbName, files, {
+        provider,
+        destSubdir,
+        libraryBookIds,
+      });
       invalidateKnowledgeCaches();
-      const fileCount = files.length;
+      const fileCount = files.length + libraryBookIds.length;
       if (result.task_id) {
         progress.startTask({
           kbName,

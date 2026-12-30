@@ -7040,5 +7040,7 @@
   "Your book was sent for review.": "本を審査に送りました。",
   "Your uploads": "自分のアップロード",
   "{{title}} is now in the Shared Library.": "{{title}} が共有ライブラリに追加されました。",
-  "{{title}} was rejected.": "{{title}} を却下しました。"
+  "{{title}} was rejected.": "{{title}} を却下しました。",
+  "Choose from Shared Library": "共有ライブラリから選ぶ",
+  "This index engine cannot use this file type.": "このインデックスエンジンでは、このファイル形式を使用できません。"
 }

@@ -7076,5 +7076,7 @@
   "Your book was sent for review.": "Вашу книгу надіслано на перевірку.",
   "Your uploads": "Ваші завантаження",
   "{{title}} is now in the Shared Library.": "{{title}} – тепер у Спільній бібліотеці.",
-  "{{title}} was rejected.": "{{title}} – відхилено."
+  "{{title}} was rejected.": "{{title}} – відхилено.",
+  "Choose from Shared Library": "Вибрати зі спільної бібліотеки",
+  "This index engine cannot use this file type.": "Цей рушій індексування не підтримує цей тип файлу."
 }

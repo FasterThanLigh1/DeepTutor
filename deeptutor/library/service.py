@@ -15,6 +15,7 @@ from typing import Any
 from uuid import uuid4
 
 from deeptutor.core.errors import AccessError, ValidationError
+from deeptutor.utils.filenames import fit_filename_bytes, safe_filename
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,8 @@ MAX_AUTHOR_CHARACTERS = 200
 MAX_SUBJECT_CHARACTERS = 80
 MAX_REASON_CHARACTERS = 1_000
 COVER_NAME = "cover.jpg"
+# Leaves room for the suffixes document parsers add to a file name.
+MAX_COPY_NAME_BYTES = 200
 
 PENDING = "pending"
 APPROVED = "approved"
@@ -212,6 +215,17 @@ class LibraryService:
         if not files:
             raise AccessError(404, "This book is not in the Shared Library")
         return files[0]
+
+    def copy_source(self, actor: Actor, book_id: str) -> tuple[Path, str]:
+        """An approved book's file and a readable name for a copy of it."""
+        row = self._readable(actor, book_id)
+        if row["status"] != APPROVED:
+            raise AccessError(404, "This book is not in the Shared Library")
+        extension = f".{row['format']}"
+        name = safe_filename(f"{row['title']} - {row['author']}") + extension
+        return self.book_file(actor, book_id), fit_filename_bytes(
+            name, max_bytes=MAX_COPY_NAME_BYTES, suffix=extension
+        )
 
     def cover(self, actor: Actor, book_id: str) -> Path:
         self._readable(actor, book_id)

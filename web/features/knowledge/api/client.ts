@@ -796,10 +796,16 @@ function appendFilesWithPaths(form: FormData, files: File[]): void {
   });
 }
 
+/** Shared Library books the server copies in beside the uploaded files. */
+function appendLibraryBooks(form: FormData, bookIds: string[] = []): void {
+  bookIds.forEach((bookId) => form.append("library_book_ids", bookId));
+}
+
 export async function createKnowledgeBase(payload: {
   name: string;
   provider: string;
   files: File[];
+  libraryBookIds?: string[];
   storageWorkspaceId?: string;
   pageindexMode?: "flash" | "standard";
   searchMode?: string;
@@ -817,6 +823,7 @@ export async function createKnowledgeBase(payload: {
   if (payload.embeddingModel)
     form.append("embedding_model", JSON.stringify(payload.embeddingModel));
   appendFilesWithPaths(form, payload.files);
+  appendLibraryBooks(form, payload.libraryBookIds);
 
   const res = await apiFetch(apiUrl("/api/knowledge-bases"), {
     method: "POST",
@@ -1375,10 +1382,11 @@ export async function connectWeKnora(payload: {
 export async function uploadKnowledgeBaseFiles(
   name: string,
   files: File[],
-  options?: { provider?: string; destSubdir?: string },
+  options?: { provider?: string; destSubdir?: string; libraryBookIds?: string[] },
 ): Promise<KnowledgeTaskResponse> {
   const form = new FormData();
   appendFilesWithPaths(form, files);
+  appendLibraryBooks(form, options?.libraryBookIds);
   if (options?.provider) form.append("rag_provider", options.provider);
   // Places the batch under an existing KB folder. A folder pick reports paths
   // relative to the chosen directory, so its ancestors are not in the payload

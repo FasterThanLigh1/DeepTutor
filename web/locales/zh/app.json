@@ -7040,5 +7040,7 @@
   "Your book was sent for review.": "你的图书已提交审核。",
   "Your uploads": "你的上传",
   "{{title}} is now in the Shared Library.": "{{title}} 已加入共享图书馆。",
-  "{{title}} was rejected.": "{{title}} 已被拒绝。"
+  "{{title}} was rejected.": "{{title}} 已被拒绝。",
+  "Choose from Shared Library": "从共享图书馆选择",
+  "This index engine cannot use this file type.": "此索引引擎无法使用这种文件类型。"
 }

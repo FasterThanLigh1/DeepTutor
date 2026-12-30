@@ -7040,5 +7040,7 @@
   "Your book was sent for review.": "Sách của bạn đã được gửi duyệt.",
   "Your uploads": "Sách bạn tải lên",
   "{{title}} is now in the Shared Library.": "{{title}} đã có trong Thư viện chung.",
-  "{{title}} was rejected.": "{{title}} đã bị từ chối."
+  "{{title}} was rejected.": "{{title}} đã bị từ chối.",
+  "Choose from Shared Library": "Chọn từ Thư viện chung",
+  "This index engine cannot use this file type.": "Công cụ lập chỉ mục này không dùng được loại tệp này."
 }
