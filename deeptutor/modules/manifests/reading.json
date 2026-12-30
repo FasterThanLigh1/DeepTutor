@@ -13,6 +13,7 @@
     "deeptutor/capabilities/reading",
     "deeptutor/reading",
     "deeptutor/video_learning",
+    "deeptutor/api/routers/library.py",
     "deeptutor/api/routers/reading.py",
     "deeptutor/api/routers/reading_extensions.py",
     "deeptutor/api/routers/video_learning.py",
@@ -113,6 +114,17 @@
       "order": 656
     },
     {
+      "reference": "deeptutor.api.routers.library:router",
+      "options": {
+        "prefix": "/api/library",
+        "tags": [
+          "library"
+        ]
+      },
+      "auth": "authenticated",
+      "order": 657
+    },
+    {
       "reference": "deeptutor.api.routers.video_learning:settings_router",
       "options": {
         "prefix": "/api/settings/video-learning",
@@ -150,7 +162,8 @@
   "navigation": [
     "/reading",
     "/learning/reading",
-    "/learning/watching"
+    "/learning/watching",
+    "/library"
   ],
   "services": [],
   "requirements": [

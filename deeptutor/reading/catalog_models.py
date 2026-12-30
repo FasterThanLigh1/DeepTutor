@@ -20,6 +20,7 @@ class SourceKind(str, Enum):
     YOUTUBE = "youtube"
     BILIBILI = "bilibili"
     AUDIO = "audio"
+    LIBRARY = "library"
 
 
 class IngestionStatus(str, Enum):

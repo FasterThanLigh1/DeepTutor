@@ -55,6 +55,20 @@ def ingest_reading_material(
     return ReadingStore(root).ingest(source_path, filename=filename)
 
 
+def ingest_library_book(
+    source_path: str, *, root: str, filename: str, cover_path: str | None = None
+) -> MaterialManifest:
+    """Extract an uploaded book and its cover into the Shared Library."""
+    from deeptutor.library.ingest import ingest_book
+
+    return ingest_book(
+        Path(source_path),
+        root=Path(root),
+        filename=filename,
+        cover=Path(cover_path) if cover_path else None,
+    )
+
+
 def test_allocate_bytes(size: int) -> int:
     """Small deterministic task used by the parent-memory regression test."""
 
@@ -66,4 +80,9 @@ def test_allocate_bytes(size: int) -> int:
     return len(payload)
 
 
-__all__ = ["extract_document_text", "extract_document_to_markdown", "ingest_reading_material"]
+__all__ = [
+    "extract_document_text",
+    "extract_document_to_markdown",
+    "ingest_library_book",
+    "ingest_reading_material",
+]

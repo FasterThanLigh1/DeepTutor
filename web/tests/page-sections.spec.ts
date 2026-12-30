@@ -55,6 +55,11 @@ describe('page sections', () => {
     expect(switchDestination('/classes/c1')).toBe('/classes')
   })
 
+  it('shows the Shared Library to every account', () => {
+    expect(locatePage('/library', sections())?.page.account).toBe(true)
+    expect(locatePage('/library', sections([]))?.section.id).toBe('home')
+  })
+
   it('splits the shelves into workspace content and the account', () => {
     expect(sections().map(section => [section.id, Boolean(section.account)])).toEqual([
       ['home', false],

@@ -27,6 +27,7 @@ import SessionList from "@/components/SessionList";
 import { useSidebarDrawer } from "@/components/layout/AppShell";
 import { useDevice } from "@/hooks/useDevice";
 import { ClassesLink } from "@/features/classroom/components/ClassesLink";
+import { LibraryLink } from "@/features/library/components/LibraryLink";
 import { VersionBadge } from "@/components/sidebar/VersionBadge";
 import type {
   SessionOrganizationPatch,
@@ -244,6 +245,7 @@ export function ClassicSidebarShell({
             );
           })}
           <ClassesLink collapsed />
+          <LibraryLink collapsed />
           {renderedFooter}
           <VersionBadge onNavigate={closeDrawerOnNav} />
         </div>
@@ -345,6 +347,7 @@ export function ClassicSidebarShell({
       {/* Secondary nav + footer */}
       <div className="shrink-0 border-t border-border/40 px-2 py-2">
         <ClassesLink />
+        <LibraryLink />
         {renderedFooter}
         <div className="flex items-center gap-1">
           {SECONDARY_NAV.map((item) => {

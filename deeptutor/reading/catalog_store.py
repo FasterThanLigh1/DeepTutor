@@ -501,7 +501,8 @@ class ReadingCatalogStore:
                            THEN 1 ELSE 0
                        END), 0) AS web_count,
                        COALESCE(SUM(CASE
-                           WHEN render_mode NOT IN ('video', 'audio') AND source_kind = 'file'
+                           WHEN render_mode NOT IN ('video', 'audio')
+                                AND source_kind IN ('file', 'library')
                            THEN 1 ELSE 0
                        END), 0) AS document_count
                    FROM reading_materials

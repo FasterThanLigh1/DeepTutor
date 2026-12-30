@@ -42,6 +42,7 @@ import time
 from typing import Any, Iterator, Literal, Mapping, Sequence
 import uuid
 
+from deeptutor.reading.catalog_models import SourceKind
 from deeptutor.reading.extract import MARKDOWN_SUFFIXES, extract_material, synthesise_outline
 from deeptutor.reading.models import (
     MAX_TEXT_SELECTOR_CHARS,
@@ -194,6 +195,24 @@ class ReadingStore:
 
     def _dir(self, material_id: str) -> Path:
         return self.root / self._content_id(material_id)
+
+    def is_library_book(self, material_id: str) -> bool:
+        row = self._catalog_row(self._validate_id(material_id))
+        return row is not None and row["source_kind"] == SourceKind.LIBRARY.value
+
+    def _content_dir(self, material_id: str) -> Path:
+        """Where extracted content is read from.
+
+        A Shared Library book is read from shared storage, so removing it there
+        ends access here. Its annotations and position stay in ``_dir``.
+        """
+        if self.is_library_book(material_id):
+            from deeptutor.library import readable_content_dir
+
+            shared_dir = readable_content_dir(self._validate_id(material_id))
+            if shared_dir is not None:
+                return shared_dir
+        return self._dir(material_id)
 
     @staticmethod
     def _validate_id(material_id: str) -> str:
@@ -464,6 +483,8 @@ class ReadingStore:
             existing = self._load_manifest(resolved_id)
             if existing is None:
                 raise MaterialNotFound(f"material {material_id!r} not found")
+            if self.is_library_book(resolved_id):
+                raise ReadingError("Books from the Shared Library cannot be changed.")
             material_dir = self._dir(resolved_id)
             raw_path = self._find_raw(material_dir)
             if raw_path is None:
@@ -775,7 +796,7 @@ class ReadingStore:
     def revisions(self, material_id: str) -> list[MaterialManifest]:
         """List immutable prior manifests, oldest first."""
         self.manifest(material_id)
-        root = self._dir(material_id) / REVISIONS_DIR
+        root = self._content_dir(material_id) / REVISIONS_DIR
         if not root.is_dir():
             return []
         rows: list[MaterialManifest] = []
@@ -792,7 +813,7 @@ class ReadingStore:
         self.manifest(material_id)
         if revision < 1 or locator < 1:
             raise ReadingError("revision and locator must be positive")
-        revision_dir = self._dir(material_id) / REVISIONS_DIR / f"{revision:06d}"
+        revision_dir = self._content_dir(material_id) / REVISIONS_DIR / f"{revision:06d}"
         data = _read_json(revision_dir / MANIFEST_NAME)
         if not isinstance(data, dict):
             raise MaterialNotFound(f"revision {revision} not found")
@@ -808,7 +829,7 @@ class ReadingStore:
 
     def _is_complete(self, material_id: str, manifest: MaterialManifest) -> bool:
         """Whether a previously ingested material is still fully on disk."""
-        material_dir = self._dir(material_id)
+        material_dir = self._content_dir(material_id)
         if manifest.unit_count <= 0:
             return False
         if not self._unit_file(material_dir, manifest.unit_count).exists():
@@ -821,7 +842,7 @@ class ReadingStore:
 
     def _load_manifest(self, material_id: str) -> MaterialManifest | None:
         resolved_id = self._validate_id(material_id)
-        data = _read_json(self._dir(resolved_id) / MANIFEST_NAME)
+        data = _read_json(self._content_dir(resolved_id) / MANIFEST_NAME)
         if not isinstance(data, dict):
             return None
         manifest = MaterialManifest.from_dict(data)
@@ -845,6 +866,8 @@ class ReadingStore:
     def manifest(self, material_id: str) -> MaterialManifest:
         manifest = self._load_manifest(material_id)
         if manifest is None:
+            if self.is_library_book(material_id):
+                raise MaterialNotFound("This book is no longer in the Shared Library.")
             raise MaterialNotFound(f"material {material_id!r} not found")
         return manifest
 
@@ -855,13 +878,15 @@ class ReadingStore:
             return False
 
     def list_materials(self) -> list[MaterialManifest]:
-        """All usable materials, newest first. Unreadable dirs are skipped."""
+        """The account's own usable materials, newest first. Unreadable dirs are skipped."""
         root = self.root
         if not root.is_dir():
             return []
         found: list[MaterialManifest] = []
         for child in root.iterdir():
             if not child.is_dir() or not _CONTENT_ID_RE.fullmatch(child.name):
+                continue
+            if self.is_library_book(child.name):
                 continue
             manifest = self._load_manifest(child.name)
             if manifest is not None:
@@ -876,7 +901,7 @@ class ReadingStore:
                 f"{manifest.unit} {locator} is out of range — "
                 f"this material has {manifest.unit_count}."
             )
-        path = self._unit_file(self._dir(material_id), locator)
+        path = self._unit_file(self._content_dir(material_id), locator)
         try:
             return path.read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -919,7 +944,7 @@ class ReadingStore:
     def outline(self, material_id: str) -> list[OutlineEntry]:
         """The material's outline, rebuilt from units if the file is missing."""
         manifest = self.manifest(material_id)
-        rows = _read_json(self._dir(material_id) / OUTLINE_NAME)
+        rows = _read_json(self._content_dir(material_id) / OUTLINE_NAME)
         if isinstance(rows, list):
             entries: list[OutlineEntry] = []
             for row in rows:
@@ -960,6 +985,8 @@ class ReadingStore:
         touching units, annotations, or reading positions.
         """
         if not entries or any(row.source_href for row in entries):
+            return entries
+        if self.is_library_book(material_id):
             return entries
         try:
             raw_path = self.raw_path(material_id)
@@ -1012,11 +1039,11 @@ class ReadingStore:
         manifest = self.manifest(material_id)
         if manifest.render_mode == "text":
             return None
-        return self._find_raw(self._dir(material_id))
+        return self._find_raw(self._content_dir(material_id))
 
     def media_items(self, material_id: str) -> list[dict[str, Any]]:
         """The embedded-image index: name / locator / mime / byte size rows."""
-        rows = _read_json(self._dir(material_id) / MEDIA_INDEX_NAME)
+        rows = _read_json(self._content_dir(material_id) / MEDIA_INDEX_NAME)
         if not isinstance(rows, list):
             return []
         return [row for row in rows if isinstance(row, dict) and row.get("name")]
@@ -1032,7 +1059,7 @@ class ReadingStore:
             return None
         if not any(row.get("name") == clean for row in self.media_items(material_id)):
             return None
-        path = self._dir(material_id) / MEDIA_DIR / clean
+        path = self._content_dir(material_id) / MEDIA_DIR / clean
         return path if path.is_file() else None
 
     def update_media_captions(self, material_id: str, captions: Mapping[str, str]) -> int:
@@ -1049,7 +1076,7 @@ class ReadingStore:
             for name, value in captions.items()
             if str(value or "").strip()
         }
-        if not wanted:
+        if not wanted or self.is_library_book(material_id):
             return 0
         index_path = self._dir(material_id) / MEDIA_INDEX_NAME
         with self._locked(material_id):
@@ -1074,7 +1101,7 @@ class ReadingStore:
         manifest = self.manifest(material_id)
         if manifest.render_mode == "text":
             return None
-        material_dir = self._dir(material_id)
+        material_dir = self._content_dir(material_id)
         return self._find_file_in_dir(material_dir / RENDER_DIR) or self._find_raw(material_dir)
 
     def _has_raw(self, material_id: str) -> bool:
@@ -1088,7 +1115,7 @@ class ReadingStore:
     def unit_references(self, material_id: str) -> list[UnitReference]:
         """Source-native addresses aligned with the numeric locator space."""
         manifest = self.manifest(material_id)
-        rows = _read_json(self._dir(material_id) / UNIT_REFS_NAME)
+        rows = _read_json(self._content_dir(material_id) / UNIT_REFS_NAME)
         if not isinstance(rows, list):
             return [UnitReference(locator=index) for index in range(1, manifest.unit_count + 1)]
         refs = [UnitReference.from_dict(row) for row in rows if isinstance(row, dict)]
@@ -1153,7 +1180,7 @@ class ReadingStore:
         name = str(asset_name or "").strip().lower()
         if not re.fullmatch(r"(?:[0-9a-f]{20}|cover)\.(?:png|jpg|gif|webp)", name):
             return None
-        path = self._dir(material_id) / ASSETS_DIR / name
+        path = self._content_dir(material_id) / ASSETS_DIR / name
         return path if path.is_file() else None
 
     @contextmanager

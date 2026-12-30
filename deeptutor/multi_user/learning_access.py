@@ -5,6 +5,8 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from deeptutor.library import get_library_service
+
 from .context import get_current_user
 from .grants import load_grant
 
@@ -91,7 +93,9 @@ def assert_learning_material(material_id: str, *, upload: bool = False) -> None:
             raise PermissionError("This learning account cannot upload reading materials.")
         return
     assigned = set(reading.get("material_ids") or (["*"] if not has_reading else []))
-    if "*" not in assigned and str(material_id or "") not in assigned:
+    if "*" in assigned or str(material_id or "") in assigned:
+        return
+    if not get_library_service().is_approved(str(material_id or "")):
         raise PermissionError("This reading material is not assigned to this learning account.")
 
 

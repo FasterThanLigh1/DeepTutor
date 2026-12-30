@@ -1,5 +1,5 @@
 {
-  "fingerprint": "876a217c37872fbbafeebfc67a996173b18d9e1943fd327fcc2ef086e2d06160",
+  "fingerprint": "c9fa8ba1216a1d336d16e2eab6a562aac50ece59125f484d488abb559e31ff20",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -3183,6 +3183,88 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.library:router": [
+      {
+        "path": "/books",
+        "name": "list_books",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/submissions",
+        "name": "list_submissions",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/pending",
+        "name": "list_pending",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/books",
+        "name": "submit_book",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/books/{book_id}/approve",
+        "name": "approve_book",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/books/{book_id}/reject",
+        "name": "reject_book",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/books/{book_id}",
+        "name": "remove_book",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/books/{book_id}/file",
+        "name": "download_book",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/books/{book_id}/cover",
+        "name": "book_cover",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/books/{book_id}/open",
+        "name": "open_book",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       }
     ],

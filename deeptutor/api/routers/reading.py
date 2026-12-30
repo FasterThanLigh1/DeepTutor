@@ -32,6 +32,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, model_validator
 
 from deeptutor.learning.storage import LearningStore
+from deeptutor.library import get_library_service
 from deeptutor.multi_user.learning_access import (
     assert_learning_material,
     assert_learning_material_mutation,
@@ -195,7 +196,9 @@ def _assigned_material_ids() -> set[str] | None:
     if not isinstance(reading, dict):
         return {"*"}
     assigned = set(reading.get("material_ids") or [])
-    return None if "*" in assigned else assigned
+    if "*" in assigned:
+        return None
+    return assigned | get_library_service().approved_ids()
 
 
 def _material_allowed(material_id: str) -> bool:

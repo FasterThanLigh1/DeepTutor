@@ -5,7 +5,7 @@ import { CalendarDays } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { Columns3, CornerDownLeft, MessageCircle, MessagesSquare, PenLine, School, Search, Settings, Users, type LucideIcon } from 'lucide-react'
+import { Columns3, CornerDownLeft, LibraryBig, MessageCircle, MessagesSquare, PenLine, School, Search, Settings, Users, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import PartnerAvatar from '@/components/partners/PartnerAvatar'
 import { DASHBOARD_GROUPS, PERSONALIZATION_GROUPS, visibleGroups } from '@/components/space/dashboard-groups'
@@ -86,6 +86,7 @@ export function CommandPalette({
       ...(canUseClasses
         ? [{ id: '/classes', label: t('Classes'), icon: glyph(School), run: go('/classes') }]
         : []),
+      { id: '/library', label: t('Shared Library'), icon: glyph(LibraryBig), run: go('/library') },
       ...[
         { href: '/calendar', label: 'Calendar', icon: CalendarDays },
               { href: '/kanban', label: 'Task Board', icon: Columns3 },

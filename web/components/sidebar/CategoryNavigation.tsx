@@ -6,7 +6,7 @@ import { useId, useState, startTransition, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { m, useReducedMotion } from 'framer-motion'
-import { MessageCircle, Search, Columns3, PenLine, School } from 'lucide-react'
+import { MessageCircle, Search, Columns3, LibraryBig, PenLine, School } from 'lucide-react'
 import {
   HomeShelfIcon,
   LearningShelfIcon,
@@ -63,10 +63,10 @@ export function useCategoryNavigation() {
   const pathname = usePathname()
   const { learningPolicy, canUseClasses } = useAuthStatus()
   const allowedSurfaces = learningPolicy?.allowedSurfaces ?? null
-  // Classes live on the home shelf, so it stays even for an account without chat.
+  // The Shared Library is on the home shelf, so it stays even for an account without chat.
   const categories = CATEGORIES.flatMap((item): Category[] => {
     if (navVisibleUnderPolicy(item.href, allowedSurfaces)) return [item]
-    return item.id === 'home' && canUseClasses ? [{ ...item, href: '/classes' }] : []
+    return item.id === 'home' ? [{ ...item, href: canUseClasses ? '/classes' : '/library' }] : []
   })
   const [visited, setVisited] = useState<NavigationCategory[]>([])
   const [selection, setSelection] = useState<{
@@ -242,6 +242,7 @@ export function CategoryBody({
           {nav.canUseClasses && (
             <NavigationRow href="/classes" label={t('Classes')} icon={School} />
           )}
+          <NavigationRow href="/library" label={t('Shared Library')} icon={LibraryBig} />
           <Section title={t('navigation.workspace')}>
             {[
               { href: '/calendar', label: 'Calendar', icon: CalendarDays },

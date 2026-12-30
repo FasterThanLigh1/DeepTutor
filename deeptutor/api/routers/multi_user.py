@@ -276,6 +276,8 @@ def _stage_assigned_materials(user_id: str, grant: dict[str, Any]) -> None:
             admin_store.manifest(material_id)
         except Exception as exc:
             raise ValueError(f"Unknown admin reading material: {material_id}") from exc
+        if admin_store.is_library_book(material_id):
+            continue  # Already open to every account, and never copied.
         target = target_root / material_id
         if target.exists():
             continue

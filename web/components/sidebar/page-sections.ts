@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { Columns3, LayoutGrid, MessageCircle, PenLine, Plus, School, type LucideIcon } from 'lucide-react'
+import { Columns3, LayoutGrid, LibraryBig, MessageCircle, PenLine, Plus, School, type LucideIcon } from 'lucide-react'
 import {
   HomeShelfIcon,
   LearningShelfIcon,
@@ -69,11 +69,13 @@ export function pageSections({
       pages: [
         { href: '/chat', label: t('Chat'), icon: MessageCircle },
         { href: '/classes', label: t('Classes'), icon: School, account: true },
+        { href: '/library', label: t('Shared Library'), icon: LibraryBig, account: true },
         { href: '/calendar', label: t('Calendar'), icon: CalendarDays, account: true },
         { href: '/kanban', label: t('Task Board'), icon: Columns3 },
         { href: '/co-writer', label: t('Co-Writer'), icon: PenLine },
       ].filter(page =>
-        page.href === '/classes' ? canUseClasses : navVisibleUnderPolicy(page.href, allowedSurfaces)
+        page.href === '/library' ||
+        (page.href === '/classes' ? canUseClasses : navVisibleUnderPolicy(page.href, allowedSurfaces))
       ),
     },
     {
