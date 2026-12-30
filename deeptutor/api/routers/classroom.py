@@ -56,6 +56,14 @@ class QuizBody(BaseModel):
     questions: list[dict[str, Any]]
 
 
+class NewQuizBody(QuizBody):
+    due_on: str | None = None
+
+
+class DueDateBody(BaseModel):
+    due_on: str | None
+
+
 class SubmissionBody(BaseModel):
     # Any, not int | str: coercion would turn a bad answer into a valid one.
     answers: list[Any]
@@ -112,7 +120,34 @@ def _require_teacher() -> None:
 
 @router.get("/classes")
 def list_classes() -> dict[str, Any]:
-    return {"classes": _call("list_classes"), "can_create": get_current_user().role == "admin"}
+    role = get_current_user().role
+    return {
+        "classes": _call("list_classes"),
+        "can_create": role == "admin",
+        "dashboard": role if role in ("admin", "teacher") else None,
+    }
+
+
+@router.get("/dashboard")
+def teacher_dashboard() -> dict[str, Any]:
+    names = _student_names()
+    board = _call("teacher_dashboard")
+    for section in ("to_mark", "overdue", "certificates_due"):
+        board[section] = [row | _named(row["student"], names) for row in board[section]]
+    return board
+
+
+@router.get("/overview")
+def admin_overview() -> dict[str, Any]:
+    names = _student_names()
+    classes = _call("admin_overview")
+    for klass in classes:
+        klass["teacher"] = _named(klass["teacher"], names) if klass["teacher"] else None
+    return {
+        "classes": classes,
+        "students": len(_accounts("student")),
+        "teachers": _accounts("teacher"),
+    }
 
 
 @router.post("/classes")
@@ -206,8 +241,8 @@ def tick_guideline_step(class_id: str, step_id: str, body: GuidelineStepBody) ->
 
 
 @router.post("/classes/{class_id}/quizzes")
-def create_quiz(class_id: str, body: QuizBody) -> dict[str, Any]:
-    return _call("create_quiz", class_id, body.title, body.questions)
+def create_quiz(class_id: str, body: NewQuizBody) -> dict[str, Any]:
+    return _call("create_quiz", class_id, body.title, body.questions, body.due_on)
 
 
 @router.get("/quizzes/{quiz_id}")
@@ -218,6 +253,12 @@ def get_quiz(quiz_id: str) -> dict[str, Any]:
 @router.put("/quizzes/{quiz_id}")
 def update_quiz(quiz_id: str, body: QuizBody) -> dict[str, Any]:
     return _call("update_quiz", quiz_id, body.title, body.questions)
+
+
+@router.put("/quizzes/{quiz_id}/due-date")
+def set_quiz_due_date(quiz_id: str, body: DueDateBody) -> dict[str, bool]:
+    _call("set_quiz_due_date", quiz_id, body.due_on)
+    return {"ok": True}
 
 
 @router.delete("/quizzes/{quiz_id}")

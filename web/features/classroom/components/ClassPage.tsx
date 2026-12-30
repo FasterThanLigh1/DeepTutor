@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Button from "@/shared/ui/Button";
@@ -10,7 +10,19 @@ import { classroom, type ClassDetail, type Grade, type Person, type Question } f
 import CertificateForm from "./CertificateForm";
 import GuidelineSection from "./GuidelineSection";
 import { QuestionFields, QuizEditor, emptyQuestion } from "./QuestionEditor";
-import { CARD, FIELD, MUTED, Page, Score, studentLabel, useLoad } from "./shared";
+import {
+  CARD,
+  DueDate,
+  FIELD,
+  MUTED,
+  Page,
+  Score,
+  studentAnchor,
+  studentLabel,
+  submissionAnchor,
+  useLinkTarget,
+  useLoad,
+} from "./shared";
 
 type Act = (action: () => Promise<unknown>) => Promise<boolean>;
 
@@ -127,6 +139,7 @@ export default function ClassPage({ classId }: { classId: string }) {
               <Link href={`/classes/quizzes/${quiz.id}`} className="flex-1 hover:underline">
                 {quiz.title}
               </Link>
+              {quiz.due_on && <DueDate day={quiz.due_on} open={!manage && !quiz.submitted} />}
               {manage ? (
                 <>
                   <span className={MUTED}>
@@ -153,8 +166,9 @@ export default function ClassPage({ classId }: { classId: string }) {
               bank={bank}
               busy={busy}
               onCancel={() => setCreating(false)}
-              onSave={async (title, questions) => {
-                if (await act(() => classroom.createQuiz(classId, title, questions))) {
+              askDueDate
+              onSave={async (title, questions, dueOn) => {
+                if (await act(() => classroom.createQuiz(classId, title, questions, dueOn))) {
                   setCreating(false);
                 }
               }}
@@ -188,7 +202,7 @@ export default function ClassPage({ classId }: { classId: string }) {
         <section className={CARD}>
           <h2 className="font-medium">{t("Grades")}</h2>
           {grades.map((row) => (
-            <div key={row.student} className="space-y-1 text-sm">
+            <StudentGradesRow key={row.student} studentId={row.student}>
               <p className="font-medium">
                 {studentLabel(row)} · {t("Completion {{percent}}%", { percent: row.completion })}
               </p>
@@ -214,7 +228,7 @@ export default function ClassPage({ classId }: { classId: string }) {
               {row.grades.map((grade) => (
                 <Grading key={grade.id} grade={grade} act={act} />
               ))}
-            </div>
+            </StudentGradesRow>
           ))}
         </section>
       )}
@@ -236,6 +250,16 @@ export default function ClassPage({ classId }: { classId: string }) {
             })}
       </ConfirmDialog>
     </Page>
+  );
+}
+
+function StudentGradesRow({ studentId, children }: { studentId: string; children: ReactNode }) {
+  const anchor = studentAnchor(studentId);
+  const ref = useLinkTarget<HTMLDivElement>(anchor);
+  return (
+    <div ref={ref} id={anchor} className="space-y-1 text-sm">
+      {children}
+    </div>
   );
 }
 
@@ -467,8 +491,10 @@ function Grading({ grade, act }: { grade: Grade; act: Act }) {
   const { t } = useTranslation();
   const [points, setPoints] = useState<Record<number, string>>({});
   const written = grade.written ?? [];
+  const anchor = submissionAnchor(grade.id);
+  const ref = useLinkTarget<HTMLDetailsElement>(anchor);
   return (
-    <details>
+    <details ref={ref} id={anchor}>
       <summary>
         {grade.title} <Score result={grade} />
       </summary>

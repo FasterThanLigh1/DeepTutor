@@ -41,7 +41,14 @@ export type ClassDetail = {
   /** Account id of the assigned teacher; only sent to whoever manages the class. */
   teacher?: string | null;
   knowledge_bases: string[];
-  quizzes: { id: string; title: string; submitted: boolean; submissions?: number }[];
+  quizzes: {
+    id: string;
+    title: string;
+    /** Last day to submit, YYYY-MM-DD. */
+    due_on: string | null;
+    submitted: boolean;
+    submissions?: number;
+  }[];
   students?: Person[];
 };
 
@@ -73,8 +80,14 @@ export type Quiz = {
   id: string;
   class_id: string;
   title: string;
+  /** Last day to submit, YYYY-MM-DD. */
+  due_on: string | null;
   can_manage: boolean;
   submissions?: number;
+  /** Percent, for whoever manages the class; null until something is graded. */
+  average?: number | null;
+  /** The same for each question, in question order. */
+  question_averages?: (number | null)[];
   questions: Question[];
   submission: (Result & { answers: (number | string)[] }) | null;
 };
@@ -114,14 +127,70 @@ export type StudentGrades = {
   certificate_id: string | null;
 };
 
+type StudentInClass = Omit<Person, "id"> & {
+  student: string;
+  class_id: string;
+  class_name: string;
+};
+
+export type ClassSummary = {
+  id: string;
+  name: string;
+  students: number;
+  submitted: number;
+  expected: number;
+  /** Percent; null until something is graded. */
+  average: number | null;
+  /** Submissions waiting for a grade. */
+  to_mark: number;
+  /** Students with an overdue quiz. */
+  overdue: number;
+};
+
+export type QuizResult = {
+  class_id: string;
+  class_name: string;
+  quiz_id: string;
+  quiz_title: string;
+  submitted: number;
+  average: number | null;
+  hardest: { prompt: string; average: number } | null;
+};
+
+/** Open work and results across the classes of the signed-in teacher. */
+export type TeacherBoard = {
+  classes: ClassSummary[];
+  /** Oldest first. */
+  to_mark: (StudentInClass & { submission_id: string; quiz_title: string })[];
+  /** Most overdue quizzes first. */
+  overdue: (StudentInClass & { quiz_titles: string[] })[];
+  certificates_due: StudentInClass[];
+  quiz_results: QuizResult[];
+};
+
+export type SchoolOverview = {
+  classes: (ClassSummary & { teacher: Omit<Person, "id"> | null })[];
+  students: number;
+  teachers: Person[];
+};
+
 export type Notification = {
   id: string;
-  kind: "student_added" | "teacher_assigned" | "certificate_issued";
+  kind:
+    | "student_added"
+    | "teacher_assigned"
+    | "certificate_issued"
+    | "answers_to_mark"
+    | "quiz_graded";
   class_id: string;
   class_name: string;
   /** ISO 8601, UTC */
   created_at: string;
   read: boolean;
+  /** Set when the notice is about a submission. */
+  submission_id?: string | null;
+  quiz_id?: string | null;
+  quiz_title?: string | null;
 };
 
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -142,7 +211,13 @@ const id = encodeURIComponent;
 
 export const classroom = {
   classes: () =>
-    request<{ classes: { id: string; name: string }[]; can_create: boolean }>("/classes"),
+    request<{
+      classes: { id: string; name: string }[];
+      can_create: boolean;
+      dashboard: "admin" | "teacher" | null;
+    }>("/classes"),
+  teacherBoard: () => request<TeacherBoard>("/dashboard"),
+  schoolOverview: () => request<SchoolOverview>("/overview"),
   createClass: (name: string) => request("/classes", "POST", { name }),
   getClass: (classId: string) => request<ClassDetail>(`/classes/${id(classId)}`),
   renameClass: (classId: string, name: string) =>
@@ -164,8 +239,10 @@ export const classroom = {
     request(`/classes/${id(classId)}/guideline`, "PUT", { content }),
   tickGuidelineStep: (classId: string, stepId: string, done: boolean) =>
     request(`/classes/${id(classId)}/guideline/steps/${id(stepId)}`, "PUT", { done }),
-  createQuiz: (classId: string, title: string, questions: Question[]) =>
-    request(`/classes/${id(classId)}/quizzes`, "POST", { title, questions }),
+  createQuiz: (classId: string, title: string, questions: Question[], dueOn: string | null) =>
+    request(`/classes/${id(classId)}/quizzes`, "POST", { title, questions, due_on: dueOn }),
+  setQuizDueDate: (quizId: string, dueOn: string | null) =>
+    request(`/quizzes/${id(quizId)}/due-date`, "PUT", { due_on: dueOn }),
   getQuiz: (quizId: string) => request<Quiz>(`/quizzes/${id(quizId)}`),
   updateQuiz: (quizId: string, title: string, questions: Question[]) =>
     request(`/quizzes/${id(quizId)}`, "PUT", { title, questions }),

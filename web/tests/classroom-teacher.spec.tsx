@@ -72,3 +72,31 @@ it("says what to do when there are no teacher accounts", async () => {
   render(<ClassPage classId="c1" />);
   expect(await screen.findByText(/No teacher accounts yet/)).toBeInTheDocument();
 });
+
+it("opens the answer a dashboard link points at", async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  window.location.hash = "#submission-x1";
+  mockClass();
+  const written = [{ index: 0, prompt: "Why?", answer: "Because", max_points: 2, points: null }];
+  const result = { status: "pending" as const, score: 0, max_score: 2, quiz_id: "q1", written };
+  vi.spyOn(classroom, "grades").mockResolvedValue({
+    students: [
+      {
+        student: "s1",
+        username: "sam",
+        completion: 100,
+        eligible: false,
+        certificate_id: null,
+        grades: [
+          { ...result, id: "x1", title: "Essay" },
+          { ...result, id: "x2", title: "Other" },
+        ],
+      },
+    ],
+  });
+  render(<ClassPage classId="c1" />);
+  const target = (await screen.findByText("Essay")).closest("details");
+  await waitFor(() => expect(target).toHaveAttribute("open"));
+  expect(screen.getByText("Other").closest("details")).not.toHaveAttribute("open");
+  window.location.hash = "";
+});

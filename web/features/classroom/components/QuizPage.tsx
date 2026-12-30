@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import Button from "@/shared/ui/Button";
 import { classroom, type Quiz } from "../api";
 import { QuizEditor } from "./QuestionEditor";
-import { CARD, FIELD, MUTED, Page, Score, useLoad } from "./shared";
+import { CARD, DueDate, FIELD, MUTED, Page, Score, useLoad } from "./shared";
 
 async function fetchQuiz(quizId: string) {
   const quiz = await classroom.getQuiz(quizId);
@@ -33,6 +33,16 @@ export default function QuizPage({ quizId }: { quizId: string }) {
         ← {t("Back to class")}
       </Link>
       <h1 className="text-xl font-semibold">{quiz.title}</h1>
+      {quiz.can_manage ? (
+        <DueDateForm
+          key={quiz.due_on}
+          saved={quiz.due_on ?? ""}
+          busy={busy}
+          onSave={(dueOn) => act(() => classroom.setQuizDueDate(quizId, dueOn))}
+        />
+      ) : (
+        quiz.due_on && <DueDate day={quiz.due_on} open={!quiz.submission} />
+      )}
       {!quiz.can_manage ? (
         <TakeQuiz quiz={quiz} busy={busy} onSubmit={(a) => act(() => classroom.submit(quizId, a))} />
       ) : editing ? (
@@ -56,6 +66,11 @@ export default function QuizPage({ quizId }: { quizId: string }) {
               {t("Edit quiz")}
             </Button>
           )}
+          {quiz.average != null && (
+            <p className="font-medium">
+              {t("Average score {{percent}}%", { percent: quiz.average })}
+            </p>
+          )}
           {quiz.questions.map((question, index) => (
             <section key={index} className={CARD}>
               <p>{question.prompt}</p>
@@ -69,12 +84,51 @@ export default function QuizPage({ quizId }: { quizId: string }) {
               </ul>
               <p className={MUTED}>
                 {t("Points")} {question.points}
+                {quiz.question_averages?.[index] != null &&
+                  ` · ${t("Average score {{percent}}%", { percent: quiz.question_averages[index] })}`}
               </p>
             </section>
           ))}
         </>
       )}
     </Page>
+  );
+}
+
+function DueDateForm({
+  saved,
+  busy,
+  onSave,
+}: {
+  saved: string;
+  busy: boolean;
+  onSave: (dueOn: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [day, setDay] = useState(saved);
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2 text-sm"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(day || null);
+      }}
+    >
+      <label className="flex items-center gap-2">
+        {t("Due date")}
+        <input
+          type="date"
+          className={FIELD}
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+        />
+      </label>
+      {day !== saved && (
+        <Button type="submit" variant="secondary" size="sm" loading={busy}>
+          {t("Save")}
+        </Button>
+      )}
+    </form>
   );
 }
 

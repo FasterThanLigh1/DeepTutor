@@ -17,6 +17,10 @@ from deeptutor.core.tool_protocol import BaseTool, ToolDefinition, ToolParameter
 from deeptutor.tools.builtin import _PromptHintsMixin
 
 
+def _due(quiz: dict[str, Any]) -> str:
+    return f", due {quiz['due_on']}" if quiz["due_on"] else ""
+
+
 def _session_user() -> str:
     from deeptutor.multi_user.context import get_current_user
 
@@ -43,6 +47,7 @@ class MyQuizzesTool(_PromptHintsMixin, BaseTool):
         classes = {row["id"]: row["name"] for row in service.list_classes(user)}
         lines = [
             f"- [{quiz['title']}](/classes/quizzes/{quiz['id']}) — {classes.get(quiz['class_id'], '')}"
+            f"{_due(quiz)}"
             for quiz in service.list_my_quizzes(user)
             if not quiz["submitted"]
         ]
@@ -140,6 +145,7 @@ def _class_overview(service: Any, user: str, class_id: str) -> str:
     quizzes = [
         f"- [{quiz['title']}](/classes/quizzes/{quiz['id']}) quiz_id={quiz['id']}, "
         + (f"{quiz['submissions']} submissions, locked" if quiz["submissions"] else "editable")
+        + _due(quiz)
         for quiz in klass["quizzes"]
     ]
     bank = [
@@ -213,9 +219,7 @@ class ClassMaterialsTool(_PromptHintsMixin, BaseTool):
                 return ToolResult(content=_class_overview(service, user, str(class_id)))
         except (AccessError, ValidationError) as exc:
             return _failure(exc)
-        lines = [
-            f"- [{row['name']}](/classes/{row['id']}) class_id={row['id']}" for row in classes
-        ]
+        lines = [f"- [{row['name']}](/classes/{row['id']}) class_id={row['id']}" for row in classes]
         return ToolResult(content="\n".join(lines) or "The user has no classes.")
 
 

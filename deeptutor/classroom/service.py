@@ -12,6 +12,14 @@ from typing import Any
 import unicodedata
 from uuid import uuid4
 
+from deeptutor.classroom.dashboard import (
+    ClassRecords,
+    QuizRecord,
+    SubmissionRecord,
+    class_overview,
+    question_averages,
+    quiz_average,
+)
 from deeptutor.core.errors import AccessError, ValidationError
 
 from .certificate import render_certificate
@@ -61,6 +69,26 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS notifications_by_user ON notifications (user);
 """
+
+# Columns newer than the first release of their table.
+_ADDED_COLUMNS = {
+    "quizzes": {"due_on": "TEXT"},
+    "notifications": {
+        "submission_id": "TEXT REFERENCES submissions(id) ON DELETE CASCADE",
+    },
+}
+
+
+def _add_missing_columns(db: sqlite3.Connection) -> None:
+    for table, columns in _ADDED_COLUMNS.items():
+        existing = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+        for name, definition in columns.items():
+            if name not in existing:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
+
+def _today() -> str:
+    return date.today().isoformat()
 
 
 def _text(value: Any, label: str, limit: int = 10_000) -> str:
@@ -118,6 +146,15 @@ def validate_title(raw: Any) -> str:
     return _text(raw, "Title", 200)
 
 
+def validate_due_date(raw: str | None) -> str | None:
+    if raw is None:
+        return None
+    try:
+        return date.fromisoformat(raw).isoformat()
+    except (TypeError, ValueError) as exc:
+        raise ValidationError("Choose a valid due date") from exc
+
+
 def validate_guideline(content: str) -> str:
     if len(content) > MAX_GUIDELINE_CHARACTERS:
         raise ValidationError(
@@ -169,6 +206,7 @@ class ClassroomService:
             conn.execute("PRAGMA foreign_keys = ON")
             conn.executescript(_SCHEMA)
             conn.execute("BEGIN IMMEDIATE")
+            _add_missing_columns(conn)
             yield conn
             conn.execute("COMMIT")
         finally:
@@ -258,7 +296,7 @@ class ClassroomService:
             can_manage = self._viewed(db, actor, class_id)
             klass = self._class(db, class_id)
             quizzes = db.execute(
-                "SELECT id, title, "
+                "SELECT id, title, due_on, "
                 "EXISTS (SELECT 1 FROM submissions WHERE quiz_id = quizzes.id "
                 "AND student = ?) AS submitted, "
                 "(SELECT COUNT(*) FROM submissions WHERE quiz_id = quizzes.id) AS submissions "
@@ -274,7 +312,12 @@ class ClassroomService:
             "can_administer": self.account_role(actor) == "admin",
             "knowledge_bases": self._effective_kbs(klass),
             "quizzes": [
-                {"id": q["id"], "title": q["title"], "submitted": bool(q["submitted"])}
+                {
+                    "id": q["id"],
+                    "title": q["title"],
+                    "due_on": q["due_on"],
+                    "submitted": bool(q["submitted"]),
+                }
                 | ({"submissions": q["submissions"]} if can_manage else {})
                 for q in quizzes
             ],
@@ -308,7 +351,7 @@ class ClassroomService:
             db.execute("UPDATE classes SET owner = ? WHERE id = ?", (teacher or "", class_id))
             if previous == (teacher or ""):
                 return
-            self._withdraw(db, previous, "teacher_assigned", class_id)
+            self._withdraw(db, previous, ("teacher_assigned", "answers_to_mark"), class_id)
             if teacher:
                 self._notify(db, teacher, "teacher_assigned", class_id)
 
@@ -329,7 +372,7 @@ class ClassroomService:
             db.execute(
                 "DELETE FROM members WHERE class_id = ? AND student = ?", (class_id, student)
             )
-            self._withdraw(db, student, "student_added", class_id)
+            self._withdraw(db, student, ("student_added", "quiz_graded"), class_id)
 
     # -- knowledge bases ------------------------------------------------
 
@@ -445,15 +488,27 @@ class ClassroomService:
     # -- quizzes --------------------------------------------------------
 
     def create_quiz(
-        self, actor: str, class_id: str, title: str, questions: list[dict]
+        self,
+        actor: str,
+        class_id: str,
+        title: str,
+        questions: list[dict],
+        due_on: str | None = None,
     ) -> dict[str, Any]:
         quiz_id = uuid4().hex
         with self._db() as db:
             self._managed(db, actor, class_id)
             title = validate_title(title)
             db.execute(
-                "INSERT INTO quizzes VALUES (?, ?, ?, ?)",
-                (quiz_id, class_id, title, json.dumps(validate_questions(questions))),
+                "INSERT INTO quizzes (id, class_id, title, questions, due_on) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (
+                    quiz_id,
+                    class_id,
+                    title,
+                    json.dumps(validate_questions(questions)),
+                    validate_due_date(due_on),
+                ),
             )
         return {"id": quiz_id, "class_id": class_id, "title": title}
 
@@ -472,6 +527,14 @@ class ClassroomService:
             )
         return {"id": quiz_id, "class_id": class_id, "title": title}
 
+    def set_quiz_due_date(self, actor: str, quiz_id: str, due_on: str | None) -> None:
+        """Allowed after submissions too, so a teacher can give more time."""
+        with self._db() as db:
+            self._managed(db, actor, self._quiz(db, quiz_id)["class_id"])
+            db.execute(
+                "UPDATE quizzes SET due_on = ? WHERE id = ?", (validate_due_date(due_on), quiz_id)
+            )
+
     def delete_quiz(self, actor: str, quiz_id: str) -> None:
         with self._db() as db:
             self._managed(db, actor, self._quiz(db, quiz_id)["class_id"])
@@ -484,6 +547,7 @@ class ClassroomService:
             count = db.execute(
                 "SELECT COUNT(*) FROM submissions WHERE quiz_id = ?", (quiz_id,)
             ).fetchone()[0]
+            records = self._records(db, quiz["class_id"]) if can_manage else None
             mine = db.execute(
                 "SELECT * FROM submissions WHERE quiz_id = ? AND student = ?", (quiz_id, actor)
             ).fetchone()
@@ -492,12 +556,17 @@ class ClassroomService:
             "id": quiz_id,
             "class_id": quiz["class_id"],
             "title": quiz["title"],
+            "due_on": quiz["due_on"],
             "can_manage": can_manage,
             "questions": questions if can_manage else [_without_answer(q) for q in questions],
             "submission": None,
         }
-        if can_manage:
+        if records is not None:
+            quiz_record = next(item for item in records.quizzes if item.id == quiz_id)
+            submissions = [item for item in records.submissions if item.quiz_id == quiz_id]
             record["submissions"] = count
+            record["average"] = quiz_average(quiz_record, submissions)
+            record["question_averages"] = question_averages(quiz_record, submissions)
         if mine is not None:
             record["submission"] = _result(mine["id"], questions, json.loads(mine["points"])) | {
                 "answers": json.loads(mine["answers"])
@@ -528,6 +597,8 @@ class ClassroomService:
                 )
             except sqlite3.IntegrityError as exc:
                 raise AccessError(409, "You have already submitted this quiz") from exc
+            if len(points) < len(questions):
+                self._notify_answers_to_mark(db, quiz, submission_id)
         return _result(submission_id, questions, points)
 
     def grade_submission(
@@ -535,7 +606,8 @@ class ClassroomService:
     ) -> dict[str, Any]:
         with self._db() as db:
             row = db.execute(
-                "SELECT submissions.points, quizzes.class_id, quizzes.questions "
+                "SELECT submissions.points, submissions.student, submissions.quiz_id, "
+                "quizzes.class_id, quizzes.title, quizzes.questions, quizzes.due_on "
                 "FROM submissions JOIN quizzes ON quizzes.id = submissions.quiz_id "
                 "WHERE submissions.id = ?",
                 (submission_id,),
@@ -545,6 +617,7 @@ class ClassroomService:
             self._managed(db, actor, row["class_id"])
             questions = json.loads(row["questions"])
             points = json.loads(row["points"])
+            was_waiting = len(points) < len(questions)
             for key, value in grades.items():
                 index = int(key) if str(key).isdecimal() else -1
                 if not 0 <= index < len(questions) or questions[index]["type"] != "written":
@@ -556,6 +629,18 @@ class ClassroomService:
                 "UPDATE submissions SET points = ? WHERE id = ?",
                 (json.dumps(points), submission_id),
             )
+            if was_waiting and len(points) == len(questions):
+                if self._is_member(db, row["student"], row["class_id"]):
+                    self._notify(
+                        db,
+                        row["student"],
+                        "quiz_graded",
+                        row["class_id"],
+                        submission_id=submission_id,
+                    )
+                self._withdraw_if_marked(
+                    db, QuizRecord(row["quiz_id"], row["title"], questions, row["due_on"])
+                )
         return _result(submission_id, questions, points)
 
     def list_my_quizzes(self, student: str) -> list[dict[str, Any]]:
@@ -565,6 +650,7 @@ class ClassroomService:
                     "id": row["id"],
                     "class_id": klass["id"],
                     "title": row["title"],
+                    "due_on": row["due_on"],
                     "submitted": row["submission_id"] is not None,
                 }
                 for klass in self._member_classes(db, student)
@@ -575,7 +661,7 @@ class ClassroomService:
         self, db: sqlite3.Connection, class_id: str, student: str
     ) -> list[sqlite3.Row]:
         return db.execute(
-            "SELECT quizzes.id, quizzes.title, quizzes.questions, "
+            "SELECT quizzes.id, quizzes.title, quizzes.due_on, quizzes.questions, "
             "submissions.id AS submission_id, submissions.answers, submissions.points "
             "FROM quizzes LEFT JOIN submissions "
             "ON submissions.quiz_id = quizzes.id AND submissions.student = ? "
@@ -638,6 +724,76 @@ class ClassroomService:
                 for row in db.execute(query, (class_id,)).fetchall()
             ]
 
+    def teacher_dashboard(self, teacher: str) -> dict[str, list[dict[str, Any]]]:
+        """Open work and quiz results across the classes the teacher is assigned to."""
+        if self.account_role(teacher) != "teacher":
+            raise AccessError(403, "Only teachers can do this")
+        board: dict[str, list[dict[str, Any]]] = {
+            "classes": [],
+            "to_mark": [],
+            "overdue": [],
+            "certificates_due": [],
+            "quiz_results": [],
+        }
+        with self._db() as db:
+            query = "SELECT * FROM classes WHERE owner = ? ORDER BY name"
+            for klass in db.execute(query, (teacher,)).fetchall():
+                overview = class_overview(self._records(db, klass["id"]), _today())
+                summary = overview.pop("summary")
+                board["classes"].append({"id": klass["id"], "name": klass["name"]} | summary)
+                names = {"class_id": klass["id"], "class_name": klass["name"]}
+                for section, rows in overview.items():
+                    board[section] += [names | row for row in rows]
+        board["overdue"].sort(key=lambda row: -len(row["quiz_titles"]))
+        return board
+
+    def admin_overview(self, actor: str) -> list[dict[str, Any]]:
+        """Every class with its teacher and figures, for comparing them."""
+        self._require_admin(actor)
+        with self._db() as db:
+            return [
+                {"id": klass["id"], "name": klass["name"], "teacher": self._teacher(klass)}
+                | class_overview(self._records(db, klass["id"]), _today())["summary"]
+                for klass in db.execute("SELECT * FROM classes ORDER BY name").fetchall()
+            ]
+
+    def _records(self, db: sqlite3.Connection, class_id: str) -> ClassRecords:
+        quizzes = db.execute(
+            "SELECT id, title, questions, due_on FROM quizzes WHERE class_id = ? ORDER BY rowid",
+            (class_id,),
+        ).fetchall()
+        members = db.execute(
+            "SELECT student FROM members WHERE class_id = ? ORDER BY rowid", (class_id,)
+        ).fetchall()
+        # A disabled account has no role, and nobody can act on its work.
+        students = [
+            row["student"] for row in members if self.account_role(row["student"]) == "student"
+        ]
+        submissions = db.execute(
+            "SELECT submissions.id, quiz_id, student, points FROM submissions "
+            "JOIN quizzes ON quizzes.id = submissions.quiz_id "
+            "WHERE quizzes.class_id = ? ORDER BY submissions.rowid",
+            (class_id,),
+        ).fetchall()
+        certificates = db.execute(
+            "SELECT student FROM certificates WHERE class_id = ?", (class_id,)
+        ).fetchall()
+        return ClassRecords(
+            quizzes=[
+                QuizRecord(row["id"], row["title"], json.loads(row["questions"]), row["due_on"])
+                for row in quizzes
+            ],
+            students=students,
+            submissions=[
+                SubmissionRecord(
+                    row["id"], row["quiz_id"], row["student"], json.loads(row["points"])
+                )
+                for row in submissions
+                if row["student"] in students
+            ],
+            certified={row["student"] for row in certificates},
+        )
+
     # -- certificates ---------------------------------------------------
 
     def _eligible(self, db: sqlite3.Connection, class_id: str, student: str) -> bool:
@@ -695,7 +851,7 @@ class ClassroomService:
                 )
             except sqlite3.IntegrityError as exc:
                 raise AccessError(409, "This student already has a certificate") from exc
-            self._notify(db, student, "certificate_issued", class_id, certificate_id)
+            self._notify(db, student, "certificate_issued", class_id, certificate_id=certificate_id)
             return _certificate(self._certificate_row(db, certificate_id))
 
     def _certificate_row(self, db: sqlite3.Connection, certificate_id: str) -> sqlite3.Row:
@@ -740,34 +896,72 @@ class ClassroomService:
         user: str,
         kind: str,
         class_id: str,
+        *,
         certificate_id: str | None = None,
+        submission_id: str | None = None,
     ) -> None:
         db.execute(
-            "INSERT INTO notifications (id, user, kind, class_id, certificate_id, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO notifications "
+            "(id, user, kind, class_id, certificate_id, submission_id, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 uuid4().hex,
                 user,
                 kind,
                 class_id,
                 certificate_id,
+                submission_id,
                 datetime.now(timezone.utc).isoformat(),
             ),
         )
 
-    def _withdraw(self, db: sqlite3.Connection, user: str, kind: str, class_id: str) -> None:
+    def _withdraw(
+        self, db: sqlite3.Connection, user: str, kinds: tuple[str, ...], class_id: str
+    ) -> None:
+        for kind in kinds:
+            db.execute(
+                "DELETE FROM notifications WHERE user = ? AND kind = ? AND class_id = ?",
+                (user, kind, class_id),
+            )
+
+    def _notify_answers_to_mark(
+        self, db: sqlite3.Connection, quiz: sqlite3.Row, submission_id: str
+    ) -> None:
+        """One unread notice per quiz, however many students submit."""
+        teacher = self._teacher(self._class(db, quiz["class_id"]))
+        if teacher is None:
+            return
+        unread = db.execute(
+            "SELECT 1 FROM notifications "
+            "JOIN submissions ON submissions.id = notifications.submission_id "
+            "WHERE user = ? AND kind = 'answers_to_mark' AND read = 0 AND quiz_id = ?",
+            (teacher, quiz["id"]),
+        ).fetchone()
+        if unread is None:
+            self._notify(
+                db, teacher, "answers_to_mark", quiz["class_id"], submission_id=submission_id
+            )
+
+    def _withdraw_if_marked(self, db: sqlite3.Connection, quiz: QuizRecord) -> None:
+        rows = db.execute("SELECT points FROM submissions WHERE quiz_id = ?", (quiz.id,))
+        if any(len(json.loads(row["points"])) < len(quiz.questions) for row in rows):
+            return
         db.execute(
-            "DELETE FROM notifications WHERE user = ? AND kind = ? AND class_id = ?",
-            (user, kind, class_id),
+            "DELETE FROM notifications WHERE kind = 'answers_to_mark' "
+            "AND submission_id IN (SELECT id FROM submissions WHERE quiz_id = ?)",
+            (quiz.id,),
         )
 
     def list_notifications(self, actor: str) -> dict[str, Any]:
         """The latest ones, newest first; ``unread`` also counts those not listed."""
         with self._db() as db:
             rows = db.execute(
-                "SELECT notifications.id, kind, class_id, classes.name AS class_name, "
-                "created_at, read FROM notifications "
+                "SELECT notifications.id, kind, notifications.class_id, classes.name AS class_name, "
+                "created_at, read, submission_id, quiz_id, quizzes.title AS quiz_title "
+                "FROM notifications "
                 "JOIN classes ON classes.id = notifications.class_id "
+                "LEFT JOIN submissions ON submissions.id = notifications.submission_id "
+                "LEFT JOIN quizzes ON quizzes.id = submissions.quiz_id "
                 "WHERE user = ? ORDER BY notifications.rowid DESC LIMIT ?",
                 (actor, LISTED_NOTIFICATIONS),
             ).fetchall()

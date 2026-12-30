@@ -11,6 +11,7 @@ import { formatRelativeTime } from "@/lib/relative-time";
 import { navigateTask } from "@/lib/workspace-scope";
 import Tooltip from "@/shared/ui/Tooltip";
 import { classroom, type Notification } from "../api";
+import { submissionAnchor } from "./shared";
 
 const POLL_MS = 60_000;
 const PANEL_WIDTH_PX = 320;
@@ -21,10 +22,28 @@ const SENTENCES: Record<Notification["kind"], string> = {
   student_added: "You were added to {{class}}",
   teacher_assigned: "You are now the teacher of {{class}}",
   certificate_issued: "You received a certificate for {{class}}",
+  answers_to_mark: "New answers to mark in {{quiz}}",
+  quiz_graded: "{{quiz}} has been graded",
 };
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ring)]";
+
+function hrefOf(item: Notification): string {
+  const classHref = `/classes/${encodeURIComponent(item.class_id)}`;
+  switch (item.kind) {
+    case "certificate_issued":
+      return "/classes/certificates";
+    case "quiz_graded":
+      return item.quiz_id ? `/classes/quizzes/${encodeURIComponent(item.quiz_id)}` : classHref;
+    case "answers_to_mark":
+      return item.submission_id
+        ? `${classHref}#${submissionAnchor(item.submission_id)}`
+        : classHref;
+    default:
+      return classHref;
+  }
+}
 
 /** Absent without multi-user login or a classroom role, like the Classes link. */
 export function NotificationBell({ className = "" }: { className?: string }) {
@@ -123,11 +142,7 @@ function Bellbox({ className }: { className: string }) {
     if (!item.read && !(await mark(() => classroom.markNotificationRead(item.id)))) return;
     setPosition(null);
     drawer?.close();
-    const href =
-      item.kind === "certificate_issued"
-        ? "/classes/certificates"
-        : `/classes/${encodeURIComponent(item.class_id)}`;
-    navigateTask(href, router.push);
+    navigateTask(hrefOf(item), router.push);
   };
 
   const label = unread ? t("Notifications, {{unread}} unread", { unread }) : t("Notifications");
@@ -208,7 +223,7 @@ function Bellbox({ className }: { className: string }) {
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-[13px]">
-                        {t(SENTENCES[item.kind], { class: item.class_name })}
+                        {t(SENTENCES[item.kind], { class: item.class_name, quiz: item.quiz_title })}
                       </span>
                       <span className="block text-xs text-[var(--muted-foreground)]">
                         {formatRelativeTime(Date.parse(item.created_at) / 1000, i18n.language)}

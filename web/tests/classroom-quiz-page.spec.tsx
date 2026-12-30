@@ -10,6 +10,7 @@ const quiz: Quiz = {
   id: "q1",
   class_id: "c1",
   title: "Sums",
+  due_on: null,
   can_manage: false,
   questions: [
     { type: "choice", prompt: "1+1", options: ["1", "2"], points: 2 },
@@ -51,4 +52,29 @@ it("shows a refusal from the server", async () => {
   vi.spyOn(classroom, "getQuiz").mockRejectedValue(new Error("You are not in this class"));
   render(<QuizPage quizId="q1" />);
   expect(await screen.findByRole("alert")).toHaveTextContent("You are not in this class");
+});
+
+it("lets the teacher change the due date and shows how each question went", async () => {
+  vi.spyOn(classroom, "bank").mockResolvedValue({ questions: [] });
+  vi.spyOn(classroom, "getQuiz").mockResolvedValue({
+    ...quiz,
+    can_manage: true,
+    submissions: 2,
+    due_on: "2027-01-10",
+    average: 40,
+    question_averages: [80, null],
+  });
+  const save = vi.spyOn(classroom, "setQuizDueDate").mockResolvedValue({});
+  const user = userEvent.setup();
+  render(<QuizPage quizId="q1" />);
+
+  const date = await screen.findByLabelText("Due date");
+  expect(date).toHaveValue("2027-01-10");
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  // The quiz average and the one graded question; the other has none yet.
+  expect(screen.getAllByText(/Average score/)).toHaveLength(2);
+
+  await user.clear(date);
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(save).toHaveBeenCalledWith("q1", null);
 });

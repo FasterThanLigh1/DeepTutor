@@ -88,17 +88,21 @@ export function QuizEditor({
   initial,
   bank,
   busy,
+  askDueDate = false,
   onSave,
   onCancel,
 }: {
   initial?: { title: string; questions: Question[] };
   bank: Question[];
   busy: boolean;
-  onSave: (title: string, questions: Question[]) => void;
+  /** For a new quiz; an existing one changes its date on its own page. */
+  askDueDate?: boolean;
+  onSave: (title: string, questions: Question[], dueOn: string | null) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [title, setTitle] = useState(initial?.title ?? "");
+  const [dueOn, setDueOn] = useState("");
   const [questions, setQuestions] = useState<Question[]>(initial?.questions ?? []);
   const add = (question: Question) => setQuestions((all) => [...all, question]);
 
@@ -107,7 +111,7 @@ export function QuizEditor({
       className={CARD}
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(title, questions);
+        onSave(title, questions, dueOn || null);
       }}
     >
       <input
@@ -118,6 +122,17 @@ export function QuizEditor({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
+      {askDueDate && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          {t("Due date")} {t("(optional)")}
+          <input
+            type="date"
+            className={FIELD}
+            value={dueOn}
+            onChange={(e) => setDueOn(e.target.value)}
+          />
+        </label>
+      )}
       {questions.map((question, index) => (
         <div key={index} className={CARD}>
           <QuestionFields

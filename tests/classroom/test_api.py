@@ -46,7 +46,11 @@ def test_roles(client, school):
 
 def test_only_admins_create_rename_or_delete_a_class(client, school):
     assert client("tina", "POST", "/classes", json={"name": "Mine"}).status_code == 403
-    assert client("tina", "GET", "/classes").json() == {"classes": [], "can_create": False}
+    assert client("tina", "GET", "/classes").json() == {
+        "classes": [],
+        "can_create": False,
+        "dashboard": "teacher",
+    }
     assert client("root", "GET", "/classes").json()["can_create"] is True
     class_id = make_class(client, school)
     path = f"/classes/{class_id}"

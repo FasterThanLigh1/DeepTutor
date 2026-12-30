@@ -1,5 +1,5 @@
 {
-  "fingerprint": "7b1093968e24a7feb3379560ebaf318a56b467be0f2eb7f178135e4f6689617d",
+  "fingerprint": "a6436973bfc04346d80fb1ca1698842ddf5cfbd964f709e4c6cfe8c9306f81a5",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -2904,6 +2904,22 @@
         ]
       },
       {
+        "path": "/dashboard",
+        "name": "teacher_dashboard",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/overview",
+        "name": "admin_overview",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "path": "/classes",
         "name": "create_class",
         "kind": "http",
@@ -3034,6 +3050,14 @@
       {
         "path": "/quizzes/{quiz_id}",
         "name": "update_quiz",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/quizzes/{quiz_id}/due-date",
+        "name": "set_quiz_due_date",
         "kind": "http",
         "methods": [
           "PUT"
