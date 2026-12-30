@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from deeptutor.multi_user.identity import delete_user, set_user_info
 from tests.library.conftest import pdf_bytes
 
 
@@ -41,16 +42,27 @@ def test_only_admins_are_told_they_can_review(client):
     assert client("sam", "GET", "/library/books").json()["can_review"] is False
 
 
-def test_approved_book_is_shared_without_naming_the_uploader(client, approved):
+def test_approved_book_is_shared_with_everyone(client, approved):
     books = client("uma", "GET", "/library/books").json()["books"]
     assert [book["id"] for book in books] == [approved]
-    assert books[0]["uploader_name"] == ""
     assert _titles(client("sam", "GET", "/library/submissions")) == []
 
     download = client("uma", "GET", f"/library/books/{approved}/file")
     assert download.content.startswith(b"%PDF")
     assert download.headers["content-disposition"].startswith('attachment; filename="biology.pdf"')
     assert client("root", "POST", f"/library/books/{approved}/approve").status_code == 409
+
+
+def test_everyone_sees_the_uploaders_full_name_or_username(client, approved):
+    def uploader_name() -> str:
+        (book,) = client("uma", "GET", "/library/books").json()["books"]
+        return book["uploader_name"]
+
+    assert uploader_name() == "sam"
+    set_user_info("sam", {"full_name": "Sam Example"})
+    assert uploader_name() == "Sam Example"
+    delete_user("sam")
+    assert uploader_name() == "sam"
 
 
 def test_rejection_needs_a_reason_and_the_uploader_sees_it(client, submit):

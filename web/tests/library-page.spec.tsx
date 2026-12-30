@@ -6,7 +6,11 @@ import LibraryPage from "@/features/library/components/LibraryPage";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({
+    t: (key: string, values?: { name?: string }) =>
+      values?.name ? key.replace("{{name}}", values.name) : key,
+  }),
+ }));
 
 const book = (overrides: Partial<LibraryBook> = {}): LibraryBook => ({
   id: "b1",
@@ -50,6 +54,12 @@ it("lets a reader open a book but not review or remove one", async () => {
   expect(screen.queryByRole("button", { name: "Remove: Biology" })).toBeNull();
   expect(screen.queryByRole("button", { name: /To review/ })).toBeNull();
   expect(pending).not.toHaveBeenCalled();
+});
+
+it("tells every reader who uploaded a book", async () => {
+  mockLibrary({ books: [book({ uploader_name: "Sam Example" })] });
+  render(<LibraryPage />);
+  expect(await screen.findByText("Uploaded by Sam Example")).toBeVisible();
 });
 
 it("lets an admin reject a book only with a reason", async () => {

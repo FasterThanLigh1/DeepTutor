@@ -10,7 +10,19 @@ from .service import Actor, LibraryService
 def get_library_service() -> LibraryService:
     from deeptutor.multi_user import paths
 
-    return LibraryService(paths.SYSTEM_ROOT / "library.db", paths.SYSTEM_ROOT / "library")
+    return LibraryService(
+        paths.SYSTEM_ROOT / "library.db", paths.SYSTEM_ROOT / "library", _display_names
+    )
+
+
+def _display_names() -> dict[str, str]:
+    """Each account's full name, or its username when no full name is set."""
+    from deeptutor.multi_user.identity import list_user_info
+
+    return {
+        str(user["id"]): str(user["full_name"]).strip() or str(user["username"])
+        for user in list_user_info()
+    }
 
 
 def current_actor() -> Actor:

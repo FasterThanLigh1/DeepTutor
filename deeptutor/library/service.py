@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -108,9 +108,13 @@ def _may_read(actor: Actor, row: sqlite3.Row) -> bool:
 
 
 class LibraryService:
-    def __init__(self, db_path: Path, books_root: Path) -> None:
+    def __init__(
+        self, db_path: Path, books_root: Path, display_names: Callable[[], dict[str, str]]
+    ) -> None:
+        """``display_names`` maps account ids to the names people see now."""
         self.db_path = db_path
         self.books_root = books_root
+        self._display_names = display_names
 
     # -- storage --------------------------------------------------------
 
@@ -152,8 +156,13 @@ class LibraryService:
         if not actor.is_admin:
             raise AccessError(403, "Only admins can review books")
 
-    def _payload(self, actor: Actor, row: sqlite3.Row) -> dict[str, Any]:
-        book = {
+    def _payloads(self, actor: Actor, rows: list[sqlite3.Row]) -> list[dict[str, Any]]:
+        names = self._display_names() if rows else {}
+        return [self._payload(actor, row, names) for row in rows]
+
+    def _payload(self, actor: Actor, row: sqlite3.Row, names: dict[str, str]) -> dict[str, Any]:
+        may_see_reason = actor.is_admin or row["uploader"] == actor.id
+        return {
             "id": row["id"],
             "title": row["title"],
             "author": row["author"],
@@ -163,12 +172,10 @@ class LibraryService:
             "status": row["status"],
             "created_at": row["created_at"],
             "has_cover": (self.book_root(row["id"]) / COVER_NAME).is_file(),
-            "reason": "",
-            "uploader_name": "",
+            "reason": row["reason"] if may_see_reason else "",
+            # The stored username still credits people whose account is gone.
+            "uploader_name": names.get(row["uploader"]) or row["uploader_name"],
         }
-        if actor.is_admin or row["uploader"] == actor.id:
-            book |= {"reason": row["reason"], "uploader_name": row["uploader_name"]}
-        return book
 
     # -- reading --------------------------------------------------------
 
@@ -176,7 +183,7 @@ class LibraryService:
         rows = self._rows(
             "SELECT * FROM books WHERE status = ? ORDER BY title COLLATE NOCASE, id", (APPROVED,)
         )
-        return [self._payload(actor, row) for row in rows]
+        return self._payloads(actor, rows)
 
     def list_submissions(self, actor: Actor) -> list[dict[str, Any]]:
         """The actor's own books that are not shared (yet), newest first."""
@@ -185,7 +192,7 @@ class LibraryService:
             " ORDER BY created_at DESC, rowid DESC",
             (actor.id, APPROVED),
         )
-        return [self._payload(actor, row) for row in rows]
+        return self._payloads(actor, rows)
 
     def list_pending(self, actor: Actor) -> list[dict[str, Any]]:
         """The review queue, oldest first."""
@@ -193,11 +200,12 @@ class LibraryService:
         rows = self._rows(
             "SELECT * FROM books WHERE status = ? ORDER BY created_at, rowid", (PENDING,)
         )
-        return [self._payload(actor, row) for row in rows]
+        return self._payloads(actor, rows)
 
     def get_book(self, actor: Actor, book_id: str) -> dict[str, Any]:
         row = self._readable(actor, book_id)
-        return self._payload(actor, row) | {"filename": row["filename"], "mime": row["mime"]}
+        (book,) = self._payloads(actor, [row])
+        return book | {"filename": row["filename"], "mime": row["mime"]}
 
     def content_dir(self, actor: Actor, book_id: str) -> Path | None:
         """The book's shared extracted content, or None when the actor may not read it."""

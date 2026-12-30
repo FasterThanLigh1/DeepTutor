@@ -27,6 +27,8 @@ function ShelfBook({
 }) {
   const { t } = useTranslation();
   const { opening, openError, open } = useOpenBook(book.id);
+  const uploadedBy =
+    book.uploader_name && t("Uploaded by {{name}}", { name: book.uploader_name });
 
   return (
     <li className="group relative flex min-w-0 flex-col gap-2">
@@ -38,6 +40,14 @@ function ShelfBook({
         <p className="truncate text-sm text-[var(--muted-foreground)]" title={book.author}>
           {book.author}
         </p>
+        {uploadedBy && (
+          <p
+            className="mt-1 line-clamp-2 break-words text-xs text-[var(--muted-foreground)]"
+            title={uploadedBy}
+          >
+            {uploadedBy}
+          </p>
+        )}
       </div>
       <div className="mt-auto flex items-center gap-1">
         {/* The button covers the whole book, so a click on the cover reads it too. */}
