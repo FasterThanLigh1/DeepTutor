@@ -1,5 +1,7 @@
 "use client";
 
+import { EasySidebar } from "@/features/easy-mode/components/EasySidebar";
+import { useIsEasyMode } from "@/features/easy-mode/EasyModeContext";
 import { useUiLayout } from "@/hooks/useUiLayout";
 import type { UiLayout } from "@/lib/ui-layout";
 import { classicSlots } from "./classic";
@@ -12,7 +14,11 @@ const UI_LAYOUT_SLOTS: Record<UiLayout, UiLayoutSlots> = {
 };
 
 function useSlots(): UiLayoutSlots {
-  return UI_LAYOUT_SLOTS[useUiLayout()];
+  const layoutSlots = UI_LAYOUT_SLOTS[useUiLayout()];
+  // Easy mode brings its own short menu to either layout.
+  return useIsEasyMode()
+    ? { ...layoutSlots, SidebarShell: EasySidebar, PageBar: null }
+    : layoutSlots;
 }
 
 // Shared code renders these and never the variants' components directly.

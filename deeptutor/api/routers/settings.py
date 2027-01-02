@@ -11,6 +11,7 @@ import asyncio
 from collections.abc import Iterator
 import contextlib
 from copy import deepcopy
+from dataclasses import asdict
 import ipaddress
 import json
 import logging
@@ -26,6 +27,12 @@ logger = logging.getLogger(__name__)
 from deeptutor.api.routers import auth as auth_router
 from deeptutor.core.interface_languages import DEFAULT_UI_LANGUAGE
 from deeptutor.multi_user.context import get_current_user
+from deeptutor.multi_user.easy_mode import (
+    IntroStep,
+    TextSize,
+    load_easy_mode,
+    update_easy_mode,
+)
 from deeptutor.multi_user.model_access import allowed_llm_options
 from deeptutor.services.codebuddy_auth import get_codebuddy_auth_service
 from deeptutor.services.codex_auth import (
@@ -90,6 +97,11 @@ from deeptutor.services.settings.page_customization import (
 )
 from deeptutor.services.settings.starter_settings import (
     TRACE_COUNT_RANGE as STARTER_TRACE_COUNT_RANGE,
+)
+from deeptutor.services.settings.support_contact import (
+    SupportContact,
+    load_support_contact,
+    save_support_contact,
 )
 from deeptutor.tools.builtin import USER_TOGGLEABLE_TOOL_NAMES
 
@@ -179,6 +191,8 @@ DEFAULT_UI_SETTINGS = {
 # capped so a typo can't wedge a turn open forever.
 CHAT_RESPONSE_TIMEOUT_MIN = 30
 CHAT_RESPONSE_TIMEOUT_MAX = 1800
+SUPPORT_CONTACT_MAX_CHARS = 200
+SUPPORT_ADDRESS_MAX_CHARS = 500
 
 
 class SidebarNavOrder(BaseModel):
@@ -236,6 +250,35 @@ class UISettingsUpdate(DisplaySettings):
     # Optional by omission, never nullable: null is not a saved preference.
     content_font_scale: Literal[90, 100, 110, 125, 150] = 100
     content_line_spacing: Literal["compact", "normal", "relaxed"] = "normal"
+
+
+class EasyModeSettings(BaseModel):
+    """The simple view, saved for one person."""
+
+    enabled: bool
+    text_size: TextSize
+    intro: IntroStep
+
+
+class EasyModeUpdate(BaseModel):
+    """Only the fields that are sent are changed."""
+
+    enabled: bool = False
+    text_size: TextSize = "normal"
+    intro: IntroStep = "invite"
+
+
+class SupportContactSettings(BaseModel):
+    """Who to reach for help. Empty fields have not been filled in."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(default="", max_length=SUPPORT_CONTACT_MAX_CHARS)
+    role: str = Field(default="", max_length=SUPPORT_CONTACT_MAX_CHARS)
+    department: str = Field(default="", max_length=SUPPORT_CONTACT_MAX_CHARS)
+    phone: str = Field(default="", max_length=SUPPORT_CONTACT_MAX_CHARS)
+    email: str = Field(default="", max_length=SUPPORT_CONTACT_MAX_CHARS)
+    address: str = Field(default="", max_length=SUPPORT_ADDRESS_MAX_CHARS)
 
 
 class VoiceAutoplayUpdate(BaseModel):
@@ -2487,6 +2530,37 @@ async def update_learning_page_customization(update: LearningPageCustomization):
 async def get_display_settings() -> DisplaySettings:
     """Read learning typography through the authenticated, request-scoped router."""
     return DisplaySettings(**resolve_display_settings(load_ui_settings()))
+
+
+@router.get("/easy-mode", response_model=EasyModeSettings)
+async def get_easy_mode() -> EasyModeSettings:
+    """Read the signed-in person's own view."""
+    return EasyModeSettings(**asdict(load_easy_mode(get_current_user().id)))
+
+
+@router.put("/easy-mode", response_model=EasyModeSettings)
+async def put_easy_mode(update: EasyModeUpdate) -> EasyModeSettings:
+    """Change the signed-in person's own view."""
+    changes = update.model_dump(exclude_unset=True)
+    return EasyModeSettings(**asdict(update_easy_mode(get_current_user().id, **changes)))
+
+
+@router.get("/support-contact", response_model=SupportContactSettings)
+async def get_support_contact() -> SupportContactSettings:
+    """Read who to reach for help. Open to every signed-in person."""
+    return SupportContactSettings(**asdict(load_support_contact()))
+
+
+@router.put("/support-contact", response_model=SupportContactSettings)
+async def put_support_contact(update: SupportContactSettings) -> SupportContactSettings:
+    """Replace the help contact for everyone."""
+    if not get_current_user().is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only an administrator can change the help contact.",
+        )
+    saved = save_support_contact(SupportContact(**update.model_dump()))
+    return SupportContactSettings(**asdict(saved))
 
 
 @router.put("/ui")

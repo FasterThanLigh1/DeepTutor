@@ -1,4 +1,4 @@
-import { Activity, Archive, BarChart3, Bot, Settings2 } from 'lucide-react'
+import { Activity, Archive, BarChart3, Bot, LifeBuoy, Settings2 } from 'lucide-react'
 import {
   SETTINGS_CATEGORIES,
   isSettingsCategoryVisible,
@@ -25,7 +25,7 @@ export const SETTINGS_PAGE_GROUPS: { label: string; keys: string[] }[] = [
   },
   {
     label: 'System',
-    keys: ['network', 'status', 'about'],
+    keys: ['help-contact', 'network', 'status', 'about'],
   },
   { label: 'Archived', keys: ['archive'] },
 ]
@@ -60,6 +60,15 @@ export function settingsPageFamily(key: string): string[] {
 }
 
 const extraPages: SettingsLeaf[] = [
+  {
+    key: 'help-contact',
+    label: 'Help contact',
+    blurb: 'Who people can reach from the Help page',
+    icon: LifeBuoy,
+    href: '/settings/help-contact',
+    tile: '',
+    adminOnly: true,
+  },
   {
     key: 'progress',
     label: 'Learning progress',
@@ -112,7 +121,7 @@ const extraPages: SettingsLeaf[] = [
 
 export function visibleSettingsPages(access: SettingsAccess): SettingsLeaf[] {
   return [
-    ...extraPages,
+    ...extraPages.filter(page => isSettingsLeafVisible(page, access)),
     ...SETTINGS_CATEGORIES.filter(category => isSettingsCategoryVisible(category, access))
       .flatMap(category => category.children ?? [{ ...category, tile: '' }])
       .filter(

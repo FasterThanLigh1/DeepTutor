@@ -15,7 +15,13 @@ import { Menu } from "lucide-react";
 import { PageChromeProvider } from "./PageChrome";
 import { useTranslation } from "react-i18next";
 import { useDevice } from "@/hooks/useDevice";
+import { EasyBottomTabs } from "@/features/easy-mode/components/EasyBottomTabs";
+import { EasyModeInvite } from "@/features/easy-mode/components/EasyModeInvite";
+import { EasyWelcome } from "@/features/easy-mode/components/EasyWelcome";
+import { useEasyMode } from "@/features/easy-mode/EasyModeContext";
 import type { ReactNode } from "react";
+
+const MAIN_CONTENT_ID = "main-content";
 
 /* Lets the sidebar dismiss the drawer after a nav click without every layout
    threading a callback down through WorkspaceSidebar/UtilitySidebar. Null on
@@ -57,6 +63,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
   const pathname = usePathname();
   const { isMobile } = useDevice();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { preference: { enabled: easyMode, intro } } = useEasyMode();
 
   const close = useCallback(() => setDrawerOpen(false), []);
 
@@ -78,11 +85,19 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen]);
 
+  if (intro === "welcome") return <EasyWelcome />;
+
   return (
     <SidebarDrawerContext.Provider value={{ close }}>
       {/* dvh, not vh: iOS Safari's 100vh includes the retracted address bar, so
           a vh-sized shell pushes the composer under it. */}
       <div data-desktop-shell className="flex h-dvh overflow-hidden">
+        <a
+          href={`#${MAIN_CONTENT_ID}`}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-[var(--primary)] focus:px-4 focus:py-3 focus:text-[var(--primary-foreground)]"
+        >
+          {t("Skip to main content")}
+        </a>
         {drawerOpen ? (
           <div
             onClick={close}
@@ -106,18 +121,25 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
         </div>
 
         <main
+          id={MAIN_CONTENT_ID}
+          tabIndex={-1}
           data-desktop-main
-          className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--background)]"
+          className="outline-none flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--background)]"
         >
-          <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[var(--border)] px-2 md:hidden">
+          <div className={`flex shrink-0 items-center gap-1 border-b border-[var(--border)] px-2 md:hidden ${easyMode ? "h-14" : "h-11"}`}>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label={t("Open navigation")}
+              aria-label={easyMode ? undefined : t("Open navigation")}
               aria-expanded={drawerOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)]"
+              className={`inline-flex items-center justify-center rounded-lg transition-colors hover:bg-[var(--muted)]/55 hover:text-[var(--foreground)] ${
+                easyMode
+                  ? "h-12 gap-2 px-3 text-base font-medium"
+                  : "h-9 w-9 text-[var(--muted-foreground)]"
+              }`}
             >
-              <Menu size={18} strokeWidth={1.7} />
+              <Menu size={18} strokeWidth={1.7} aria-hidden />
+              {easyMode ? t("Menu") : null}
             </button>
             <Link href={homeHref} className="dt-brand-link">
               <BrandLogo className="h-7" />
@@ -127,6 +149,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
           {/* The bar and the page share slots: a page header hands its
               actions up into the bar (see PageChrome). */}
           <PageChromeProvider>
+            <EasyModeInvite />
             {pageBar}
             <div className="min-h-0 flex-1 overflow-hidden">
               <Suspense fallback={<div aria-busy="true" className="h-full bg-[var(--background)]" />}>
@@ -134,6 +157,7 @@ export default function AppShell({ sidebar, pageBar, children, homeHref = "/" }:
               </Suspense>
             </div>
           </PageChromeProvider>
+          <EasyBottomTabs />
         </main>
       </div>
     </SidebarDrawerContext.Provider>

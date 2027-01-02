@@ -32,6 +32,10 @@ const Appearance = dynamic(
     loading,
   },
 );
+const HelpContact = dynamic(
+  () => import("@/features/settings/sections/HelpContactSettingsSection"),
+  { loading },
+);
 const Network = dynamic(
   () => import("@/features/settings/sections/NetworkSettingsSection"),
   {
@@ -181,6 +185,7 @@ const PAGES: Record<string, React.ComponentType> = {
   status: Status,
   usage: Usage,
   appearance: Appearance,
+  "help-contact": HelpContact,
   network: Network,
   workspace: Workspace,
   knowledge: Knowledge,

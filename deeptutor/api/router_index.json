@@ -1,5 +1,5 @@
 {
-  "fingerprint": "590ca0d26d76e588eaa1148b4a87d4b92d4d0ea439ed43a691d342249421151b",
+  "fingerprint": "f8ec91c5fa54e118104a9641e3b1c44bcdea782846fdf5e9bfb5695ce81ed1d8",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -4491,6 +4491,38 @@
         "kind": "http",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "path": "/easy-mode",
+        "name": "get_easy_mode",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/easy-mode",
+        "name": "put_easy_mode",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      },
+      {
+        "path": "/support-contact",
+        "name": "get_support_contact",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/support-contact",
+        "name": "put_support_contact",
+        "kind": "http",
+        "methods": [
+          "PUT"
         ]
       },
       {

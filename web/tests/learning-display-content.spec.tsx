@@ -27,7 +27,7 @@ it.each([SimpleMarkdownRenderer, RichMarkdownRenderer])(
       (view.container.querySelector('.md-renderer') as HTMLElement).style.getPropertyValue(
         '--learning-text-base'
       )
-    ).toBe('16px')
+    ).toBe('1rem')
     view.rerender(<Renderer content={content} variant="trace" learningTextSize={16} />)
     expect(view.container.querySelector('.md-renderer')).not.toHaveClass('learning-text')
     // Immersive Reading's actual RichMarkdownRenderer API call has no opt-in.
@@ -99,7 +99,7 @@ it('preserves the actual 16px Markdown baseline after the Tailwind utility casca
             learningTextSize={16}
           />
         )
-        expect(root.style.getPropertyValue('--learning-text-base')).toBe('16px')
+        expect(root.style.getPropertyValue('--learning-text-base')).toBe('1rem')
         view.unmount()
       }
     }
@@ -156,7 +156,7 @@ it('uses the 16px baseline for question bank stems, options, answers and explana
   )
   expect(content.length).toBeGreaterThanOrEqual(3)
   for (const root of content)
-    expect(root.style.getPropertyValue('--learning-text-base')).toBe('16px')
+    expect(root.style.getPropertyValue('--learning-text-base')).toBe('1rem')
   view.rerender(
     <QuestionCard
       entry={{ ...entry, options: {} }}
@@ -177,7 +177,7 @@ it('uses the 16px baseline for question bank stems, options, answers and explana
   )
   expect(answers.length).toBeGreaterThanOrEqual(4)
   for (const root of answers)
-    expect(root.style.getPropertyValue('--learning-text-base')).toBe('16px')
+    expect(root.style.getPropertyValue('--learning-text-base')).toBe('1rem')
 })
 
 it('isolates learning text lines by default while preserving explicit inline labels', () => {

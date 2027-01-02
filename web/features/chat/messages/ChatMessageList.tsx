@@ -1885,6 +1885,7 @@ export const ChatMessageList = memo(function ChatMessageList({
   onReleaseMessageTrace,
   assistantActions,
   compactActions = false,
+  lastAnswerActions,
   threadsByMessageId,
   onOpenThread,
   onDeleteThread,
@@ -1965,6 +1966,8 @@ export const ChatMessageList = memo(function ChatMessageList({
   /** A narrow side surface keeps only copy, regenerate and its own actions:
    *  read-aloud, delete and the usage line belong to the full chat. */
   compactActions?: boolean;
+  /** Shown under the newest finished answer. */
+  lastAnswerActions?: ReactNode;
   /** Little Tutor threads opened from a message, keyed by that message id
    *  (``String(message.id)`` so SQLite and PocketBase ids group alike).
    *  Omitted where the surface has no message-level thread entry point. */
@@ -2381,10 +2384,11 @@ export const ChatMessageList = memo(function ChatMessageList({
                 </div>
               );
             })()}
+            {showActions && isLastAssistant ? lastAnswerActions : null}
             {(showActions || costSummary || showDelete) && (
               <div className="mt-3 flex items-center">
                 {(showActions || showDelete) && (
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div data-answer-actions className="flex shrink-0 items-center gap-1">
                     {showActions && (
                       <CopyActionButton
                         content={msg.content}

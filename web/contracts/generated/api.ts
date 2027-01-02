@@ -9644,6 +9644,30 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/settings/easy-mode": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * Get Easy Mode
+     * @description Read the signed-in person's own view.
+     */
+    readonly get: operations["get_easy_mode_api_settings_easy_mode_get"];
+    /**
+     * Put Easy Mode
+     * @description Change the signed-in person's own view.
+     */
+    readonly put: operations["put_easy_mode_api_settings_easy_mode_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/api/settings/enabled-tools": {
     readonly parameters: {
       readonly query?: never;
@@ -10417,6 +10441,30 @@ export interface paths {
     readonly get?: never;
     /** Update Sidebar Nav Order */
     readonly put: operations["update_sidebar_nav_order_api_settings_sidebar_nav_order_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/settings/support-contact": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * Get Support Contact
+     * @description Read who to reach for help. Open to every signed-in person.
+     */
+    readonly get: operations["get_support_contact_api_settings_support_contact_get"];
+    /**
+     * Put Support Contact
+     * @description Replace the help contact for everyone.
+     */
+    readonly put: operations["put_support_contact_api_settings_support_contact_put"];
     readonly post?: never;
     readonly delete?: never;
     readonly options?: never;
@@ -15300,6 +15348,47 @@ export interface components {
        */
       readonly name: string;
     };
+    /**
+     * EasyModeSettings
+     * @description The simple view, saved for one person.
+     */
+    readonly EasyModeSettings: {
+      /** Enabled */
+      readonly enabled: boolean;
+      /**
+       * Intro
+       * @enum {string}
+       */
+      readonly intro: "welcome" | "invite" | "done";
+      /**
+       * Text Size
+       * @enum {string}
+       */
+      readonly text_size: "normal" | "large" | "larger";
+    };
+    /**
+     * EasyModeUpdate
+     * @description Only the fields that are sent are changed.
+     */
+    readonly EasyModeUpdate: {
+      /**
+       * Enabled
+       * @default false
+       */
+      readonly enabled: boolean;
+      /**
+       * Intro
+       * @default invite
+       * @enum {string}
+       */
+      readonly intro: "welcome" | "invite" | "done";
+      /**
+       * Text Size
+       * @default normal
+       * @enum {string}
+       */
+      readonly text_size: "normal" | "large" | "larger";
+    };
     /** EditRequest */
     readonly EditRequest: {
       /**
@@ -18840,6 +18929,42 @@ export interface components {
       readonly topic: string;
     };
     /**
+     * SupportContactSettings
+     * @description Who to reach for help. Empty fields have not been filled in.
+     */
+    readonly SupportContactSettings: {
+      /**
+       * Address
+       * @default
+       */
+      readonly address: string;
+      /**
+       * Department
+       * @default
+       */
+      readonly department: string;
+      /**
+       * Email
+       * @default
+       */
+      readonly email: string;
+      /**
+       * Name
+       * @default
+       */
+      readonly name: string;
+      /**
+       * Phone
+       * @default
+       */
+      readonly phone: string;
+      /**
+       * Role
+       * @default
+       */
+      readonly role: string;
+    };
+    /**
      * SupportedFileTypesInfo
      * @description Upload constraints exposed to the web client.
      */
@@ -20693,6 +20818,8 @@ export type SchemaDuplicateFileQuery =
   components["schemas"]["DuplicateFileQuery"];
 export type SchemaDuplicateReviewStrategyRequest =
   components["schemas"]["DuplicateReviewStrategyRequest"];
+export type SchemaEasyModeSettings = components["schemas"]["EasyModeSettings"];
+export type SchemaEasyModeUpdate = components["schemas"]["EasyModeUpdate"];
 export type SchemaEditRequest = components["schemas"]["EditRequest"];
 export type SchemaEditResponse = components["schemas"]["EditResponse"];
 export type SchemaEditTopicMapRequest =
@@ -21040,6 +21167,8 @@ export type SchemaSubmissionReplacementResponse =
   components["schemas"]["SubmissionReplacementResponse"];
 export type SchemaSupplementRequest =
   components["schemas"]["SupplementRequest"];
+export type SchemaSupportContactSettings =
+  components["schemas"]["SupportContactSettings"];
 export type SchemaSupportedFileTypesInfo =
   components["schemas"]["SupportedFileTypesInfo"];
 export type SchemaSupportedFormats = components["schemas"]["SupportedFormats"];
@@ -42967,6 +43096,76 @@ export interface operations {
       };
     };
   };
+  readonly get_easy_mode_api_settings_easy_mode_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["EasyModeSettings"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly put_easy_mode_api_settings_easy_mode_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["EasyModeUpdate"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["EasyModeSettings"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   readonly update_enabled_tools_api_settings_enabled_tools_put: {
     readonly parameters: {
       readonly query?: never;
@@ -44596,6 +44795,76 @@ export interface operations {
         };
         content: {
           readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_support_contact_api_settings_support_contact_get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SupportContactSettings"];
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly put_support_contact_api_settings_support_contact_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path?: never;
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SupportContactSettings"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["SupportContactSettings"];
         };
       };
       /** @description Validation Error */

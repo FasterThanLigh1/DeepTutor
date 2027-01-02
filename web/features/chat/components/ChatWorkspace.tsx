@@ -111,6 +111,9 @@ import { useMeasuredHeight } from "@/hooks/useMeasuredHeight";
 import { useSessionThreads } from "@/hooks/useSessionThreads";
 import { useSetupSync } from "@/hooks/useSetupSync";
 import { consumePendingPrompt } from "@/lib/pending-prompt";
+import { EasyAnswerActions } from "@/features/easy-mode/components/EasyAnswerActions";
+import { EasyChatHome } from "@/features/easy-mode/components/EasyChatHome";
+import { useIsEasyMode } from "@/features/easy-mode/EasyModeContext";
 import {
   deleteSession,
   fetchSessionAskHint,
@@ -657,6 +660,7 @@ export default function ChatWorkspace() {
   // Bridge ref: ``ChatComposer`` writes a prefill function into this on
   // mount; ``ChatMessageList`` reads it via ``handlePrefillComposer`` so an
   // ``AskUserOptions`` chip click can drop text into the composer textarea.
+  const easyMode = useIsEasyMode();
   const prefillInputRef = useRef<((text: string) => void) | null>(null);
   const focusComposerRef = useRef<(() => void) | null>(null);
   const handlePrefillComposer = useCallback((text: string) => {
@@ -673,13 +677,13 @@ export default function ChatWorkspace() {
   // ref and drop the message silently — the user arrives from Settings at an
   // empty box with no idea the button did anything.
   useEffect(() => {
-    const pending = consumePendingPrompt();
-    if (!pending) return;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout>;
     const attempt = () => {
       if (prefillInputRef.current) {
-        handlePrefillComposer(pending);
+        // Taken only when the composer can receive it, so a remount cannot lose it.
+        const pending = consumePendingPrompt();
+        if (pending) handlePrefillComposer(pending);
         return;
       }
       if (attempts++ >= 20) return; // ~2s, then give up quietly
@@ -2729,6 +2733,7 @@ export default function ChatWorkspace() {
             {/* 「聊天 / this conversation」 and the conversation's actions go
                 up into the page bar; without one (phones, the classic layout)
                 they stay in this row, which is then all that is left of it. */}
+            {easyMode && !hasMessages ? null : (
             <div className="dt-chat-head mx-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-6 pt-3 pb-0">
               <PageBarSlot name="instance" className="group/title min-w-0 flex flex-1 items-center gap-2">
                 {titleInBar ? (
@@ -2816,6 +2821,7 @@ export default function ChatWorkspace() {
                   </span>
                 ) : null}
               </PageBarSlot>
+              {easyMode ? null : (
               <PageBarSlot name="actions" className="flex shrink-0 items-center gap-0.5">
                 <PageCustomizeButton page="chat" capabilities={visibleCapabilities} compact />
                 <HeaderActionButton
@@ -2848,7 +2854,9 @@ export default function ChatWorkspace() {
                   onDeleted={handleSessionDeleted}
                 />
               </PageBarSlot>
+              )}
             </div>
+            )}
             <div className="flex w-full flex-1 min-h-0 flex-col">
               {sessionLoading || sessionLoadFailed ? (
                 <div className="flex w-full flex-1 min-h-0 justify-center px-6">
@@ -2860,12 +2868,14 @@ export default function ChatWorkspace() {
                     />
                   </div>
                 </div>
+              ) : !hasMessages && easyMode ? (
+                <EasyChatHome onPick={handlePrefillComposer} />
               ) : !hasMessages ? (
                 // Clipped rather than pushed under the header when a short
                 // window leaves the greeting no room.
                 <div className="flex w-full flex-1 min-h-0 items-end justify-center overflow-hidden pb-14 animate-fade-in px-6">
                   <div className="w-full max-w-[960px] flex flex-col items-center gap-6 text-center">
-                    <BrandLogo className="h-14 max-md:hidden [@media(max-height:640px)]:hidden" />
+                    <BrandLogo className="h-14 max-md:hidden [@media(max-height:640px)]:hidden [@media(max-height:900px)]:[html[data-text-size=larger]_&]:hidden" />
                     <h1 className="font-serif text-[40px] font-medium leading-[1.1] tracking-[-0.015em] text-[var(--foreground)]">
                       {t(welcomeGreeting)}
                     </h1>
@@ -2918,6 +2928,9 @@ export default function ChatWorkspace() {
                     >
                       <InlineAnswersProvider value={inlineAnswersValue}>
                         <ChatMessageList
+                        compactActions={easyMode}
+                        showModeBadge={!easyMode}
+                        lastAnswerActions={easyMode ? <EasyAnswerActions onAsk={handleSend} /> : null}
                         messages={state.messages}
                         isStreaming={state.isStreaming}
                         sessionId={state.sessionId}
@@ -3184,14 +3197,18 @@ export default function ChatWorkspace() {
                     onWithdraw={withdrawQueuedMessage}
                   />
                 }
-                inputPlaceholder={askHint || undefined}
-                inputPlaceholderCompletion={askHint}
+                inputPlaceholder={easyMode ? t("Type your question here") : askHint || undefined}
+                inputPlaceholderCompletion={easyMode ? undefined : askHint}
               />
               {/* Starters sit between the composer and the spacer, so they ride
                 up with the composer on the empty screen and disappear the
                 moment the conversation has a first message. Picking one only
                 writes it into the composer: sending stays the learner's. */}
-              {!hasMessages ? (
+              {easyMode ? (
+                <p className="shrink-0 px-4 pb-3 text-center text-[0.85rem] leading-snug text-[var(--muted-foreground)]">
+                  {t("AI can make mistakes. Check important answers, and never share passwords or ID numbers.")}
+                </p>
+              ) : !hasMessages ? (
                 <StarterSuggestions
                   workspaceId={state.workspaceId || ""}
                   onPick={handlePrefillComposer}
@@ -3202,7 +3219,7 @@ export default function ChatWorkspace() {
                 aria-hidden="true"
                 className="shrink-0"
                 style={{
-                  flexGrow: hasMessages ? 0 : 1.4,
+                  flexGrow: hasMessages || easyMode ? 0 : 1.4,
                   transition: "flex-grow 650ms cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               />

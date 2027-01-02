@@ -56,13 +56,13 @@
 .dt-product-sidebar {
   container-type: inline-size;
   border-right: 1px solid var(--border);
-  --dt-nav-row: 32px;
+  --dt-nav-row: 2rem;
   --dt-nav-pad-x: 10px;
   --dt-nav-gap: 8px;
   --dt-nav-radius: 7px;
-  --dt-nav-text: 13px;
-  --dt-nav-list-text: 12.5px;
-  --dt-nav-label: 12px;
+  --dt-nav-text: max(var(--ui-min-font-size, 0px), 0.8125rem);
+  --dt-nav-list-text: max(var(--ui-min-font-size, 0px), 0.78125rem);
+  --dt-nav-label: max(var(--ui-min-font-size, 0px), 0.75rem);
   --dt-nav-ink: color-mix(in srgb, var(--foreground) 82%, transparent);
 }
 .dt-product-sidebar .dt-category-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 8px 8px; flex-shrink: 0; }

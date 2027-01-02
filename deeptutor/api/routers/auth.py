@@ -48,6 +48,7 @@ from deeptutor.multi_user.device_credentials import (
     list_device_credentials,
     revoke_device_credential,
 )
+from deeptutor.multi_user.easy_mode import start_new_account_in_easy_mode
 from deeptutor.multi_user.identity import USER_INFO_KEYS, get_user_by_id, set_user_info
 from deeptutor.multi_user.learning_access import learning_policy_for_user
 from deeptutor.multi_user.models import AccountPreset
@@ -733,6 +734,9 @@ _PERSONAL_PAGE_ROUTES = frozenset(
         ("GET", "/api/settings/page-customization"),
         ("PUT", "/api/settings/page-customization/chat"),
         ("PUT", "/api/settings/page-customization/learning"),
+        ("GET", "/api/settings/easy-mode"),
+        ("PUT", "/api/settings/easy-mode"),
+        ("GET", "/api/settings/support-contact"),
     }
 )
 
@@ -1333,6 +1337,7 @@ async def register(body: RegisterRequest, request: Request, response: Response) 
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Registration failed — username or email may already be taken.",
             )
+        start_new_account_in_easy_mode(str(result.get("id") or ""))
         logger.info(f"First user registered via PocketBase: '{body.username}'")
         return {
             "ok": True,
@@ -1845,6 +1850,7 @@ def _create_admin_user(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Failed to create user — username may already be taken.",
             )
+        start_new_account_in_easy_mode(str(result.get("id") or ""))
         logger.info("Admin '%s' created PocketBase user '%s'", actor, body.username)
         return {
             "ok": True,

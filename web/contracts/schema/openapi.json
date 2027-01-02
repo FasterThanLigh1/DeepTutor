@@ -4893,6 +4893,72 @@
         "title": "DuplicateReviewStrategyRequest",
         "type": "object"
       },
+      "EasyModeSettings": {
+        "description": "The simple view, saved for one person.",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "intro": {
+            "enum": [
+              "welcome",
+              "invite",
+              "done"
+            ],
+            "title": "Intro",
+            "type": "string"
+          },
+          "text_size": {
+            "enum": [
+              "normal",
+              "large",
+              "larger"
+            ],
+            "title": "Text Size",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "text_size",
+          "intro"
+        ],
+        "title": "EasyModeSettings",
+        "type": "object"
+      },
+      "EasyModeUpdate": {
+        "description": "Only the fields that are sent are changed.",
+        "properties": {
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "intro": {
+            "default": "invite",
+            "enum": [
+              "welcome",
+              "invite",
+              "done"
+            ],
+            "title": "Intro",
+            "type": "string"
+          },
+          "text_size": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "large",
+              "larger"
+            ],
+            "title": "Text Size",
+            "type": "string"
+          }
+        },
+        "title": "EasyModeUpdate",
+        "type": "object"
+      },
       "EditRequest": {
         "properties": {
           "action": {
@@ -12890,6 +12956,49 @@
           "topic"
         ],
         "title": "SupplementRequest",
+        "type": "object"
+      },
+      "SupportContactSettings": {
+        "description": "Who to reach for help. Empty fields have not been filled in.",
+        "properties": {
+          "address": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Address",
+            "type": "string"
+          },
+          "department": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Department",
+            "type": "string"
+          },
+          "email": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Phone",
+            "type": "string"
+          },
+          "role": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "title": "SupportContactSettings",
         "type": "object"
       },
       "SupportedFileTypesInfo": {
@@ -62191,6 +62300,146 @@
         ]
       }
     },
+    "/api/settings/easy-mode": {
+      "get": {
+        "description": "Read the signed-in person's own view.",
+        "operationId": "get_easy_mode_api_settings_easy_mode_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasyModeSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Easy Mode",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "description": "Change the signed-in person's own view.",
+        "operationId": "put_easy_mode_api_settings_easy_mode_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EasyModeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EasyModeSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Easy Mode",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
     "/api/settings/enabled-tools": {
       "put": {
         "operationId": "update_enabled_tools_api_settings_enabled_tools_put",
@@ -65410,6 +65659,146 @@
           }
         },
         "summary": "Update Sidebar Nav Order",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/settings/support-contact": {
+      "get": {
+        "description": "Read who to reach for help. Open to every signed-in person.",
+        "operationId": "get_support_contact_api_settings_support_contact_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContactSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Support Contact",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "description": "Replace the help contact for everyone.",
+        "operationId": "put_support_contact_api_settings_support_contact_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportContactSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContactSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Support Contact",
         "tags": [
           "settings"
         ]

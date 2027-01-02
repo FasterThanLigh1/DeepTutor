@@ -1,4 +1,10 @@
 import {
+  EASY_MODE_ATTRIBUTE,
+  EASY_MODE_STORAGE_KEY,
+  TEXT_SIZE_ATTRIBUTE,
+  TEXT_SIZE_STORAGE_KEY,
+} from "@/lib/easy-mode";
+import {
   DEFAULT_UI_LAYOUT,
   UI_LAYOUT_ATTRIBUTE,
   UI_LAYOUT_STORAGE_KEY,
@@ -50,6 +56,14 @@ export default function ThemeScript() {
         );
       } catch (e) {
         document.documentElement.setAttribute('${UI_LAYOUT_ATTRIBUTE}', '${DEFAULT_UI_LAYOUT}');
+      }
+      // Easy mode and text size (see lib/easy-mode.ts) as this browser last showed them.
+      try {
+        const root = document.documentElement;
+        root.setAttribute('${EASY_MODE_ATTRIBUTE}', localStorage.getItem('${EASY_MODE_STORAGE_KEY}') || 'off');
+        root.setAttribute('${TEXT_SIZE_ATTRIBUTE}', localStorage.getItem('${TEXT_SIZE_STORAGE_KEY}') || 'normal');
+      } catch (e) {
+        /* localStorage may be disabled */
       }
       // Paint the Windows desktop frame before hydration and keep its marker
       // on the document root across navigations.

@@ -160,14 +160,18 @@ def add_user(
 
     Creates the file (and parent directories) if they don't exist.
     """
+    from deeptutor.multi_user.easy_mode import start_new_account_in_easy_mode
     from deeptutor.multi_user.identity import save_user
 
+    is_new_account = username not in _load_users()
     record = save_user(
         username,
         hash_password(plain_password),
         role=role,
         preset=preset,
     )
+    if is_new_account:
+        start_new_account_in_easy_mode(str(record.get("id") or ""))
     logger.info(
         "User '%s' saved with role=%r preset=%r",
         username,

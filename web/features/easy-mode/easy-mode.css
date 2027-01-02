@@ -1,0 +1,45 @@
+:root,
+html[class] {
+  /* At least 3:1 against the page in every theme, unlike --border. */
+  --control-border: color-mix(in srgb, var(--foreground) 52%, var(--background));
+}
+
+/* The server always sends the full menu; hide it until the short one replaces it. */
+html[data-easy-mode="on"] .dt-product-sidebar:not(.dt-easy-sidebar) {
+  visibility: hidden;
+}
+
+html[data-easy-mode="on"][data-ui-layout] .dt-composer-surface.dt-composer-surface {
+  border: 2px solid var(--control-border);
+  border-radius: 16px;
+}
+html[data-easy-mode="on"][data-ui-layout] .dt-composer-surface.dt-composer-surface:focus-within {
+  border-color: var(--primary);
+}
+
+html[data-easy-mode="on"][data-ui-layout] .dt-composer-surface.dt-composer-surface textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+html[data-easy-mode="on"] :focus-visible {
+  outline-width: 3px;
+}
+
+/* Words next to the icons under an answer. */
+html[data-easy-mode="on"] [data-answer-actions] button {
+  min-height: 48px;
+  gap: 0.5rem;
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+  color: var(--foreground);
+}
+html[data-easy-mode="on"] [data-answer-actions] button::after {
+  content: attr(aria-label);
+}
+
+.dt-easy-account a,
+.dt-easy-account button {
+  min-height: 48px;
+  font-size: 1rem;
+  color: var(--foreground);
+}

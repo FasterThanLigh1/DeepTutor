@@ -11,6 +11,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { EasyComposerToolbar } from "@/features/easy-mode/components/EasyComposerToolbar";
+import { useIsEasyMode } from "@/features/easy-mode/EasyModeContext";
 import {
   currentWorkspaceDraftLocation,
   saveWorkspaceDraft,
@@ -517,6 +519,7 @@ export default memo(function ChatComposer({
   /** Move the model and reasoning pickers into the tray bar. */
   modelSelectorInTray?: boolean;
 }) {
+  const easyMode = useIsEasyMode();
   const { t } = useTranslation();
   const capabilityLabel = useCapabilityLabel();
   const { value: pageCustomization } = usePageCustomization();
@@ -1404,7 +1407,7 @@ export default memo(function ChatComposer({
       className={`relative ${spaceMenuOpen || personaSelectorOpen ? "z-[61]" : "z-20"} mx-auto w-full shrink-0 ${
         // Docked in a pane: the pane is the frame, so the composer keeps a
         // narrow margin instead of the page's wide gutter.
-        docked ? "px-3 pb-3 pt-1" : `px-6 pb-7 ${hasMessages ? "pt-1 max-w-[960px]" : "max-w-[768px]"}`
+        docked ? "px-3 pb-3 pt-1" : `${easyMode ? "px-3 pb-2 md:px-6" : "px-6 pb-7"} ${hasMessages ? "pt-1 max-w-[960px]" : "max-w-[768px]"}`
       }`}
       style={{
         transition: "max-width 650ms cubic-bezier(0.16, 1, 0.3, 1)",
@@ -1553,7 +1556,7 @@ export default memo(function ChatComposer({
             languagePickerBelow={!hasMessages && !docked}
             placeholder={inputPlaceholder ?? (createKindDef ? t(createKindDef.placeholderKey) : undefined)}
             placeholderCompletion={inputPlaceholderCompletion}
-            minHeight={hasMessages || docked ? 28 : 64}
+            minHeight={hasMessages || docked || easyMode ? 28 : 64}
             lead={leadTokens}
           />
 
@@ -1572,6 +1575,15 @@ export default memo(function ChatComposer({
           {/* Claude-style chrome-free toolbar: no divider against the input
               area, no pill borders — quiet text/icon buttons that surface
               on hover. */}
+          {easyMode ? (
+            <EasyComposerToolbar
+              onAddFile={handlePickFiles}
+              onSend={handleSendButtonClick}
+              onStop={onCancelStreaming}
+              answering={isStreaming}
+              canSend={sendState === "ready" || sendState === "blocked"}
+            />
+          ) : (
           <div className="px-3 pb-2 pt-0.5">
             <div className={styles.toolbar}>
               <div className={styles.context}>
@@ -1862,8 +1874,9 @@ export default memo(function ChatComposer({
               </div>
             </div>
           </div>
+          )}
         </div>
-        {trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || partnerLinks || trayEnd || modelSelectorInTray ? (
+        {easyMode ? null : trayMode || (resourceCatalog && resourceSelection && onResourceSelectionChange) || trayCreate || answerMode || partnerLinks || trayEnd || modelSelectorInTray ? (
           <ComposerTray
             controls={controls}
             placement={hasMessages || docked ? "up" : "down"}

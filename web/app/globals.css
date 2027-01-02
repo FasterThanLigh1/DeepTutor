@@ -1656,8 +1656,19 @@ a[href^="#dt-locator-"]:hover {
   pointer-events: none;
 }
 
-/* Learning typography is opt-in. Absolute baseline sizes avoid compounded scaling
-   in nested content. No preferences are attached to the document font size. */
+/* The reader's text size. postcss/scalable-text.cjs writes every px text size in
+   rem, so the root font size reaches all labels. */
+html[data-text-size="large"] {
+  --ui-min-font-size: 0.75rem;
+  font-size: 112.5%;
+}
+html[data-text-size="larger"] {
+  --ui-min-font-size: 0.75rem;
+  font-size: 131.25%;
+}
+
+/* Learning typography is opt-in and multiplies the reader's text size. Root-based
+   baseline sizes avoid compounded scaling in nested content. */
 .learning-text {
   font-size: calc(var(--learning-text-base, 16px) * var(--learning-font-scale, 1)) !important;
   line-height: var(--learning-line-height, 1.75) !important;

@@ -5,12 +5,14 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "@/features/ui-layout/classic/classic.css";
 import "@/features/ui-layout/modern/modern.css";
+import "@/features/easy-mode/easy-mode.css";
 import ThemeScript from "@/components/ThemeScript";
 import ToastViewport from "@/components/common/ToastViewport";
 import MotionProvider from "@/components/common/MotionProvider";
 import SettingsReturnTracker from "@/components/settings/SettingsReturnTracker";
 import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation";
 import { AppShellProvider } from "@/context/AppShellContext";
+import { EasyModeProvider } from "@/features/easy-mode/EasyModeContext";
 import { DEFAULT_LANGUAGE } from "@/i18n/languages";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
@@ -81,7 +83,9 @@ export default function RootLayout({
           <SettingsReturnTracker />
           <WorkspaceNavigation />
           <MotionProvider>
-            <I18nClientBridge>{children}</I18nClientBridge>
+            <I18nClientBridge>
+              <EasyModeProvider>{children}</EasyModeProvider>
+            </I18nClientBridge>
           </MotionProvider>
           <ToastViewport />
         </AppShellProvider>

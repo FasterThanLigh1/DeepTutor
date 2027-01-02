@@ -19,7 +19,7 @@ export function LearningText({
       style={
         {
           display: inline ? 'inline' : 'block',
-          '--learning-text-base': `${size}px`,
+          '--learning-text-base': `${size / 16}rem`,
         } as CSSProperties
       }
     >

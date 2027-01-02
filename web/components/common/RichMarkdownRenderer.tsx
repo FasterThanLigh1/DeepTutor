@@ -730,7 +730,7 @@ export default function RichMarkdownRenderer({
       style={
         learningTextSize && !isTrace
           ? ({
-              "--learning-text-base": `${learningTextSize}px`,
+              "--learning-text-base": `${learningTextSize / 16}rem`,
             } as React.CSSProperties)
           : undefined
       }

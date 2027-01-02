@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { CodeBlockThemeId } from "@/components/common/code-block-themes";
 import { CODE_BLOCK_THEME_OPTIONS } from "@/components/common/code-block-themes";
 import { Toggle } from "@/components/settings/Toggle";
+import { EasyModeControls } from "@/features/easy-mode/components/EasyModeControls";
 import { useUiSettings } from "@/features/settings/store";
 import { ThemePreviewCard } from "@/components/settings/ThemePreviewCard";
 import {
@@ -81,6 +82,10 @@ export default function AppearanceSettingsPage() {
         )}
       />
 
+      <div className="mb-8">
+        <EasyModeControls />
+      </div>
+
       <SettingSection
         title={t("Theme")}
         description={t(
@@ -129,7 +134,7 @@ export default function AppearanceSettingsPage() {
         <SettingRow
           title={t("Text size")}
           description={t(
-            "Scale learning content while keeping navigation and controls the same size.",
+            "Make only messages, lessons, and practice text larger or smaller.",
           )}
           control={
             <select
@@ -185,7 +190,7 @@ export default function AppearanceSettingsPage() {
             className="learning-text space-y-3 rounded-lg bg-[var(--muted)]/40 p-4 font-serif [overflow-wrap:anywhere]"
             style={
               {
-                "--learning-text-base": "16px",
+                "--learning-text-base": "1rem",
                 "--learning-font-scale": contentFontScale / 100,
                 "--learning-line-height":
                   CONTENT_LINE_SPACING[contentLineSpacing],
